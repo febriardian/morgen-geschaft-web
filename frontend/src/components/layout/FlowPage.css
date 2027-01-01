@@ -77,12 +77,8 @@
 .admin-login-page.is-enrollment {
   --admin-form-width: 720px;
 }
-.admin-login-page .flow-page-return,
 .admin-login-page .flow-page-content {
   max-width: calc(var(--admin-form-width) + 48px);
-}
-.admin-login-page .flow-page-return {
-  padding-top: clamp(20px, 4vh, 44px);
 }
 .admin-login-page .flow-page-content {
   padding-top: 12px;
@@ -102,7 +98,7 @@
   width: 54px;
   height: 54px;
   object-fit: contain;
-  margin-bottom: 12px;
+  margin: 0 auto 12px;
 }
 .admin-login-page .mg-admin-auth-heading h1 {
   font:

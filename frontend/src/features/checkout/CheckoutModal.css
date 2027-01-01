@@ -45,21 +45,20 @@
   place-items: center;
 }
 .checkout-channel-cancel {
+  width: 100%;
   min-height: 44px;
-  min-width: 112px;
-  margin-top: 16px;
-  padding: 8px 20px;
-  border: 1px solid #a99d88;
-  background: #fffdf8;
-  color: #162b45;
-  font:
-    600 13px "Work Sans",
-    sans-serif;
+  margin-top: 14px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: #6b6558;
+  font: inherit;
+  font-size: 12px;
+  text-align: center;
   cursor: pointer;
 }
 .checkout-channel-cancel:hover {
-  border-color: #162b45;
-  background: #eee8dc;
+  text-decoration: underline;
 }
 .checkout-page .checkout-shell,
 .checkout-page .checkout-shell.is-shipping {
@@ -93,9 +92,10 @@
   border-radius: 18px;
 }
 .checkout-page .checkout-fieldset + .checkout-fieldset {
-  margin-top: 28px;
-  padding-top: 28px;
-  border-top: 1px solid #e3dcc9;
+  margin-top: 24px;
+}
+.checkout-page .checkout-fieldset legend {
+  margin-bottom: 12px;
 }
 .checkout-page .checkout-shipping-footer {
   position: static;

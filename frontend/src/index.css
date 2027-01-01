@@ -269,7 +269,7 @@ button {
     padding: 0 !important;
   }
 
-  .checkout-shell {
+  .checkout-backdrop .checkout-shell {
     width: 100% !important;
     max-width: none !important;
     max-height: min(94dvh, 900px) !important;
@@ -280,12 +280,12 @@ button {
     border-radius: 18px 18px 0 0 !important;
   }
 
-  .checkout-shell .checkout-card {
+  .checkout-backdrop .checkout-card {
     padding-right: 13px !important;
     padding-left: 13px !important;
   }
 
-  .checkout-shell .checkout-choice {
+  .checkout-backdrop .checkout-choice {
     width: 100% !important;
   }
 

@@ -908,8 +908,8 @@
     "sha256": "fd241ec64d9d3665dcc46cdcd03fd1f2f23a012f87290739b4d64f80e4648760"
   },
   "frontend/src/components/layout/FlowPage.css": {
-    "size": 3365,
-    "sha256": "0d8e54d013d9d4685dfa3320945fed01f1866d9f91a49bdd6ada58a35dfb0fbc"
+    "size": 3249,
+    "sha256": "07c86daed8210e559eb22484bf72752af57086d71162d45d2bed13013f6107fd"
   },
   "frontend/src/components/layout/FlowPage.jsx": {
     "size": 1283,
@@ -1156,8 +1156,8 @@
     "sha256": "5075812fa4bbc0ee60b6faaf132edc8f9f6cab8d38cf77c5c4ae22ccaa207205"
   },
   "frontend/src/features/checkout/CheckoutModal.css": {
-    "size": 14281,
-    "sha256": "2a1f22b8a26b2bc88e37d57f9abab43d7555053954c9f5805501ddd713ceab6e"
+    "size": 14265,
+    "sha256": "34f6ca71ababf735b7ce6be04e72b54c369642b42a344c10abd36fa59ff8402f"
   },
   "frontend/src/features/checkout/CheckoutModal.jsx": {
     "size": 6437,
@@ -1580,8 +1580,8 @@
     "sha256": "a19d11fd226d4cffe21eca4af6c64be92fb7fef96d33cb58703e09eb0fca92c1"
   },
   "frontend/src/index.css": {
-    "size": 10938,
-    "sha256": "da9386d6e47bd95ae7319c4cdfb0d93338b2825c633f9e920e598c58b3788fb0"
+    "size": 10960,
+    "sha256": "776a60c202cb7150e7f8efdc7a4188a49325a277575e609b68ea5f84a4d8b6c3"
   },
   "frontend/src/main.jsx": {
     "size": 7473,
