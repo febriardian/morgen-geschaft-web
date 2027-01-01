@@ -5,15 +5,12 @@ import {
   ChevronRight,
   Clock3,
   Info,
-  LockKeyhole,
   RotateCcw,
-  ShieldCheck,
   ShoppingBag,
   Sparkles,
   Trash2,
 } from "lucide-react";
 import { OptimizedImage } from "../../components/shared/Media.jsx";
-import { StandalonePageHero } from "../../components/shared/Transitions.jsx";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
 import { useLocale } from "../../i18n/LocaleContext.jsx";
 import { formatIDR, resolveProductImage } from "../../utils/general.js";
@@ -178,83 +175,53 @@ export default function SkinQuizPage({
 
   return (
     <main className="skin-quiz-page">
-      <StandalonePageHero
-        eyebrow={t("PANDUAN PRODUK", "PRODUCT GUIDE")}
-        title={t("Kuis tipe kulit", "Skin type quiz")}
-        description={t(
-          "Lima pertanyaan singkat untuk membantu menyaring produk yang sedang tersedia sesuai kebutuhan dasar kulitmu.",
-          "Five short questions to help filter currently available products around your skin's basic needs."
-        )}
-      />
-
       <div className="skin-quiz-shell">
-        {stage === "intro" && (
-          <div className="skin-quiz-intro-grid">
-            <section
-              className="skin-quiz-panel skin-quiz-intro-copy"
-              aria-labelledby="skin-quiz-intro-title"
-            >
-              <span>
-                <Sparkles size={14} aria-hidden="true" />{" "}
-                {t("5 PERTANYAAN · SEKITAR 2 MENIT", "5 QUESTIONS · ABOUT 2 MINUTES")}
-              </span>
-              <h2 id="skin-quiz-intro-title">
-                {t(
-                  "Mulai dari kebutuhan kulit, lalu pilih produk.",
-                  "Start with your skin's needs, then choose a product."
-                )}
-              </h2>
+        <header className="skin-quiz-heading">
+          <div>
+            <h1>{t("Kuis Tipe Kulit", "Skin Type Quiz")}</h1>
+            {stage === "intro" && (
               <p>
                 {t(
-                  "Kuis ini menilai kecenderungan umum dari jawabanmu, lalu mencocokkannya dengan informasi produk dan stok katalog saat ini.",
-                  "This quiz reviews general tendencies in your answers, then matches them with current catalog information and stock."
+                  "Jawab 5 Pertanyaan. Lihat Pilihan Produk.",
+                  "Answer 5 Questions. See Your Product Picks."
                 )}
               </p>
+            )}
+          </div>
+          {stage === "intro" && (
+            <span>
+              <Clock3 size={15} aria-hidden="true" />
+              {t("Sekitar 2 Menit", "About 2 Minutes")}
+            </span>
+          )}
+        </header>
+        {stage === "intro" && (
+          <div className="skin-quiz-intro-grid">
+            <div className="skin-quiz-product-preview" aria-hidden="true">
+              {[
+                ["6", t("Pembersih", "Cleanser")],
+                ["55", t("Serum", "Serum")],
+                ["80", t("Sunscreen", "Sunscreen")],
+              ].map(([photo, label], index) => (
+                <figure key={photo}>
+                  <img src={"/hero/product-" + photo + "-640.webp"} alt="" decoding="async" />
+                  <figcaption>
+                    <span>0{index + 1}</span>
+                    {label}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
 
-              <div className="skin-quiz-feature-list">
-                <div className="skin-quiz-feature">
-                  <Clock3 size={19} aria-hidden="true" />
-                  <strong>{t("Singkat", "Short")}</strong>
-                  <small>
-                    {t(
-                      "Hanya satu pilihan pada setiap pertanyaan.",
-                      "Only one choice for each question."
-                    )}
-                  </small>
-                </div>
-                <div className="skin-quiz-feature">
-                  <ShieldCheck size={19} aria-hidden="true" />
-                  <strong>{t("Nonmedis", "Non-medical")}</strong>
-                  <small>
-                    {t(
-                      "Tidak meminta foto atau mendiagnosis kondisi kulit.",
-                      "No photos and no diagnosis of skin conditions."
-                    )}
-                  </small>
-                </div>
-                <div className="skin-quiz-feature">
-                  <ShoppingBag size={19} aria-hidden="true" />
-                  <strong>{t("Stok aktif", "Live stock")}</strong>
-                  <small>
-                    {t(
-                      "Hanya menampilkan produk yang sedang tersedia.",
-                      "Only currently available products are shown."
-                    )}
-                  </small>
-                </div>
-              </div>
-            </section>
-
-            <aside
+            <section
               className="skin-quiz-panel skin-quiz-start-panel"
-              aria-label={t("Pengaturan privasi kuis", "Quiz privacy settings")}
+              aria-labelledby="skin-quiz-start-title"
             >
-              <LockKeyhole size={23} aria-hidden="true" />
-              <h3>{t("Jawaban tetap milikmu", "Your answers stay yours")}</h3>
+              <h2 id="skin-quiz-start-title">{t("Siap Mulai?", "Ready To Start?")}</h2>
               <p>
                 {t(
-                  "Jawaban diproses langsung di browser dan tidak dikirim ke server. Penyimpanan di perangkat bersifat opsional.",
-                  "Answers are processed in your browser and are not sent to the server. Saving them on this device is optional."
+                  "Pilih Jawaban Yang Sesuai Dengan Kondisi Kulitmu Sehari-hari.",
+                  "Choose Answers That Match Your Skin Day To Day."
                 )}
               </p>
 
@@ -274,15 +241,12 @@ export default function SkinQuizPage({
                 <span>
                   <strong>
                     {t(
-                      "Simpan jawaban dan hasil di perangkat ini setelah kuis selesai.",
-                      "Save my answers and result on this device after the quiz."
+                      "Simpan Jawaban Dan Hasil Di Perangkat Ini",
+                      "Save Answers And Results On This Device"
                     )}
                   </strong>
                   <small>
-                    {t(
-                      "Tidak dicentang secara otomatis. Kamu dapat menghapusnya kapan saja.",
-                      "It is not selected automatically. You can delete it at any time."
-                    )}
+                    {t("Opsional. Bisa Dihapus Kapan Saja.", "Optional. Delete Them At Any Time.")}
                   </small>
                 </span>
               </label>
@@ -295,7 +259,7 @@ export default function SkinQuizPage({
                 {t("Mulai kuis", "Start quiz")}
                 <ChevronRight size={16} aria-hidden="true" />
               </button>
-            </aside>
+            </section>
           </div>
         )}
 
@@ -384,7 +348,7 @@ export default function SkinQuizPage({
               <div>
                 <span className="skin-quiz-result-eyebrow">
                   <Sparkles size={14} aria-hidden="true" />
-                  {t("HASIL PANDUAN AWAL", "INITIAL GUIDANCE RESULT")}
+                  {t("HASIL KUIS", "QUIZ RESULT")}
                 </span>
                 <h2 id="skin-quiz-result-title">{quizText(result.profileContent.label, locale)}</h2>
                 <p>{quizText(result.profileContent.summary, locale)}</p>
@@ -417,12 +381,12 @@ export default function SkinQuizPage({
                   <span className="skin-quiz-result-eyebrow">
                     {t("PRODUK TERSEDIA", "AVAILABLE PRODUCTS")}
                   </span>
-                  <h3>{t("Pilihan yang paling relevan", "Most relevant options")}</h3>
+                  <h3>{t("Pilihan Produk", "Product Picks")}</h3>
                 </div>
                 <p>
                   {t(
-                    "Maksimal satu produk per langkah agar rutinitas tetap sederhana. Harga dan stok mengikuti katalog saat ini.",
-                    "At most one product per step to keep the routine simple. Prices and stock follow the current catalog."
+                    "Hingga 3 Produk Sesuai Jawabanmu.",
+                    "Up To 3 Products Based On Your Answers."
                   )}
                 </p>
               </div>
@@ -490,12 +454,7 @@ export default function SkinQuizPage({
                       "No sufficiently relevant product is currently available."
                     )}
                   </strong>
-                  <p>
-                    {t(
-                      "Katalog mungkin sedang kosong atau produk yang sesuai sedang habis. Kamu tetap dapat melihat pilihan lain tanpa memaksakan rekomendasi.",
-                      "The catalog may be empty or matching products may be out of stock. You can still browse other options without forcing a recommendation."
-                    )}
-                  </p>
+                  <p>{t("Cek Pilihan Lain Di Katalog.", "Browse Other Options In The Catalog.")}</p>
                   <button type="button" className="skin-quiz-primary" onClick={onBrowseCatalog}>
                     {t("Lihat katalog", "Browse catalog")}
                   </button>

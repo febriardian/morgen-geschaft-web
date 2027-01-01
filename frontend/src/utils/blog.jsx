@@ -44,6 +44,20 @@ function getBlogCover(post = {}) {
   return String(post.coverImage || post.image || "").trim();
 }
 
+const ARTICLE_CATEGORY_COVERS = {
+  "panduan-skincare": "/photos/Product%206.webp",
+  "bahan-aktif": "/photos/Product%2055.webp",
+  "perawatan-harian": "/photos/Product%2080.webp",
+};
+
+function getArticleCover(post = {}) {
+  return (
+    getBlogCover(post) ||
+    ARTICLE_CATEGORY_COVERS[getBlogCategoryValue(post)] ||
+    ARTICLE_CATEGORY_COVERS["panduan-skincare"]
+  );
+}
+
 
 
 function isBlogPublic(post = {}) {
@@ -150,5 +164,5 @@ function renderBlogContent(content) {
   });
 }
 
-export { getBlogCategoryValue, getBlogCategoryMeta, getBlogCover, isBlogPublic, blogAdminStatus, toDateTimeLocal, renderBlogContent };
+export { getBlogCategoryValue, getBlogCategoryMeta, getBlogCover, getArticleCover, isBlogPublic, blogAdminStatus, toDateTimeLocal, renderBlogContent };
 

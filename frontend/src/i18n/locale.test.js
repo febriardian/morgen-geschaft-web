@@ -9,6 +9,21 @@ import {
   switchLocalePath,
 } from "./locale.js";
 
+it("maps account, checkout and admin URLs in both locales", () => {
+  for (const [key, idPath, enPath] of [
+    ["account", "/id/akun", "/en/account"],
+    ["checkout", "/id/checkout", "/en/checkout"],
+    ["admin", "/id/admin", "/en/admin"],
+  ]) {
+    expect(routePath("id", key)).toBe(idPath);
+    expect(routePath("en", key)).toBe(enPath);
+    expect(parseLocalizedPath(idPath).key).toBe(key);
+    expect(parseLocalizedPath(enPath).key).toBe(key);
+    expect(switchLocalePath(idPath, "en")).toBe(enPath);
+  }
+  expect(parseLocalizedPath("/id/admin/unknown").key).toBe("notFound");
+});
+
 describe("normalizeLocale", () => {
   it("menerima locale yang didukung (case-insensitive)", () => {
     expect(normalizeLocale("en")).toBe("en");

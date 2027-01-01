@@ -8,7 +8,7 @@
 [Website](https://morgengeschaft.com/id) · [English](https://morgengeschaft.com/en) · [Dokumentasi lengkap](./docs/README.md) · [Changelog](./CHANGELOG.md) · [Lisensi MIT](./LICENSE)
 
 ![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=162B45)
-![Vite 5](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)
+![Vite 7](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)
 ![Node.js 22](https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white)
 ![Express 4](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Firestore-FFCA28?logo=firebase&logoColor=162B45)
@@ -78,7 +78,7 @@ Sentry.
 
 | Bagian            | Teknologi                                    |
 | ----------------- | -------------------------------------------- |
-| Frontend          | React 18, Vite 5, React Router, Tailwind CSS |
+| Frontend          | React 18, Vite 7, React Router, Tailwind CSS |
 | Backend           | Node.js 22+, Express 4                       |
 | Database          | Cloud Firestore                              |
 | Authentication    | Firebase Authentication                      |
@@ -324,3 +324,12 @@ Lihat [LICENSE](./LICENSE) untuk teks lisensi lengkap.
 <div align="center">
   <sub>Morgen Geschäft · Dibangun untuk pengalaman belanja yang terintegrasi.</sub>
 </div>
+
+## Workflow pengembangan
+
+Tes sekali jalan memakai runtime PDK agar report, cache, dan log berada di `.pdk-artifacts/`.
+Gunakan `npm test`, `npm test -w frontend`, `npm test -w backend`, atau `npm run test:pdk`.
+Preview retensi dengan `npm run artifacts:plan`; proses dev/watch tetap memakai runner native.
+
+Panduan tambahan: [setup lokal](docs/infrastructure/LOCAL_SETUP.md),
+[deployment](docs/infrastructure/RUMAHWEB_DEPLOY.md), dan [rute storefront](docs/frontend/SEO.md).

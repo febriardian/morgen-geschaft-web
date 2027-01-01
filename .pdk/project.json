@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "kitVersion": "0.2.0",
+  "name": "morgen-geschaft-project",
+  "preset": "react",
+  "mode": "existing",
+  "standards": [
+    "architecture",
+    "code-quality",
+    "security",
+    "testing",
+    "artifacts",
+    "database",
+    "documentation",
+    "git",
+    "deployment",
+    "performance",
+    "ai-efficiency"
+  ],
+  "ml": false,
+  "git": {
+    "statusCheck": true,
+    "diffReview": true,
+    "secretCheck": true,
+    "generateCommitMessage": true,
+    "autoCommit": false,
+    "autoPush": false,
+    "autoMerge": false,
+    "warningThresholds": [
+      30,
+      50,
+      100
+    ]
+  },
+  "integration": {
+    "workspaces": {
+      "frontend": "React 18 / Vite / Vitest",
+      "backend": "Node ESM / Express / node:test"
+    },
+    "database": "Firebase Firestore",
+    "skills": "existing-global",
+    "runtimePatches": [
+      "Preserve test exit code if post-test cleanup fails; preview cleanup before apply."
+    ]
+  }
+}

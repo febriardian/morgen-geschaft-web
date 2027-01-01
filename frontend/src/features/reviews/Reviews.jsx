@@ -1,19 +1,46 @@
 import { useState, useEffect, useMemo } from "react";
-import { Leaf, ChevronRight, Trash2, Check, Star, BadgeCheck, ThumbsUp, RotateCcw } from "lucide-react";
-import { StandalonePageHero, StandaloneSectionHeader } from "../../components/shared/Transitions.jsx";
+import {
+  ChevronRight,
+  Trash2,
+  Check,
+  Star,
+  BadgeCheck,
+  ThumbsUp,
+  RotateCcw,
+  PenLine,
+  MessageSquare,
+} from "lucide-react";
+import { ReviewForm } from "./ReviewForm.jsx";
+import "./Reviews.css";
 import { useLocale } from "../../i18n/LocaleContext.jsx";
 import { apiFetch, readJsonResponse } from "../../services/apiClient.js";
 import { API_BASE } from "../../config/constants.js";
-
-
 
 // ---------- Testimoni ----------
 
 function StarRating({ value, onChange }) {
   const { t } = useLocale();
   const [hovered, setHovered] = useState(0);
+  if (!onChange)
+    return (
+      <span
+        className="customer-review-stars"
+        role="img"
+        aria-label={t(`${value || 0} dari 5 bintang`, `${value || 0} out of 5 stars`)}
+      >
+        {[1, 2, 3, 4, 5].map((star) => (
+          <Star
+            key={star}
+            size={16}
+            fill={value >= star ? "currentColor" : "none"}
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
+        ))}
+      </span>
+    );
   return (
-    <div style={{ display: "flex", gap: "4px" }} aria-label={t(`${value || 0} dari 5 bintang`, `${value || 0} out of 5 stars`)}>
+    <div className="customer-review-rating-input" role="group" aria-label={t("Rating", "Rating")}>
       {[1, 2, 3, 4, 5].map((star) => (
         <button
           key={star}
@@ -22,11 +49,17 @@ function StarRating({ value, onChange }) {
           onMouseEnter={() => onChange && setHovered(star)}
           onMouseLeave={() => onChange && setHovered(0)}
           aria-label={onChange ? t(`Beri ${star} bintang`, `Give ${star} stars`) : undefined}
+          aria-pressed={value === star}
           tabIndex={onChange ? 0 : -1}
-          style={{ background: "none", border: "none", cursor: onChange ? "pointer" : "default", padding: "0" }}
+          style={{
+            background: "none",
+            border: "none",
+            cursor: onChange ? "pointer" : "default",
+            padding: "0",
+          }}
         >
           <Star
-            size={18}
+            size={26}
             fill={(hovered || value) >= star ? "#C97B5E" : "none"}
             color={(hovered || value) >= star ? "#C97B5E" : "#C9C2AD"}
             strokeWidth={1.5}
@@ -61,7 +94,8 @@ function reviewerInitials(name = "") {
 }
 
 function reviewPhoto(item) {
-  const raw = item.photoUrl || item.photoDataUrl || item.photo || item.image || item.reviewImage || "";
+  const raw =
+    item.photoUrl || item.photoDataUrl || item.photo || item.image || item.reviewImage || "";
   if (raw.startsWith("/uploads/") && API_BASE) return `${API_BASE}${raw}`;
   return raw;
 }
@@ -79,6 +113,9 @@ function TestimoniSection({
   const [showForm, setShowForm] = useState(openFormOnMount);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [loadError, setLoadError] = useState(false);
+  const [reload, setReload] = useState(0);
   const [ratingFilter, setRatingFilter] = useState("all");
   const [productFilter, setProductFilter] = useState("all");
   const [sortFilter, setSortFilter] = useState("newest");
@@ -130,15 +167,20 @@ function TestimoniSection({
 
     const load = async () => {
       try {
-        const response = await apiFetch("/api/testimoni", {}, { timeoutMs: 12000, expectJson: true });
+        const response = await apiFetch(
+          "/api/testimoni",
+          {},
+          { timeoutMs: 12000, expectJson: true }
+        );
         const data = await readJsonResponse(response);
         if (!response.ok) throw new Error(data.error || "Gagal memuat ulasan.");
         if (!cancelled) {
           setTestimoni(Array.isArray(data.reviews) ? data.reviews : []);
+          setLoadError(false);
         }
       } catch (error) {
         console.error("Gagal memuat testimoni:", error);
-        if (!cancelled) setTestimoni([]);
+        if (!cancelled) setLoadError(true);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -157,7 +199,7 @@ function TestimoniSection({
       window.removeEventListener("mg:public-content-updated", refresh);
       window.removeEventListener("focus", load);
     };
-  }, []);
+  }, [reload]);
 
   useEffect(() => {
     setHelpfulCounts((current) => {
@@ -176,11 +218,12 @@ function TestimoniSection({
   const submit = async () => {
     if (!form.nama.trim() || !form.komentar.trim()) return;
     if (form.komentar.trim().length < 10) {
-      alert(t("Ulasan terlalu pendek — tulis minimal 10 karakter ya.", "The review is too short—please write at least 10 characters."));
+      setFormError(t("Tulis minimal 10 karakter.", "Write at least 10 characters."));
       return;
     }
 
     setSubmitting(true);
+    setFormError("");
     try {
       let uploadedPhotoUrl = "";
       if (photoFile) {
@@ -193,7 +236,10 @@ function TestimoniSection({
         );
         const uploadData = await readJsonResponse(uploadResponse);
         if (!uploadResponse.ok) {
-          alert(uploadData.error || t("Gagal mengunggah foto ulasan.", "Failed to upload the review photo."));
+          setFormError(
+            uploadData.error ||
+              t("Foto gagal diunggah. Coba lagi.", "Photo upload failed. Try again.")
+          );
           setSubmitting(false);
           return;
         }
@@ -218,7 +264,10 @@ function TestimoniSection({
       );
       const data = await readJsonResponse(response);
       if (!response.ok) {
-        alert(data.error || t("Gagal mengirim ulasan.", "Failed to submit the review."));
+        setFormError(
+          data.error ||
+            t("Ulasan gagal dikirim. Coba lagi.", "Review submission failed. Try again.")
+        );
         setSubmitting(false);
         return;
       }
@@ -227,9 +276,13 @@ function TestimoniSection({
       setPhotoFile(null);
       setShowForm(false);
       setSubmitted(true);
-      setTimeout(() => setSubmitted(false), 4000);
     } catch {
-      alert(t("Gagal mengirim ulasan. Periksa koneksi internet.", "Failed to submit the review. Check your internet connection."));
+      setFormError(
+        t(
+          "Ulasan gagal dikirim. Periksa koneksimu.",
+          "Review submission failed. Check your connection."
+        )
+      );
     } finally {
       setSubmitting(false);
     }
@@ -275,7 +328,10 @@ function TestimoniSection({
       );
       const data = await readJsonResponse(response);
       if (!response.ok) throw new Error(data.error || "Gagal menyimpan respons.");
-      setHelpfulCounts((current) => ({ ...current, [id]: Number(data.helpfulCount ?? optimisticCount) }));
+      setHelpfulCounts((current) => ({
+        ...current,
+        [id]: Number(data.helpfulCount ?? optimisticCount),
+      }));
     } catch {
       setHelpfulReviews(helpfulReviews);
       setHelpfulCounts((current) => ({ ...current, [id]: previousCount }));
@@ -293,14 +349,23 @@ function TestimoniSection({
     if (!pageMode) return testimoni;
 
     const next = testimoni.filter((item) => {
-      const ratingMatches = ratingFilter === "all" || Number(item.rating || 5) === Number(ratingFilter);
+      const ratingMatches =
+        ratingFilter === "all" || Number(item.rating || 5) === Number(ratingFilter);
       const productMatches = productFilter === "all" || item.produk === productFilter;
       return ratingMatches && productMatches;
     });
 
     next.sort((a, b) => {
-      if (sortFilter === "rating-desc") return Number(b.rating || 5) - Number(a.rating || 5) || reviewTimestamp(b.createdAt) - reviewTimestamp(a.createdAt);
-      if (sortFilter === "rating-asc") return Number(a.rating || 5) - Number(b.rating || 5) || reviewTimestamp(b.createdAt) - reviewTimestamp(a.createdAt);
+      if (sortFilter === "rating-desc")
+        return (
+          Number(b.rating || 5) - Number(a.rating || 5) ||
+          reviewTimestamp(b.createdAt) - reviewTimestamp(a.createdAt)
+        );
+      if (sortFilter === "rating-asc")
+        return (
+          Number(a.rating || 5) - Number(b.rating || 5) ||
+          reviewTimestamp(b.createdAt) - reviewTimestamp(a.createdAt)
+        );
       return reviewTimestamp(b.createdAt) - reviewTimestamp(a.createdAt);
     });
 
@@ -311,7 +376,8 @@ function TestimoniSection({
   const displayedReviews = pageMode
     ? filteredReviews.slice((page - 1) * PER_PAGE, page * PER_PAGE)
     : filteredReviews.slice(0, 3);
-  const reviewFiltersActive = pageMode && (ratingFilter !== "all" || productFilter !== "all" || sortFilter !== "newest");
+  const reviewFiltersActive =
+    pageMode && (ratingFilter !== "all" || productFilter !== "all" || sortFilter !== "newest");
 
   const resetReviewFilters = () => {
     setRatingFilter("all");
@@ -320,289 +386,325 @@ function TestimoniSection({
   };
 
   return (
-    <section id="testimoni" className="review-section" style={{ borderBottom: "1px solid #E3DCC9", background: "#F6F1E7" }}>
-      {pageMode && (
-        <StandalonePageHero
-          eyebrow={t("ULASAN", "REVIEWS")}
-          title={t("Cerita nyata dari pelanggan kami.", "Real stories from our customers.")}
-          description={t("Lihat pengalaman pelanggan setelah menggunakan produk Morgen Geschäft, filter berdasarkan rating atau produk, lalu bagikan pengalamanmu sendiri.", "Read customer experiences with Morgen Geschäft products, filter them by rating or product, and share your own experience.")}
-        />
-      )}
-
-      <div className={pageMode ? "standalone-content-shell" : undefined} style={{ maxWidth: "1280px", margin: "0 auto", padding: pageMode ? undefined : "42px 32px" }}>
-        {pageMode ? (
-          <StandaloneSectionHeader
-            title={t("Pengalaman pelanggan", "Customer experiences")}
-            meta={t(`${filteredReviews.length} ulasan`, `${filteredReviews.length} reviews`)}
-            supporting={avgRating ? (
-              <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+    <section id="testimoni" className={`customer-reviews${pageMode ? " is-page" : ""}`}>
+      <div className="customer-reviews-shell">
+        <header className="customer-reviews-heading">
+          <div>
+            {pageMode ? (
+              <h1>{t("Ulasan pelanggan", "Customer reviews")}</h1>
+            ) : (
+              <h2>{t("Ulasan pelanggan", "Customer reviews")}</h2>
+            )}
+            {!pageMode && avgRating && (
+              <div className="customer-reviews-home-score">
                 <StarRating value={Math.round(Number(avgRating))} />
-                <span style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "13px", color: "#6B6558" }}>
-                  {t(`${avgRating} / 5 dari ${testimoni.length} ulasan`, `${avgRating} / 5 from ${testimoni.length} reviews`)}
+                <span>
+                  {avgRating} / 5 <span aria-hidden="true">&middot;</span> {testimoni.length}{" "}
+                  {t("ulasan", "reviews")}
                 </span>
               </div>
-            ) : null}
-            actions={(
-              <button
-                type="button"
-                onClick={() => setShowForm((current) => !current)}
-                className="review-primary-button"
-                style={{ background: showForm ? "#fff" : "#1F2E22", color: showForm ? "#162B45" : "#F6F1E7", border: "1.5px solid #1F2E22", fontFamily: "'Work Sans', sans-serif", fontSize: "13px", fontWeight: 600, padding: "9px 20px", cursor: "pointer", borderRadius: "9px" }}
-              >
-                {showForm ? t("Batal", "Cancel") : t("+ Tulis ulasan", "+ Write a Review")}
-              </button>
-            )}
-          />
-        ) : (
-          <div className="review-heading-animated" style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginBottom: "28px", flexWrap: "wrap", gap: "16px" }}>
-            <div>
-              <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "11px", color: "#F59A1A", letterSpacing: "0.08em", marginBottom: "4px" }}>
-                {t("TESTIMONI", "TESTIMONIALS")}
-              </p>
-              <h2 style={{ fontFamily: "'Fraunces', serif", fontSize: "28px", color: "#162B45", marginBottom: "6px" }}>
-                {t("Kata mereka yang sudah coba", "What customers are saying")}
-              </h2>
-              {avgRating && (
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                  <StarRating value={Math.round(Number(avgRating))} />
-                  <span style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "13px", color: "#6B6558" }}>
-                    {t(`${avgRating} / 5 dari ${testimoni.length} ulasan`, `${avgRating} / 5 from ${testimoni.length} reviews`)}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            <div style={{ display: "flex", alignItems: "center", gap: "9px", flexWrap: "wrap" }}>
-              {testimoni.length > 3 && (
-                <button
-                  type="button"
-                  onClick={onViewAll}
-                  className="review-secondary-button"
-                  style={{ background: "#fff", color: "#162B45", border: "1px solid #E3DCC9", fontFamily: "'Work Sans', sans-serif", fontSize: "13px", fontWeight: 600, padding: "9px 15px", cursor: "pointer", borderRadius: "9px", display: "inline-flex", alignItems: "center", gap: "5px" }}
-                >
-                  {t("Lihat semua ulasan", "View All Reviews")}
-                  <ChevronRight size={15} />
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setShowForm((current) => !current)}
-                className="review-primary-button"
-                style={{ background: showForm ? "#fff" : "#1F2E22", color: showForm ? "#162B45" : "#F6F1E7", border: "1.5px solid #1F2E22", fontFamily: "'Work Sans', sans-serif", fontSize: "13px", fontWeight: 600, padding: "9px 20px", cursor: "pointer", borderRadius: "9px" }}
-              >
-                {showForm ? t("Batal", "Cancel") : t("+ Tulis ulasan", "+ Write a Review")}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {pageMode && (
-          <div className="review-toolbar-wrap">
-            <div style={{ display: "grid", gridTemplateColumns: "minmax(150px, .65fr) minmax(220px, 1fr) minmax(160px, .7fr)", gap: "10px", alignItems: "center" }} className="review-toolbar">
-              <select value={ratingFilter} onChange={(event) => setRatingFilter(event.target.value)} style={{ height: "42px", border: ratingFilter !== "all" ? "1.5px solid #4C6354" : "1px solid #E3DCC9", background: ratingFilter !== "all" ? "#FBFDF9" : "#fff", padding: "0 12px", color: "#162B45", fontFamily: "'Work Sans', sans-serif", fontSize: "13px", cursor: "pointer" }}>
-                <option value="all">{t("Semua rating", "All ratings")}</option>
-                <option value="5">{t("5 bintang", "5 stars")}</option>
-                <option value="4">{t("4 bintang", "4 stars")}</option>
-                <option value="3">{t("3 bintang", "3 stars")}</option>
-                <option value="2">{t("2 bintang", "2 stars")}</option>
-                <option value="1">{t("1 bintang", "1 star")}</option>
-              </select>
-
-              <select value={productFilter} onChange={(event) => setProductFilter(event.target.value)} style={{ height: "42px", border: productFilter !== "all" ? "1.5px solid #4C6354" : "1px solid #E3DCC9", background: productFilter !== "all" ? "#FBFDF9" : "#fff", padding: "0 12px", color: "#162B45", fontFamily: "'Work Sans', sans-serif", fontSize: "13px", cursor: "pointer" }}>
-                <option value="all">{t("Semua produk", "All products")}</option>
-                {products.map((product) => (
-                  <option key={product.id} value={product.name}>{product.name}</option>
-                ))}
-              </select>
-
-              <select value={sortFilter} onChange={(event) => setSortFilter(event.target.value)} style={{ height: "42px", border: sortFilter !== "newest" ? "1.5px solid #4C6354" : "1px solid #E3DCC9", background: sortFilter !== "newest" ? "#FBFDF9" : "#fff", padding: "0 12px", color: "#162B45", fontFamily: "'Work Sans', sans-serif", fontSize: "13px", cursor: "pointer" }}>
-                <option value="newest">{t("Terbaru", "Latest")}</option>
-                <option value="rating-desc">{t("Rating tertinggi", "Highest rating")}</option>
-                <option value="rating-asc">{t("Rating terendah", "Lowest rating")}</option>
-              </select>
-
-            </div>
-
-            {reviewFiltersActive && (
-              <button type="button" onClick={resetReviewFilters} style={{ border: "none", background: "transparent", color: "#C26F52", fontFamily: "'Work Sans', sans-serif", fontSize: "12px", fontWeight: 600, cursor: "pointer", padding: "8px 0 0", display: "inline-flex", alignItems: "center", gap: "5px" }}>
-                <RotateCcw size={13} /> {t("Reset filter ulasan", "Reset review filters")}
-              </button>
             )}
           </div>
-        )}
-
-        {showForm && (
-          <div className="review-form-animated" style={{ background: "#FFFDF8", border: "1px solid #E3DCC9", padding: "24px", marginBottom: "30px", maxWidth: "620px", borderRadius: "12px" }}>
-            <h3 style={{ fontFamily: "'Fraunces', serif", fontSize: "18px", color: "#162B45", marginBottom: "16px" }}>{t("Tulis ulasanmu", "Write your review")}</h3>
-            <input value={form.nama} onChange={(event) => setForm({ ...form, nama: event.target.value })} placeholder={t("Nama kamu", "Your name")} style={{ width: "100%", fontFamily: "'Work Sans', sans-serif", fontSize: "13px", border: "1px solid #E3DCC9", padding: "10px 12px", marginBottom: "10px", outline: "none", background: "#fff" }} />
-            <select value={form.produk} onChange={(event) => setForm({ ...form, produk: event.target.value })} style={{ width: "100%", fontFamily: "'Work Sans', sans-serif", fontSize: "13px", border: "1px solid #E3DCC9", padding: "10px 12px", marginBottom: "10px", outline: "none", background: "#fff", cursor: "pointer" }}>
-              <option value="">{t("Pilih produk (opsional)", "Select a product (optional)")}</option>
-              {products.map((product) => <option key={product.id} value={product.name}>{product.name}</option>)}
-            </select>
-            <div style={{ marginBottom: "10px" }}>
-              <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "12px", color: "#6B6558", marginBottom: "6px" }}>{t("Rating", "Rating")}</p>
-              <StarRating value={form.rating} onChange={(rating) => setForm({ ...form, rating })} />
-            </div>
-            <textarea value={form.komentar} onChange={(event) => setForm({ ...form, komentar: event.target.value })} placeholder={t("Ceritakan pengalamanmu pakai produk ini...", "Tell us about your experience with this product...")} rows={4} style={{ width: "100%", fontFamily: "'Work Sans', sans-serif", fontSize: "13px", border: "1px solid #E3DCC9", padding: "10px 12px", marginBottom: "14px", outline: "none", background: "#fff", resize: "vertical" }} />
-
-            <div style={{ marginBottom: "14px" }}>
-              <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "12px", color: "#6B6558", marginBottom: "7px" }}>{t("Foto produk (opsional, maks. 2MB)", "Product photo (optional, max. 2 MB)")}</p>
-              <label className="review-photo-upload" style={{ display: "inline-flex", alignItems: "center", gap: "7px", border: "1px dashed #C9C2AD", background: "#fff", borderRadius: "9px", padding: "9px 12px", fontFamily: "'Work Sans', sans-serif", fontSize: "12px", color: "#4C6354", fontWeight: 600, cursor: "pointer" }}>
-                {t("Pilih foto", "Choose photo")}
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  style={{ display: "none" }}
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    if (!file) return;
-                    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-                      alert(t("Format foto harus JPG, PNG, atau WebP.", "The photo must be JPG, PNG, or WebP."));
-                      event.target.value = "";
-                      return;
-                    }
-                    if (file.size > 2 * 1024 * 1024) {
-                      alert(t("Ukuran foto maksimal 2MB.", "The maximum photo size is 2 MB."));
-                      event.target.value = "";
-                      return;
-                    }
-                    setPhotoFile(file);
-                  }}
-                />
-              </label>
-              {photoPreview && (
-                <div style={{ marginTop: "10px", display: "flex", alignItems: "flex-start", gap: "10px" }}>
-                  <img src={photoPreview} alt={t("Preview foto ulasan", "Review photo preview")} loading="lazy" style={{ width: "92px", height: "92px", objectFit: "cover", borderRadius: "9px", border: "1px solid #E3DCC9" }} />
-                  <div>
-                    <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "11px", color: "#6B6558", maxWidth: "260px", wordBreak: "break-word" }}>{photoFile?.name}</p>
-                    <button type="button" onClick={() => setPhotoFile(null)} style={{ marginTop: "7px", border: "none", background: "transparent", color: "#C26F52", fontFamily: "'Work Sans', sans-serif", fontSize: "11px", fontWeight: 600, cursor: "pointer", padding: 0 }}>{t("Hapus foto", "Remove photo")}</button>
-                  </div>
-                </div>
-              )}
-            </div>
-            <button type="button" onClick={submit} disabled={submitting || !form.nama.trim() || !form.komentar.trim()} style={{ background: submitting ? "#4C6354" : "#1F2E22", color: "#F6F1E7", fontFamily: "'Work Sans', sans-serif", fontSize: "13px", fontWeight: 600, padding: "10px 24px", border: "none", borderRadius: "9px", cursor: submitting ? "not-allowed" : "pointer", opacity: (!form.nama.trim() || !form.komentar.trim()) ? 0.5 : 1 }}>
-              {submitting ? (photoFile ? t("Mengunggah & mengirim...", "Uploading & submitting...") : t("Mengirim...", "Submitting...")) : t("Kirim ulasan", "Submit review")}
+          <div className="customer-review-heading-actions">
+            {!pageMode && (
+              <button type="button" className="customer-review-text-button" onClick={onViewAll}>
+                {t("Lihat semua", "View all")}
+                <ChevronRight size={16} />
+              </button>
+            )}
+            <button
+              type="button"
+              className="customer-review-primary"
+              onClick={() => {
+                setShowForm(true);
+                setFormError("");
+                setSubmitted(false);
+              }}
+            >
+              <PenLine size={16} />
+              {t("Tulis ulasan", "Write a review")}
             </button>
           </div>
-        )}
-
+        </header>
         {submitted && (
-          <div className="review-success-animated" style={{ display: "flex", alignItems: "center", gap: "10px", background: "#DCE6D6", border: "1px solid #A8C5A0", padding: "12px 16px", borderRadius: "10px", marginBottom: "24px", maxWidth: "460px" }}>
-            <Check size={16} color="#1F2E22" />
-            <span style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "13px", color: "#1F2E22" }}>
-              {t("Ulasan berhasil dikirim dan akan tampil setelah diperiksa admin. Terima kasih 🌿", "Your review was submitted and will appear after it is checked by an administrator. Thank you 🌿")}
-            </span>
-          </div>
-        )}
-
-        {loading ? (
-          <div style={{ textAlign: "center", padding: "40px 0", color: "#A39E8E", fontFamily: "'Work Sans', sans-serif", fontSize: "13px" }}>{t("Memuat ulasan...", "Loading reviews...")}</div>
-        ) : filteredReviews.length === 0 ? (
-          <div className="review-empty-animated" style={{ textAlign: "center", padding: "48px 0" }}>
-            <Leaf size={32} color="#C9C2AD" strokeWidth={1.2} style={{ marginBottom: "12px" }} />
-            <p style={{ fontFamily: "'Fraunces', serif", fontSize: "18px", color: "#7B766A", marginBottom: "6px" }}>{t("Belum ada ulasan", "No reviews yet")}</p>
-            <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "13px", color: "#A39E8E", marginBottom: reviewFiltersActive ? "14px" : 0 }}>{t("Belum ada ulasan yang sesuai dengan filter ini.", "No reviews match these filters.")}</p>
-            {reviewFiltersActive && (
-              <button type="button" onClick={resetReviewFilters} style={{ border: "1px solid #1F2E22", background: "#1F2E22", color: "#F6F1E7", borderRadius: "9px", padding: "9px 16px", fontFamily: "'Work Sans', sans-serif", fontSize: "12px", fontWeight: 600, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "5px" }}>
-                <RotateCcw size={13} /> {t("Tampilkan semua ulasan", "Show all reviews")}
-              </button>
+          <p className="customer-review-success" role="status">
+            <Check size={18} />
+            {t(
+              "Ulasan terkirim. Menunggu pemeriksaan admin.",
+              "Review submitted. Awaiting admin approval."
             )}
-          </div>
-        ) : (
-          <>
-            <div className="testimoni-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "16px" }}>
-              {displayedReviews.map((item, index) => {
-                const photo = reviewPhoto(item);
-                const verified = Boolean(item.verifiedPurchase || item.verified || item.orderId);
-                const helpful = helpfulReviews.includes(item.id);
-
-                return (
-                  <article
-                    key={`${item.id}-${page}-${ratingFilter}-${productFilter}-${sortFilter}`}
-                    className="review-card-animated"
-                    style={{ "--review-delay": `${Math.min(index, 8) * 70}ms`, background: "#fff", border: "1px solid #E3DCC9", padding: "20px", position: "relative", borderRadius: "12px", display: "flex", flexDirection: "column", minHeight: "100%" }}
-                  >
-                    {isAdmin && (
-                      <button type="button" onClick={() => hapus(item.id)} style={{ position: "absolute", top: "12px", right: "12px", background: "none", border: "none", cursor: "pointer", opacity: 0.5, zIndex: 2 }} title={t("Hapus testimoni", "Delete testimonial")}>
-                        <Trash2 size={13} color="#C97B5E" />
-                      </button>
-                    )}
-
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", paddingRight: isAdmin ? "22px" : 0 }}>
-                      <StarRating value={item.rating || 5} />
-                      {item.featured && (
-                        <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "9px", color: "#F59A1A", letterSpacing: ".06em", whiteSpace: "nowrap" }}>{t("PILIHAN", "FEATURED")}</span>
+          </p>
+        )}
+        <div className={pageMode ? "customer-reviews-layout" : undefined}>
+          {pageMode && (
+            <aside
+              className="customer-reviews-summary"
+              aria-label={t("Ringkasan rating", "Rating summary")}
+            >
+              <div className="customer-reviews-score">
+                <strong>{loading ? "..." : avgRating || "-"}</strong>
+                <span>/ 5</span>
+              </div>
+              <StarRating value={Math.round(Number(avgRating || 0))} />
+              <p>
+                {testimoni.length} {t("ulasan", "reviews")}
+              </p>
+              <div className="customer-reviews-distribution">
+                {[5, 4, 3, 2, 1].map((rating) => {
+                  const count = testimoni.filter(
+                    (item) => Number(item.rating || 5) === rating
+                  ).length;
+                  return (
+                    <button
+                      key={rating}
+                      type="button"
+                      aria-pressed={ratingFilter === String(rating)}
+                      aria-label={t(
+                        `Filter ${rating} bintang, ${count} ulasan`,
+                        `Filter ${rating} stars, ${count} reviews`
                       )}
-                    </div>
-
-                    {photo && (
-                      <div className="review-photo" style={{ marginTop: "14px", height: "150px", overflow: "hidden", borderRadius: "10px", background: "#F3EFE6", border: "1px solid #E8E1D5" }}>
-                        <img src={photo} alt={t(`Foto ulasan dari ${item.nama || "pelanggan"}`, `Review photo from ${item.nama || "customer"}`)} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform .45s cubic-bezier(.2,.72,.2,1)" }} />
-                      </div>
-                    )}
-
-                    <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "14px", color: "#162B45", lineHeight: 1.65, margin: "12px 0 16px", flex: 1 }}>
-                      “{item.komentar}”
-                    </p>
-
-                    <div style={{ borderTop: "1px solid #E3DCC9", paddingTop: "12px" }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                        <div className={`review-avatar${verified ? " is-verified" : ""}`} aria-hidden="true">
-                          <span className="review-avatar-initials">{reviewerInitials(item.nama)}</span>
-                          {verified && (
-                            <span className="review-avatar-badge">
-                              <BadgeCheck size={12} strokeWidth={2.25} />
+                      onClick={() =>
+                        setRatingFilter(ratingFilter === String(rating) ? "all" : String(rating))
+                      }
+                    >
+                      <span>
+                        {rating}
+                        <Star size={11} fill="currentColor" />
+                      </span>
+                      <span className="customer-reviews-bar">
+                        <span
+                          style={{
+                            width: `${testimoni.length ? (count / testimoni.length) * 100 : 0}%`,
+                          }}
+                        />
+                      </span>
+                      <small>{count}</small>
+                    </button>
+                  );
+                })}
+              </div>
+            </aside>
+          )}
+          <div className="customer-reviews-results">
+            {pageMode && (
+              <>
+                <div className="customer-reviews-filters">
+                  <label>
+                    {t("Produk", "Product")}
+                    <select
+                      value={productFilter}
+                      onChange={(event) => setProductFilter(event.target.value)}
+                    >
+                      <option value="all">{t("Semua produk", "All products")}</option>
+                      {products.map((product) => (
+                        <option key={product.id} value={product.name}>
+                          {product.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {t("Rating", "Rating")}
+                    <select
+                      value={ratingFilter}
+                      onChange={(event) => setRatingFilter(event.target.value)}
+                    >
+                      <option value="all">{t("Semua rating", "All ratings")}</option>
+                      {[5, 4, 3, 2, 1].map((value) => (
+                        <option key={value} value={value}>
+                          {value} {t("bintang", "stars")}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {t("Urutkan", "Sort by")}
+                    <select
+                      value={sortFilter}
+                      onChange={(event) => setSortFilter(event.target.value)}
+                    >
+                      <option value="newest">{t("Terbaru", "Latest")}</option>
+                      <option value="rating-desc">{t("Rating tertinggi", "Highest rating")}</option>
+                      <option value="rating-asc">{t("Rating terendah", "Lowest rating")}</option>
+                    </select>
+                  </label>
+                </div>
+                <div className="customer-reviews-result-count">
+                  <span aria-live="polite">
+                    {filteredReviews.length} {t("ulasan", "reviews")}
+                  </span>
+                  {reviewFiltersActive && (
+                    <button type="button" onClick={resetReviewFilters}>
+                      <RotateCcw size={13} />
+                      {t("Hapus filter", "Clear filters")}
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+            {loading ? (
+              <p className="customer-reviews-empty" role="status">
+                {t("Memuat ulasan...", "Loading reviews...")}
+              </p>
+            ) : loadError ? (
+              <div className="customer-reviews-empty" role="status">
+                <MessageSquare size={24} />
+                <h3>{t("Ulasan gagal dimuat", "Reviews could not be loaded")}</h3>
+                <button
+                  type="button"
+                  className="customer-review-text-button"
+                  onClick={() => {
+                    setLoading(true);
+                    setReload((value) => value + 1);
+                  }}
+                >
+                  {t("Coba lagi", "Try again")}
+                  <RotateCcw size={14} />
+                </button>
+              </div>
+            ) : filteredReviews.length === 0 ? (
+              <div className="customer-reviews-empty">
+                <MessageSquare size={26} />
+                <h3>
+                  {reviewFiltersActive
+                    ? t("Tidak ada ulasan yang cocok", "No matching reviews")
+                    : t("Belum ada ulasan", "No reviews yet")}
+                </h3>
+                <button
+                  type="button"
+                  className="customer-review-text-button"
+                  onClick={reviewFiltersActive ? resetReviewFilters : () => setShowForm(true)}
+                >
+                  {reviewFiltersActive
+                    ? t("Hapus filter", "Clear filters")
+                    : t("Tulis ulasan", "Write a review")}
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="customer-reviews-list">
+                  {displayedReviews.map((item) => {
+                    const photo = reviewPhoto(item);
+                    const verified = Boolean(
+                      item.verifiedPurchase || item.verified || item.orderId
+                    );
+                    const helpful = helpfulReviews.includes(item.id);
+                    return (
+                      <article key={item.id} className="customer-review-card">
+                        <div className="customer-review-card-heading">
+                          <div className="customer-review-author">
+                            <span className="customer-review-avatar" aria-hidden="true">
+                              {reviewerInitials(item.nama)}
                             </span>
+                            <div>
+                              <strong data-no-translate="true">{item.nama}</strong>
+                              <time>{reviewDateLabel(item.createdAt, locale)}</time>
+                            </div>
+                          </div>
+                          <div className="customer-review-card-rating">
+                            <StarRating value={item.rating || 5} />
+                            {item.featured && <small>{t("Pilihan", "Featured")}</small>}
+                          </div>
+                          {isAdmin && (
+                            <button
+                              type="button"
+                              className="customer-review-delete"
+                              onClick={() => hapus(item.id)}
+                              aria-label={t("Hapus ulasan", "Delete review")}
+                            >
+                              <Trash2 size={15} />
+                            </button>
                           )}
                         </div>
-                        <div style={{ minWidth: 0 }}>
-                          <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
-                            <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "13px", fontWeight: 600, color: "#162B45" }}>{item.nama}</p>
+                        <p className="customer-review-comment" data-no-translate="true">
+                          {item.komentar}
+                        </p>
+                        {photo && (
+                          <img
+                            className="customer-review-photo"
+                            src={photo}
+                            alt={t(
+                              `Foto ulasan dari ${item.nama || "pelanggan"}`,
+                              `Review photo from ${item.nama || "customer"}`
+                            )}
+                            loading="lazy"
+                          />
+                        )}
+                        <footer>
+                          <div className="customer-review-product">
+                            {item.produk && <span>{item.produk}</span>}
                             {verified && (
-                              <span title={t("Pembelian terverifikasi", "Verified purchase")} style={{ display: "inline-flex", alignItems: "center", gap: "3px", color: "#162B45", fontFamily: "'Work Sans', sans-serif", fontSize: "10px", fontWeight: 600 }}>
-                                <BadgeCheck size={13} color="#F59A1A" /> {t("Terverifikasi", "Verified")}
-                              </span>
+                              <small>
+                                <BadgeCheck size={14} />
+                                {t("Pembelian terverifikasi", "Verified purchase")}
+                              </small>
                             )}
                           </div>
-                          <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "10px", color: "#A39E8E", marginTop: "2px" }}>{reviewDateLabel(item.createdAt, locale)}</p>
-                        </div>
-                      </div>
-
-                      {item.produk && (
-                        <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "10px", color: "#162B45", marginTop: "10px", letterSpacing: "0.04em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                          {item.produk}
-                        </p>
-                      )}
-
+                          <button
+                            type="button"
+                            className="customer-review-helpful"
+                            aria-pressed={helpful}
+                            onClick={() => toggleHelpful(item.id)}
+                          >
+                            <ThumbsUp size={14} />
+                            {t("Membantu", "Helpful")}
+                            {Number(helpfulCounts[item.id] || 0) > 0
+                              ? ` (${helpfulCounts[item.id]})`
+                              : ""}
+                          </button>
+                        </footer>
+                      </article>
+                    );
+                  })}
+                </div>
+                {pageMode && totalPages > 1 && (
+                  <nav
+                    className="customer-reviews-pagination"
+                    aria-label={t("Halaman ulasan", "Review pages")}
+                  >
+                    {Array.from({ length: totalPages }, (_, index) => index + 1).map((number) => (
                       <button
+                        key={number}
                         type="button"
-                        onClick={() => toggleHelpful(item.id)}
-                        aria-pressed={helpful}
-                        className="review-helpful-button"
-                        style={{ marginTop: "12px", border: helpful ? "1px solid #162B45" : "1px solid #E3DCC9", background: helpful ? "#EEF1F4" : "#FFFDF8", color: helpful ? "#162B45" : "#6B6558", borderRadius: "8px", padding: "7px 10px", display: "inline-flex", alignItems: "center", gap: "6px", fontFamily: "'Work Sans', sans-serif", fontSize: "11px", fontWeight: 600, cursor: "pointer" }}
+                        aria-current={number === page ? "page" : undefined}
+                        aria-label={t(`Halaman ${number}`, `Page ${number}`)}
+                        onClick={() => {
+                          setPage(number);
+                          document
+                            .getElementById("testimoni")
+                            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                        }}
                       >
-                        <ThumbsUp size={13} fill={helpful ? "currentColor" : "none"} />
-                        {t("Membantu", "Helpful")}{Number(helpfulCounts[item.id] || 0) > 0 ? ` (${helpfulCounts[item.id]})` : ""}
+                        {number}
                       </button>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-
-            {pageMode && totalPages > 1 && (
-              <div style={{ display: "flex", justifyContent: "center", gap: "8px", marginTop: "30px" }}>
-                {Array.from({ length: totalPages }, (_, index) => index + 1).map((pageNumber) => (
-                  <button key={pageNumber} type="button" onClick={() => { setPage(pageNumber); document.getElementById("testimoni")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} style={{ width: 38, height: 38, border: "1px solid #E3DCC9", borderRadius: "9px", background: pageNumber === page ? "#1F2E22" : "#fff", color: pageNumber === page ? "#F6F1E7" : "#162B45", fontFamily: "'Work Sans', sans-serif", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
-                    {pageNumber}
-                  </button>
-                ))}
-              </div>
+                    ))}
+                  </nav>
+                )}
+              </>
             )}
-          </>
-        )}
+          </div>
+        </div>
       </div>
+      {showForm && (
+        <ReviewForm
+          form={form}
+          setForm={setForm}
+          products={products}
+          ratingInput={
+            <StarRating value={form.rating} onChange={(rating) => setForm({ ...form, rating })} />
+          }
+          photoFile={photoFile}
+          setPhotoFile={setPhotoFile}
+          photoPreview={photoPreview}
+          submitting={submitting}
+          error={formError}
+          setError={setFormError}
+          onSubmit={submit}
+          onClose={() => setShowForm(false)}
+          t={t}
+        />
+      )}
     </section>
   );
 }

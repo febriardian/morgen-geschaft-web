@@ -5,12 +5,12 @@ export const SKIN_QUIZ_QUESTIONS = [
   {
     id: "afterCleansing",
     title: {
-      id: "Sekitar 30 menit setelah membersihkan wajah tanpa memakai produk lain, kulitmu biasanya terasa...",
-      en: "About 30 minutes after cleansing without applying another product, your skin usually feels...",
+      id: "Bagaimana Kulitmu Setelah Cuci Muka?",
+      en: "How Does Your Skin Feel After Cleansing?",
     },
     helper: {
-      id: "Pilih kondisi yang paling sering kamu rasakan.",
-      en: "Choose the condition you notice most often.",
+      id: "Sekitar 30 Menit Setelah Cuci Muka, Tanpa Produk Lain.",
+      en: "About 30 Minutes After Cleansing, Without Other Products.",
     },
     options: [
       {
@@ -50,8 +50,8 @@ export const SKIN_QUIZ_QUESTIONS = [
   {
     id: "duringDay",
     title: {
-      id: "Menjelang siang atau sore, perubahan yang paling sering terlihat adalah...",
-      en: "By midday or afternoon, the change you notice most often is...",
+      id: "Bagaimana Kulitmu Saat Siang Atau Sore Hari?",
+      en: "How Does Your Skin Feel By Midday Or Afternoon?",
     },
     helper: {
       id: "Bayangkan hari biasa, bukan setelah olahraga atau cuaca ekstrem.",
@@ -95,8 +95,8 @@ export const SKIN_QUIZ_QUESTIONS = [
   {
     id: "productComfort",
     title: {
-      id: "Saat mencoba produk skincare baru, kulitmu biasanya...",
-      en: "When trying a new skincare product, your skin usually...",
+      id: "Bagaimana Reaksi Kulitmu Pada Produk Baru?",
+      en: "How Does Your Skin React To New Products?",
     },
     helper: {
       id: "Pertanyaan ini hanya melihat kenyamanan kulit, bukan alergi atau kondisi medis.",
@@ -132,8 +132,8 @@ export const SKIN_QUIZ_QUESTIONS = [
   {
     id: "mainConcern",
     title: {
-      id: "Kebutuhan utama yang ingin kamu prioritaskan saat ini adalah...",
-      en: "The main need you want to prioritize right now is...",
+      id: "Apa Kebutuhan Utama Kulitmu?",
+      en: "What Is Your Main Skin Concern?",
     },
     helper: {
       id: "Pilih satu agar rekomendasi lebih fokus.",
@@ -185,12 +185,12 @@ export const SKIN_QUIZ_QUESTIONS = [
   {
     id: "routinePriority",
     title: {
-      id: "Pendekatan rutinitas yang paling kamu inginkan adalah...",
-      en: "The routine approach you prefer is...",
+      id: "Rutinitas Seperti Apa Yang Kamu Cari?",
+      en: "What Kind Of Routine Do You Prefer?",
     },
     helper: {
-      id: "Ini membantu mengurutkan produk yang paling relevan.",
-      en: "This helps rank the most relevant products.",
+      id: "Pilih Fokus Perawatanmu.",
+      en: "Choose Your Routine's Focus.",
     },
     options: [
       {

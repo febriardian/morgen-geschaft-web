@@ -74,11 +74,31 @@ describe("SkinQuizPage", () => {
     renderQuiz();
 
     expect(screen.getByRole("checkbox").checked).toBe(false);
-    expect(screen.getByText("Jawaban tetap milikmu")).toBeTruthy();
+    expect(screen.getByText("Siap Mulai?")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: /mulai kuis/i }));
 
     expect(screen.getByText("Pertanyaan 1 dari 5")).toBeTruthy();
+    expect(window.localStorage.getItem(SKIN_QUIZ_STORAGE_KEY)).toBeNull();
+  });
+
+  it.each([false, true])("menyelesaikan kuis dengan izin penyimpanan %s", (save) => {
+    renderQuiz();
+    if (save) fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: /mulai kuis/i }));
+
+    for (let step = 0; step < 5; step += 1) {
+      const next = screen.getByRole("button", { name: step === 4 ? /lihat hasil/i : /lanjut/i });
+      expect(next.disabled).toBe(true);
+      fireEvent.click(screen.getAllByRole("radio")[0]);
+      expect(next.disabled).toBe(false);
+      fireEvent.click(next);
+    }
+
+    expect(screen.getByText("Pilihan Produk")).toBeTruthy();
+    expect(Boolean(window.localStorage.getItem(SKIN_QUIZ_STORAGE_KEY))).toBe(save);
+    fireEvent.click(screen.getByRole("button", { name: /ulangi kuis/i }));
+    expect(screen.getByRole("checkbox").checked).toBe(false);
     expect(window.localStorage.getItem(SKIN_QUIZ_STORAGE_KEY)).toBeNull();
   });
 

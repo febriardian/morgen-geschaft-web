@@ -36,7 +36,7 @@ export function StoreFooter({ locale, route, navigate, location }) {
               }}
               style={{ color: "#6B6558", textDecoration: "none" }}
             >
-              Download Aplikasi
+              Unduh aplikasi
             </a>
           </div>
         </div>

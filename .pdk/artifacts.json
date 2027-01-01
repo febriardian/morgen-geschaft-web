@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "preset": "react",
+  "buckets": [
+    "reports",
+    "browser",
+    "cache",
+    "logs",
+    "tmp"
+  ],
+  "retentionDays": 7,
+  "keepLatestReports": 3,
+  "targetBytes": 524288000
+}

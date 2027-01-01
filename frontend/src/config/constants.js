@@ -104,62 +104,62 @@ const FAQ_ITEMS = [
   {
     category: "Pesanan",
     q: "Bagaimana cara pesan?",
-    a: "Pilih produk yang kamu mau, klik \"Keranjang\", lalu lanjut checkout. Pesananmu nanti dikirim otomatis ke WhatsApp toko untuk konfirmasi pembayaran dan pengiriman.",
+    a: "Tambahkan produk ke keranjang, lalu checkout. Isi alamat, pilih kurir, dan selesaikan pembayaran melalui Midtrans.",
   },
   {
     category: "Pesanan",
     q: "Apakah pesanan bisa diubah atau dibatalkan?",
-    a: "Pesanan masih bisa diubah atau dibatalkan selama belum masuk proses pengemasan. Segera hubungi GESA atau WhatsApp dengan menyertakan nomor pesanan agar tim kami dapat membantu mengecek statusnya.",
+    a: "Hubungi kami lewat WhatsApp dan sertakan nomor pesanan. Perubahan atau pembatalan hanya bisa dilakukan sebelum pengemasan.",
   },
   {
     category: "Pengiriman",
     q: "Ongkos kirim berapa?",
-    a: "Ongkir otomatis dihitung saat checkout berdasarkan kecamatan/kota tujuan. Kamu bisa memilih kurir yang tersedia dan melihat biayanya langsung sebelum menyelesaikan pesanan.",
+    a: "Ongkir dihitung saat checkout berdasarkan alamat tujuan. Pilih kurir dan cek biayanya sebelum membayar.",
   },
   {
     category: "Pengiriman",
     q: "Berapa lama pengiriman?",
-    a: "Pesanan diproses dalam 1 hari kerja setelah pembayaran dikonfirmasi. Estimasi sampai 2–4 hari kerja untuk wilayah Jawa dan 4–7 hari kerja untuk luar Jawa, tergantung kurir yang dipilih.",
+    a: "Pesanan diproses dalam 1 hari kerja setelah pembayaran dikonfirmasi. Estimasi pengiriman 2–4 hari kerja di Jawa dan 4–7 hari kerja di luar Jawa, tergantung kurir.",
   },
   {
     category: "Pengiriman",
     q: "Bagaimana cara melacak pesanan?",
-    a: "Buka bagian Lacak Pesanan, masukkan nomor pesanan dan nomor WhatsApp yang digunakan saat checkout. Status, kurir, dan nomor resi akan tampil jika pesanan sudah dikirim.",
+    a: "Buka Lacak Pesanan, lalu masukkan ID pesanan dan nomor WhatsApp saat checkout. Resi tersedia setelah pesanan dikirim.",
   },
   {
     category: "Pembayaran",
     q: "Metode pembayaran apa saja yang tersedia?",
-    a: "Metode yang tersedia mengikuti pilihan pada halaman checkout, seperti transfer bank, virtual account, QRIS, dan metode lain yang didukung penyedia pembayaran.",
+    a: "Pilih metode yang tersedia di checkout Midtrans, seperti transfer bank, virtual account, atau QRIS.",
   },
   {
     category: "Pembayaran",
     q: "Bisa COD (bayar di tempat)?",
-    a: "Bisa, terutama untuk pemesanan lewat Shopee. Untuk pemesanan via WhatsApp, COD tergantung ketersediaan kurir di area kamu dan dapat ditanyakan langsung saat chat.",
+    a: "Cek opsi COD di Shopee. Ketersediaannya bergantung pada kurir dan alamat tujuan. Untuk pesanan lewat WhatsApp, tanyakan ke admin terlebih dahulu.",
   },
   {
     category: "Pembayaran",
     q: "Pembayaran sudah dilakukan tetapi status belum berubah, bagaimana?",
-    a: "Tunggu beberapa menit karena konfirmasi dapat mengalami jeda. Jika status belum berubah setelah 30 menit, hubungi GESA atau WhatsApp dan kirim nomor pesanan beserta bukti pembayaran.",
+    a: "Tunggu beberapa menit. Jika status belum berubah setelah 30 menit, kirim ID pesanan dan bukti pembayaran ke WhatsApp kami.",
   },
   {
     category: "Produk",
     q: "Apakah produknya original?",
-    a: "Ya, semua produk yang kami jual adalah produk original dari brand resmi, bukan produk tiruan atau KW.",
+    a: "Ya, kami menjual produk original dari brand resmi.",
   },
   {
     category: "Produk",
     q: "Bagaimana memilih produk yang cocok untuk kulit saya?",
-    a: "Baca manfaat, bahan aktif, dan rekomendasi tipe kulit pada detail produk. Untuk bantuan awal, kamu juga dapat bertanya kepada GESA dengan menyebutkan kondisi dan kebutuhan kulitmu.",
+    a: "Cek bahan aktif, manfaat, dan panduan tipe kulit di detail produk. Kamu juga bisa bertanya ke GESA tentang informasi produknya.",
   },
   {
     category: "Pengembalian",
     q: "Bagaimana jika produk rusak atau salah kirim?",
-    a: "Buka Lacak Pesanan dan ajukan komplain maksimal 3×24 jam setelah paket berstatus diterima. Pilih produk yang bermasalah, jelaskan kondisinya, dan unggah 1–3 foto bukti. Jangan mengirim barang kembali sebelum admin menyetujui dan memberikan instruksi retur.",
+    a: "Ajukan komplain di Lacak Pesanan maksimal 3×24 jam setelah paket berstatus diterima. Pilih produk, jelaskan masalahnya, dan unggah 1–3 foto bukti. Tunggu persetujuan dan instruksi admin sebelum mengirim barang kembali.",
   },
   {
     category: "Pengembalian",
     q: "Apakah produk yang sudah dibuka bisa dikembalikan?",
-    a: "Produk yang sudah dibuka tidak dapat dikembalikan, kecuali terbukti rusak, cacat, atau tidak sesuai pesanan saat diterima. Keputusan pengembalian mengikuti hasil pemeriksaan tim kami.",
+    a: "Tidak, kecuali produk terbukti rusak, cacat, atau salah kirim saat diterima. Pengajuan tetap diperiksa oleh tim kami.",
   },
 ];
 
@@ -190,9 +190,9 @@ const HERO_SLIDES = [
     width: 960,
     height: 960,
     label: "SALICYLIC ACID & ZINC",
-    headline: "Solusi Kulit Sehat & Segar",
-    accent: "Setiap Pagi.",
-    subtext: "Pilihan produk perawatan wajah 100% original untuk mengawali harimu dengan kulit bersih, nyaman, dan bebas kusam.",
+    headline: "Cuci muka dulu.",
+    accent: "Baru lanjut skincare.",
+    subtext: "Face wash dengan salicylic acid dan zinc. Cek detail produk untuk cara pakainya.",
   },
   {
     image: "/photos/Product 80.webp",
@@ -201,9 +201,9 @@ const HERO_SLIDES = [
     width: 960,
     height: 1280,
     label: "SPF 40 PA++++",
-    headline: "Lindungi Kulitmu Setiap Hari",
-    accent: "dari Efek Buruk UV.",
-    subtext: "Temukan berbagai pilihan sunscreen ringan dan nyaman untuk menemani aktivitas luar ruanganmu tanpa khawatir efek buruk sinar UV.",
+    headline: "Sunscreen dulu,",
+    accent: "sebelum beraktivitas.",
+    subtext: "SPF 40 PA++++. Lihat kandungan dan cara pakainya di detail produk.",
   },
   {
     image: "/photos/Product 55.webp",
@@ -212,9 +212,9 @@ const HERO_SLIDES = [
     width: 960,
     height: 1280,
     label: "PANTHENOL B5 · ACNE-PRONE",
-    headline: "Rutinitas serum untuk kulit",
-    accent: "lebih tenang & sehat.",
-    subtext: "Lengkapi rutinitas kulitmu dengan serum pilihan yang efektif menenangkan, memperbaiki, dan melindungi skin barrier setiap hari.",
+    headline: "Cari serum?",
+    accent: "Kenali bahannya.",
+    subtext: "Kenali Panthenol B5, manfaat, dan cara pakainya sebelum membeli.",
   },
 ];
 

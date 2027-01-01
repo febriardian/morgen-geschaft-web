@@ -1,5 +1,8 @@
-import { ChevronRight, Bell, Star, Sparkles } from "lucide-react";
+import { ChevronRight, Bell, Star } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { CATEGORIES, BLOG_CATEGORY_OPTIONS } from "../../config/constants.js";
+import { useLocale } from "../../i18n/LocaleContext.jsx";
+import { captureReturnContext } from "../../utils/navigation.js";
 
 export function DesktopNav({
   desktopNavRef,
@@ -17,6 +20,10 @@ export function DesktopNav({
   pushState,
   latestNavPost,
 }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { route, t } = useLocale();
+
   return (
     <nav
       ref={desktopNavRef}
@@ -60,26 +67,10 @@ export function DesktopNav({
         setOpenNavMenu={setOpenNavMenu}
         menuClassName="is-wide"
       >
-        <button
-          type="button"
-          role="menuitem"
-          className="premium-more-item"
-          onClick={() => {
-            setOpenNavMenu(null);
-            openSkinQuizPage();
-          }}
-        >
-          <span className="premium-more-item-copy">
-            <span>Kuis Tipe Kulit</span>
-            <small>Temukan produk sesuai kebutuhan dasar kulit</small>
-          </span>
-          <Sparkles size={14} aria-hidden="true" />
-        </button>
-        <div className="premium-more-divider" />
         {[
           {
             label: "Semua Promo",
-            desc: "Lihat kode yang sedang aktif",
+            desc: "Promo yang sedang aktif",
             action: () => scrollToSection("promo"),
           },
           {
@@ -89,12 +80,12 @@ export function DesktopNav({
           },
           {
             label: "Promo Pembeli Baru",
-            desc: "Penawaran khusus pelanggan baru",
+            desc: "Untuk pembelian pertama",
             action: () => scrollToSection("promo"),
           },
           {
             label: "Bundle Hemat",
-            desc: "Paket produk dengan harga hemat",
+            desc: "Belanja produk dalam satu paket",
             action: () => openCatalogCategory("bundle"),
           },
         ].map((item) => (
@@ -158,7 +149,7 @@ export function DesktopNav({
         >
           <span className="premium-more-item-copy">
             <span>Semua Ulasan</span>
-            <small>Pengalaman pelanggan Morgen Geschäft</small>
+            <small>Ulasan dari pelanggan</small>
           </span>
           <ChevronRight size={14} aria-hidden="true" />
         </button>
@@ -170,7 +161,7 @@ export function DesktopNav({
         >
           <span className="premium-more-item-copy">
             <span>Ulasan Produk</span>
-            <small>Buka produk untuk melihat ulasan detail</small>
+            <small>Lihat ulasan di halaman produk</small>
           </span>
           <ChevronRight size={14} aria-hidden="true" />
         </button>
@@ -182,7 +173,7 @@ export function DesktopNav({
         >
           <span className="premium-more-item-copy">
             <span>Tulis Ulasan</span>
-            <small>Bagikan pengalaman menggunakan produk</small>
+            <small>Ceritakan pengalamanmu</small>
           </span>
           <Star size={14} aria-hidden="true" />
         </button>
@@ -267,6 +258,31 @@ export function DesktopNav({
         openNavMenu={openNavMenu}
         setOpenNavMenu={setOpenNavMenu}
       >
+        <button
+          type="button"
+          role="menuitem"
+          className="premium-more-item"
+          onClick={() => {
+            setOpenNavMenu(null);
+            openSkinQuizPage();
+          }}
+        >
+          <span>{t("Kuis Tipe Kulit", "Skin Type Quiz")}</span>
+          <ChevronRight size={14} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          className="premium-more-item"
+          onClick={() => {
+            setOpenNavMenu(null);
+            navigate(route("install"), { state: captureReturnContext(location) });
+          }}
+        >
+          <span>{t("Unduh APK", "Download APK")}</span>
+          <ChevronRight size={14} aria-hidden="true" />
+        </button>
+        <div className="premium-more-divider" />
         {[
           { label: "Lacak Pesanan", target: "lacak" },
           { label: "FAQ", target: "faq" },

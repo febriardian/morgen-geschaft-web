@@ -367,11 +367,8 @@ function TrackOrderSection({ products = [], onReorder, onBrowseCatalog }) {
       `}</style>
       <div style={{ maxWidth: "860px", margin: "0 auto", padding: "48px 32px 56px" }}>
         <div style={{ marginBottom: "26px" }}>
-          <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "10px", color: "#F59A1A", letterSpacing: "0.14em", marginBottom: "8px" }}>
-            LACAK PESANAN
-          </p>
           <h2 style={{ fontFamily: "'Fraunces', serif", fontSize: "clamp(26px, 4vw, 38px)", color: "#162B45", margin: 0 }}>
-            Cek status pesananmu
+            Lacak pesanan
           </h2>
           <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "13px", color: "#6B6558", marginTop: "8px", lineHeight: 1.65 }}>
             Masukkan ID pesanan dan nomor WhatsApp yang digunakan saat checkout.
@@ -571,7 +568,7 @@ function TrackOrderSection({ products = [], onReorder, onBrowseCatalog }) {
                         </>
                       ) : (
                         <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "12px", color: "#6B6558", margin: 0 }}>
-                          Sesi pembayaran masih dapat dibuka dari perangkat ini.
+                          Lanjutkan pembayaran dari perangkat ini.
                         </p>
                       )}
                     </div>
@@ -601,7 +598,7 @@ function TrackOrderSection({ products = [], onReorder, onBrowseCatalog }) {
               {visibleOrderStatus === "pending" && !paymentToken && !paymentRedirectUrl && (
                 <section style={{ background: "#F7F4EE", border: "1px solid #DED6C5", padding: "14px 15px", marginBottom: "18px", borderRadius: "10px" }}>
                   <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "12px", color: "#6B6558", lineHeight: 1.65, margin: 0 }}>
-                    Sesi pembayaran tidak ditemukan pada perangkat ini. Buka pesanan dari perangkat yang digunakan saat checkout atau buat pesanan baru.
+                    Buka pesanan di perangkat yang dipakai saat checkout untuk melanjutkan pembayaran, atau buat pesanan baru.
                   </p>
                 </section>
               )}
@@ -612,7 +609,7 @@ function TrackOrderSection({ products = [], onReorder, onBrowseCatalog }) {
                     Sesi pembayaran telah berakhir
                   </strong>
                   <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "12px", color: "#6B6558", lineHeight: 1.65, margin: 0 }}>
-                    Produk belum dibayar dan stok belum dikurangi. Buat pesanan baru untuk melanjutkan pembelian.
+                    Pembayaran belum diterima dan stok belum dikurangi. Buat pesanan baru untuk memesan lagi.
                     {order.expiredAt && <> Sesi berakhir pada {adminDateLabel(order.expiredAt)}.</>}
                   </p>
                   <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "13px" }}>
@@ -639,7 +636,7 @@ function TrackOrderSection({ products = [], onReorder, onBrowseCatalog }) {
                     Pesanan dibatalkan oleh pelanggan
                   </strong>
                   <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "12px", color: "#6B6558", lineHeight: 1.65, margin: 0 }}>
-                    Sesi pembayaran sudah ditutup dan tidak dapat dibuka kembali.
+                    Sesi pembayaran sudah ditutup.
                     {order.cancelledAt && <> Pesanan dibatalkan pada {adminDateLabel(order.cancelledAt)}.</>}
                   </p>
                   <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "13px" }}>
@@ -798,7 +795,7 @@ function TrackOrderSection({ products = [], onReorder, onBrowseCatalog }) {
               Batalkan pesanan?
             </h3>
             <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "13px", color: "#6B6558", lineHeight: 1.7, margin: 0 }}>
-              Setelah dibatalkan, sesi pembayaran ini tidak dapat dilanjutkan. Kamu masih dapat membuat pesanan ulang dari halaman lacak pesanan.
+              Sesi pembayaran akan ditutup. Kamu bisa memesan ulang lewat Lacak Pesanan.
             </p>
             <div style={{ display: "flex", justifyContent: "flex-end", gap: "9px", marginTop: "22px", flexWrap: "wrap" }}>
               <button

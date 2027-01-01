@@ -12,11 +12,14 @@ import {
   PageRouteTransition,
   SimpleBackHeader,
 } from "./components/shared/Transitions.jsx";
-import { CatalogSection, ProductDetailPage } from "./features/catalog/Catalog.jsx";
+import { CatalogSection } from "./features/catalog/Catalog.jsx";
+import { ProductDetailPage } from "./features/catalog/ProductDetailPage.jsx";
 import { FaqSection } from "./features/home/HomeSections.jsx";
 import { HomeContent } from "./features/home/HomeContent.jsx";
 import { TestimoniSection } from "./features/reviews/Reviews.jsx";
+import { CheckoutEntryState } from "./features/checkout/CheckoutEntryState.jsx";
 import { usePageRouteTransition } from "./hooks/usePageRouteTransition.js";
+import { useStorefrontDialogs } from "./hooks/useStorefrontDialogs.jsx";
 import { useProducts, useCoupons, useBlogPosts } from "./hooks/useFirestoreData.js";
 import { useAuth } from "./hooks/useAuth.js";
 import { useNotifications } from "./hooks/useNotifications.js";
@@ -103,8 +106,6 @@ export default function App() {
     setShowCart,
     showWishlist,
     setShowWishlist,
-    showCheckout,
-    setShowCheckout,
     toasts,
     setToasts,
     addToCart,
@@ -132,9 +133,6 @@ export default function App() {
   } = notifState;
 
   // --- Remaining local state ---
-  const [view, setView] = useState("store");
-  const [showLogin, setShowLogin] = useState(false);
-  const [showCustomerAccount, setShowCustomerAccount] = useState(false);
   const [selected, setSelected] = useState(null);
   const [detailShared, setDetailShared] = useState(false);
   const [adminTapCount, setAdminTapCount] = useState(0);
@@ -143,6 +141,18 @@ export default function App() {
   const routeParams = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const { activeDialog, openDialog, closeDialog, enterAdmin } = useStorefrontDialogs();
+  const view = activeDialog === "admin" && user ? "admin" : "store";
+  const showLogin = activeDialog === "admin" && !user;
+  const showCustomerAccount = activeDialog === "account";
+  const showCheckout = activeDialog === "checkout";
+  const setShowLogin = (open) => open ? openDialog("admin") : closeDialog();
+  const setShowCustomerAccount = (open) => open ? openDialog("account") : closeDialog();
+  const setShowCheckout = (open) => open ? openDialog("checkout") : closeDialog();
+  const setView = (nextView) => {
+    if (nextView === "admin") openDialog("admin");
+    else if (activeDialog === "admin") navigate(route("home"));
+  };
   const [pendingReferralCode, setPendingReferralCode] = useState(
     () => getReferralCodeFromSearch(window.location.search) || readPendingReferralCode()
   );
@@ -159,16 +169,12 @@ export default function App() {
     if (!referralCode) return;
 
     setPendingReferralCode(savePendingReferralCode(referralCode));
-    setShowCustomerAccount(true);
-
     const nextSearch = new URLSearchParams(location.search);
     nextSearch.delete("ref");
     navigate({
-      pathname: location.pathname,
-      search: nextSearch.toString() ? `?${nextSearch.toString()}` : "",
-      hash: location.hash,
-    }, { replace: true, state: location.state });
-  }, [featureFlags.customerAccounts, featureFlags.referral, location.hash, location.pathname, location.search, location.state, navigate]);
+      pathname: route("account"),
+    }, { replace: true, state: { storefrontBackground: { ...location, search: nextSearch.toString() ? `?${nextSearch.toString()}` : "" } } });
+  }, [featureFlags.customerAccounts, featureFlags.referral, location, navigate, route]);
 
   const isProductPage = routeInfo.key === "product";
   const isCatalogPage = routeInfo.key === "catalog";
@@ -344,6 +350,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <div
+        className={isFaqPage || isSkinQuizPage || isReviewsPage ? "support-page-layout" : undefined}
         style={{ fontFamily: "'Work Sans', sans-serif", background: "#F6F1E7", minHeight: "100vh" }}
       >
         <HomeReturnTransition visible={showHomeReturnTransition} />
@@ -643,7 +650,6 @@ export default function App() {
             openCatalogCategory={openCatalogCategory}
             openReviewsPage={openReviewsPage}
             openFaqPage={openFaqPage}
-            openSkinQuizPage={openSkinQuizPage}
             openBlogCategory={openBlogCategory}
             openBlogPost={openBlogPost}
             scrollToSection={scrollToSection}
@@ -680,7 +686,7 @@ export default function App() {
             />
           )}
           {showLogin && (
-            <LoginModal open={showLogin} onClose={() => setShowLogin(false)} />
+            <LoginModal open={showLogin} onClose={closeDialog} onAuthenticated={enterAdmin} />
           )}
           {showCustomerAccount && (
             <CustomerAccountModal
@@ -705,12 +711,14 @@ export default function App() {
               featureFlags={featureFlags}
             />
           )}
-          {showCheckout && (
+          {showCheckout && (productsLoading || cart.length === 0 ? (
+            <CheckoutEntryState loading={productsLoading} onClose={closeDialog} onBrowse={() => navigate(route("catalog"))} t={t} />
+          ) : (
             <CheckoutModal
               open={showCheckout}
               onClose={() => setShowCheckout(false)}
               cart={cart}
-              onConfirm={handleCheckoutConfirm}
+              onConfirm={() => { handleCheckoutConfirm(); closeDialog(); }}
               onTrackOrder={(trackedOrderId) => {
                 scrollToSection("lacak");
                 window.setTimeout(() => {
@@ -725,7 +733,7 @@ export default function App() {
               customer={customer}
               featureFlags={featureFlags}
             />
-          )}
+          ))}
         </React.Suspense>
 
         {/* Toast notifications */}
@@ -837,6 +845,8 @@ export default function App() {
           !showCheckout &&
           !showWishlist &&
           !showNotifPanel &&
+          !showCustomerAccount &&
+          !showLogin &&
           !showMobileMenu && (
             <React.Suspense fallback={null}>
               <GesaChat compact={gesaCompact} locale={locale} />

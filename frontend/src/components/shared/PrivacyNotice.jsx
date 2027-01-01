@@ -37,7 +37,7 @@ export function PrivacyNotice() {
         bottom: 0,
         left: 0,
         right: 0,
-        zIndex: 9997,
+        zIndex: 50,
         background: "linear-gradient(135deg, #173B5E 0%, #162B45 100%)",
         color: "#F6F1E7",
         padding: "14px 24px",
@@ -72,8 +72,8 @@ export function PrivacyNotice() {
 
       <span style={{ maxWidth: "560px", lineHeight: 1.55 }}>
         {t(
-          "Kami menggunakan cookie analitik untuk meningkatkan pengalaman belanja.",
-          "We use analytics cookies to improve your shopping experience."
+          "Izinkan cookie analitik untuk mengukur kunjungan situs.",
+          "Allow analytics cookies to measure site visits."
         )}
       </span>
 
