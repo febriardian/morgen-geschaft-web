@@ -116,12 +116,12 @@
     "sha256": "10ebe720dfe017d192988be972b5cd2edc28e6e1f2963fbc7d485e26c8cdd4c6"
   },
   "backend/scripts/biteship-setup.js": {
-    "size": 1725,
-    "sha256": "f4fd627f9e4fa487cfd8f674d9a66fb8056905139b2acc00bb0aa6d3bf03559f"
+    "size": 1777,
+    "sha256": "958f35160c865f1e117b77d816fb90b652ffa3c99057aa3b2b84293ea4de4003"
   },
   "backend/scripts/firestore-backup-json.js": {
-    "size": 5836,
-    "sha256": "e20af030eed1964ad3fec73b61bb07edf707ee557515d087e5df12f34a100f7b"
+    "size": 6106,
+    "sha256": "ec5754b8d75c381548539b58b1c4e6e732a1f69bace7adc430318db9c483f2d5"
   },
   "backend/scripts/firestore-restore-emulator.mjs": {
     "size": 8840,
@@ -328,8 +328,8 @@
     "sha256": "3f322f8d95dd9333c35a79798b257dd2dc57d1b17cae103608cd31fe50228671"
   },
   "backend/src/utils/index.js": {
-    "size": 1678,
-    "sha256": "a3332f28756518e644a6bc956b913b93a187a3a004135aa431b823b99f52f932"
+    "size": 1721,
+    "sha256": "1fec93feac2021c10e1d8f5d7aa3e8f623ba699cca44855506398d522b5093f0"
   },
   "backend/src/utils/security.js": {
     "size": 2081,
@@ -416,8 +416,8 @@
     "sha256": "d0d530b01c6e22810d5d2fd3abd246200625335fd75f3e9e3abd3503b48127d3"
   },
   "docs/frontend/SEO.md": {
-    "size": 2864,
-    "sha256": "4b8556df3d91302f593ab4587598c423b6ad217c0090b3f8dc89ec22d245aa6c"
+    "size": 3067,
+    "sha256": "047df575507341c09b9320e3912f36287c389fefd31ed8404fb80a92d9d1a242"
   },
   "docs/infrastructure/LOCAL_SETUP.md": {
     "size": 3342,
@@ -888,16 +888,16 @@
     "sha256": "f4833f607813beaad4906320cd8210c8ce3d0ab024b81f85b5a82b5f85f59923"
   },
   "frontend/public/robots.txt": {
-    "size": 155,
-    "sha256": "0f5c58b7330feb5e9f57d6f213c418e8892ab73c575f824b6a63c87dc541b83b"
+    "size": 159,
+    "sha256": "fde8301799164a19efb35b665b17fe10bddca72f61f968635d2dc725f461e6de"
   },
   "frontend/public/service-worker.js": {
     "size": 4148,
     "sha256": "3fbf220012f9d5e027931a565318cfced1e7d673cdc1f78c61cba5f1d1ccd0ef"
   },
   "frontend/scripts/convert-webp.js": {
-    "size": 1994,
-    "sha256": "77e79ce1ae4e612111a9d02939c515eb68fe79a0bf76864708cdfbbf817d6c05"
+    "size": 2059,
+    "sha256": "948f915d366dcfbbac9de8502370974ccd1af979b03be9946dfd66fdda64c2dd"
   },
   "frontend/scripts/generate-favicons.js": {
     "size": 1549,
@@ -906,6 +906,14 @@
   "frontend/src/components/layout/DesktopNav.jsx": {
     "size": 10205,
     "sha256": "fd241ec64d9d3665dcc46cdcd03fd1f2f23a012f87290739b4d64f80e4648760"
+  },
+  "frontend/src/components/layout/FlowPage.css": {
+    "size": 2976,
+    "sha256": "f78dca701b9c61b3b6d2ba9cb34535cde26428ed26e5985ed380fddcc0c5f3c9"
+  },
+  "frontend/src/components/layout/FlowPage.jsx": {
+    "size": 1272,
+    "sha256": "1b93f3e9524fbfa98a3305d1c96301c41bcaee9ac134dc866bb62fe0c35c379f"
   },
   "frontend/src/components/layout/MobileDrawer.jsx": {
     "size": 15903,
@@ -1020,20 +1028,24 @@
     "sha256": "00ab921f124d7e185de33ac125d868970f1d02f387c6c0dd0c94a14c80f88608"
   },
   "frontend/src/features/auth/CustomerAccountModal.css": {
-    "size": 3464,
-    "sha256": "250301ef771cc909b0301a479f90e45c52f69e7e3d4cc1248d59aa768220e23a"
+    "size": 7574,
+    "sha256": "9a86efb40e3c012f06950c328bae7ae8826b2741b08a33dbd98b72aa8209e503"
   },
   "frontend/src/features/auth/CustomerAccountModal.jsx": {
-    "size": 51401,
-    "sha256": "8808d3067abd65ddd50d81334178668d214a27058bdabd8ec7d81dbba0d5e463"
+    "size": 52675,
+    "sha256": "1a988c8a145a00edc46febeabe756695ac434982c3b97effb009f4e41c95ad6a"
   },
   "frontend/src/features/auth/CustomerAccountModal.test.jsx": {
-    "size": 6025,
-    "sha256": "22f0c119796e89695e184a2a86b950c965198feb5d49235b228c02cea72aceaf"
+    "size": 7417,
+    "sha256": "018e59a8bac55502fa03ac0a9876c0fd1c6bc0b8d5d9e8f80617c945ff8d1ff1"
   },
   "frontend/src/features/auth/LoginModal.jsx": {
-    "size": 23689,
-    "sha256": "19de3dffdd0f76f38ef497dc800b973f4364c65095b5c4fc3e79a97ea86f738b"
+    "size": 23512,
+    "sha256": "da2ada314ea6d86962894a19f9ca17d8088bd858228484bfc018ce98d1f5477c"
+  },
+  "frontend/src/features/auth/LoginModal.test.jsx": {
+    "size": 3568,
+    "sha256": "7af339c33a001b3ece6ccf37ea890cdf7983db3004695b9aea730e21a9ae90c2"
   },
   "frontend/src/features/blog/ArticleList.css": {
     "size": 3931,
@@ -1128,8 +1140,8 @@
     "sha256": "7a86d918b38fbd164bcfbae06cca5322816b08ad36fedb539db18579cc8bb304"
   },
   "frontend/src/features/checkout/CheckoutChannelStep.jsx": {
-    "size": 5199,
-    "sha256": "0f4db4ac37fde26830b381200179b73d829c0422cef099891ab9198bddb88453"
+    "size": 5318,
+    "sha256": "d107ef06ab898fafbb14701e0ed68a2e234c62e6f31c9c8576f826a1f4e20f24"
   },
   "frontend/src/features/checkout/CheckoutContactFields.jsx": {
     "size": 3013,
@@ -1140,28 +1152,32 @@
     "sha256": "2409545512ade363e909f8a5412f75fa4e1410746966599b9334b33db40df1cf"
   },
   "frontend/src/features/checkout/CheckoutEntryState.jsx": {
-    "size": 1460,
-    "sha256": "b5071f09b94c2b3ed33b7fd9735726cf7d693ee46ec10505dbdba07c09e81cf1"
+    "size": 1850,
+    "sha256": "8f04eea45c9580b2fa48d7c41f646d12e1dbf75310e190d7e6a7a38b32e25478"
   },
   "frontend/src/features/checkout/CheckoutModal.css": {
-    "size": 7833,
-    "sha256": "83adbe286cb4da6b56a9c5762de72ac3888e84cac4f872d8d3a0795be25194f9"
+    "size": 13646,
+    "sha256": "278ba3bb3ffcf0507623ee70ed436670935a07b691f6d380bd9e634651a0010a"
   },
   "frontend/src/features/checkout/CheckoutModal.jsx": {
-    "size": 3928,
-    "sha256": "e2ffd19c704ffff6b19d9c2300234535c9661addd92924ea1ae175ef9e9a85a4"
+    "size": 5349,
+    "sha256": "c53d429b9ac3c4922923e27090f9ee64b0105a5c5e108eece747f73187998dec"
   },
   "frontend/src/features/checkout/CheckoutModal.test.jsx": {
-    "size": 14582,
-    "sha256": "65d9843439aed77ac64c012296ac4e0fd8e84780f516ff2e97f196bf08af1d8a"
+    "size": 16037,
+    "sha256": "5036d2d460eb9543ec13f19fa9d57dd8d79176fb467c93a3a4ff18939cf3150d"
+  },
+  "frontend/src/features/checkout/CheckoutOrderSummary.jsx": {
+    "size": 2058,
+    "sha256": "7595200e04323039a6dad4ea096bea69098582b53eaafc219f236845b1f62929"
   },
   "frontend/src/features/checkout/CheckoutPaymentReceipt.jsx": {
     "size": 4953,
     "sha256": "c0af0ee37e24139181778a0f2ec3e40f56d44d541161c053fd61688db0ad842c"
   },
   "frontend/src/features/checkout/CheckoutPaymentStatus.jsx": {
-    "size": 10422,
-    "sha256": "abe830a6571e2f3dd61d0696a92225777e934e68e56747113e0c5515e13cba38"
+    "size": 10494,
+    "sha256": "7fb0aa4af1b1fa41c584a1765a23bd7a7e8cfa1d58d67099b1877d31b0c4f4be"
   },
   "frontend/src/features/checkout/CheckoutRewards.jsx": {
     "size": 6906,
@@ -1172,12 +1188,12 @@
     "sha256": "709a7d58c0e3fcc07d42075de2dab5abbb836aa13f2895f81f1f757c7b3c60c8"
   },
   "frontend/src/features/checkout/CheckoutShippingStep.jsx": {
-    "size": 8876,
-    "sha256": "995ac16ede1dcc8ef7c8569b6b4f972935098b4cb881a7547bde9f44f2d3ef06"
+    "size": 8961,
+    "sha256": "ed7aa198f922a460978171b06da88278edf091245f7311b5e974fa8c76db2b93"
   },
   "frontend/src/features/checkout/CheckoutSummaryStep.jsx": {
-    "size": 6988,
-    "sha256": "25297034eeeb651e6f393afb1ff30e901df3d2cb15d22ec57e74633762573bba"
+    "size": 9214,
+    "sha256": "930cd745d34e1e87049c8d5dfb9e729f2d2aa52850aca2c1bae58c59414759aa"
   },
   "frontend/src/features/checkout/checkoutTransaction.js": {
     "size": 3377,
@@ -1356,8 +1372,8 @@
     "sha256": "6ad87a65c1d8d72a9998c1219b3f4003a0677be7c1bfdae51fbe2a9adc89c1f8"
   },
   "frontend/src/hooks/useModalAccessibility.js": {
-    "size": 2159,
-    "sha256": "dd516a3b5e4998568c69f566d8bec06bcc24fa336b847208dfef6fcfed3fda5b"
+    "size": 2263,
+    "sha256": "15f51623b8d3c708e8f2cf337346a6e285b3ad2a436fce3497344b93325c69fb"
   },
   "frontend/src/hooks/useNotifications.js": {
     "size": 7960,
@@ -1376,12 +1392,12 @@
     "sha256": "df07f79e71ae73d4c9bff85e44d93250008f110e11a5c4d372ffbbfb1b54b125"
   },
   "frontend/src/hooks/useStorefrontDialogs.jsx": {
-    "size": 2852,
-    "sha256": "c644e829710bb4251842eea13a990df5187371743161f5279e894bf486e0daf3"
+    "size": 2909,
+    "sha256": "5384fd7afe9a1bcddcdfc3630067986d8bbf41df6cf9326e0973753f43d0165c"
   },
   "frontend/src/hooks/useStorefrontDialogs.test.jsx": {
-    "size": 4068,
-    "sha256": "c22003dd2741101990f3d8b216f11ece95ef53b1ff3d2328cbe7a6c6c2a02585"
+    "size": 4622,
+    "sha256": "0f51884dbc107729417bcd2dfb80e8493e576c985051579b7913ddc2bcfcf9d6"
   },
   "frontend/src/hooks/useStorefrontEffects.js": {
     "size": 8092,
@@ -1556,16 +1572,16 @@
     "sha256": "381b3a7b9d9f7430a284e767da47b6d606f6814225eff269f2ead5b98bdaa352"
   },
   "frontend/src/App.jsx": {
-    "size": 33951,
-    "sha256": "2ffc017e02b56179f75424a246b48a3fd3b85c590869f50ac59f79c0fcd938b0"
+    "size": 35199,
+    "sha256": "e2075bcf9129c1067ed6734320c2b3e2d2c056047cd858e63c50d3c5b82bbbf0"
   },
   "frontend/src/GesaChat.jsx": {
     "size": 16502,
     "sha256": "a19d11fd226d4cffe21eca4af6c64be92fb7fef96d33cb58703e09eb0fca92c1"
   },
   "frontend/src/index.css": {
-    "size": 10446,
-    "sha256": "f809caa97c64cbff9a6917263fa2ae1f7fc0bb7cd659e0cb931bbc9e3686e5b8"
+    "size": 10938,
+    "sha256": "da9386d6e47bd95ae7319c4cdfb0d93338b2825c633f9e920e598c58b3788fb0"
   },
   "frontend/src/main.jsx": {
     "size": 7473,
@@ -1608,56 +1624,56 @@
     "sha256": "aca8e407164de6a9a7cf930e14f557dd4571a9d0bc95448389721c8c54fc8c17"
   },
   "infra/scripts/firestore-backup.ps1": {
-    "size": 2540,
-    "sha256": "e16e7d8ffec02d165dc06d2a40f2e660d5772f26fc243098151f0a3c3e41bfb5"
+    "size": 2465,
+    "sha256": "e0be1532600f7b4ce529324d38e9851bfd614830e1e415fae6ad4c828e84fc4a"
   },
   "infra/scripts/firestore-backup.sh": {
     "size": 3063,
     "sha256": "8279e39742b8ced83bd0bd161ff9ed60273a8ddc3a4511ec59eb703429870fcb"
   },
   "infra/scripts/local-health-check.ps1": {
-    "size": 1200,
-    "sha256": "497007463cd16cf5b10ae4fefc62e378bbbb206bf8202bd35ecef1c761b4665a"
+    "size": 1161,
+    "sha256": "923c69ed864820519fac94deb1fcee23e11c7b8a0d9c978cdfe0ca49b91695a6"
   },
   "infra/scripts/pm2-resurrect.cmd": {
     "size": 211,
     "sha256": "a4edbd6414033b8d0e462ce6671414b0b5a2de44eeeb779d74f4c5aaf473ac92"
   },
   "infra/scripts/register-external-backup-task.ps1": {
-    "size": 1339,
-    "sha256": "814a8efa8ea2f14cff3bbb6cf36e87153c8cb1b6a119ddada1ae07d03f6bef45"
+    "size": 1305,
+    "sha256": "9a527a432b683eb4aed5c6948d3933e043fbfbe5376d0002fd3436858c28e7d7"
   },
   "infra/scripts/register-firestore-backup-task.ps1": {
-    "size": 1331,
-    "sha256": "23e5183df1de7f621a2afa43cefc9b47224da1285872ab339f58731d6ca7cc45"
+    "size": 1297,
+    "sha256": "baa2a6eecd0489ab378dc6802a10d2c112aa5cefefd1b997cacc9195c778ca73"
   },
   "infra/scripts/register-local-health-monitor-task.ps1": {
-    "size": 1338,
-    "sha256": "2e1fe1cca4d7eb0bcad778553a3af9b809074ff84bad5259e9d2bda884b7e3ee"
+    "size": 1304,
+    "sha256": "bbaffa21c4bcf9a1081ed35a637b918d84d61b87d33be799d5376e2bacb03374"
   },
   "infra/scripts/run-firestore-backup-hidden.vbs": {
-    "size": 227,
-    "sha256": "6bb7dfa24b8e61c6e81a27e11b8eb73f57eec4cbe9da6f62263f426bc91e7636"
+    "size": 226,
+    "sha256": "46cfaabbe3578363a3164bdd9095a42c0264e75b6ab59198cb4aeab53ecf29dd"
   },
   "infra/scripts/run-firestore-backup.ps1": {
-    "size": 796,
-    "sha256": "b886b51d006eb7a3c30d7e498c725007a60265da28a3b9066237a63d3a2c3f9b"
+    "size": 775,
+    "sha256": "f108d852f6f793a6a14bfec6045c7bf0f7e894e2ff1f9562c2fe9fd3eb72fdbb"
   },
   "infra/scripts/run-health-monitor-hidden.vbs": {
-    "size": 225,
-    "sha256": "9f25613b430191ab3c88251a63b979f4bea54f82d043dee79e7692103b5d062c"
+    "size": 224,
+    "sha256": "b5de414d1af7485e3db07993a424ad83024937d8a3a17bc8bb920b2a8b848796"
   },
   "infra/scripts/start-nginx-local.ps1": {
-    "size": 1889,
-    "sha256": "d9e207b1cceb167651d646c607d30eac7385611521aaa5f458eafb858c66806f"
+    "size": 1827,
+    "sha256": "97befdd3fb26b08260a9c178175ff16422be9cbcd22f42c614b010aa1c667ecb"
   },
   "infra/scripts/stop-nginx-local.ps1": {
-    "size": 461,
-    "sha256": "2535cb4dd3125c49fcc8525d39660a49f2a1df445d3d1a4540c3156421eced92"
+    "size": 441,
+    "sha256": "1e938c9e5e4677fc6c1867e37cbdd7784ab7a0782c768755e3efd4ea35e8b1e4"
   },
   "infra/scripts/sync-backup-to-external.ps1": {
-    "size": 2756,
-    "sha256": "e0a37f55b9b1f24ed77718715b7f38d7a58d82334001da1481ba9af6ab9a8cb9"
+    "size": 2673,
+    "sha256": "f722564f611c1a06fbdbf201554939e8ee344243339c1b4a235612206fd5ffe2"
   },
   "scripts/tests/pdk-artifacts.test.mjs": {
     "size": 6270,
@@ -1672,36 +1688,36 @@
     "sha256": "a9f761249e9d9a13cc192c99b48707a06dd397548b73a17bcef951075ebe99a0"
   },
   "scripts/create-public-update.ps1": {
-    "size": 1064,
-    "sha256": "191aa4e249c9dffb3e88ee24b6746a1ec37ce0e0244517af812fab8d4d827fd2"
+    "size": 1029,
+    "sha256": "29b9bd3199f5d5b3bfdb4adbea287d09c0affeeaaf7e8a4265e1a67018036f4b"
   },
   "scripts/generate-project-tree.mjs": {
-    "size": 6829,
-    "sha256": "b2953e3a1a40e0560520a3331d30c6372f23bd0d86114e3dcf968e30b8128aa3"
+    "size": 6940,
+    "sha256": "e59484320e0d93b2b4f2e7489a52916f18f1f76ffc7739dd2c1ddeae1963a450"
   },
   "scripts/prepare-rumahweb-deploy.mjs": {
     "size": 927,
     "sha256": "f380253cd70ec639d93b54ad6b905c5e7a359f0a8693eac42aa13bc73a2646ca"
   },
   "scripts/remove-cloudinary-config.ps1": {
-    "size": 856,
-    "sha256": "780b1810a4be91f3244fd24c3dfd2717eebf9922f33da7a40acc6c6c88552b86"
+    "size": 833,
+    "sha256": "602ebbc58c9cb12ead66dff13359420e57123fce85c52c9455464f2fc44ea070"
   },
   "scripts/remove-sensitive-backups.mjs": {
     "size": 1241,
     "sha256": "bdd9479f16ef197a51d33e8cb888f4acb236ae865afc963f43e11b2b96950bcb"
   },
   "scripts/reset-local-dev.ps1": {
-    "size": 2190,
-    "sha256": "d0b13e6ef61f9dbd9a1ee5945bbac16d14bb829fd64d394697f07b941437bb19"
+    "size": 2138,
+    "sha256": "1d3d0aeaa10e40c609c955ac9e22a222609a92c6c9f3607ed21ed77b238b0bf7"
   },
   "scripts/reset-local-frontend.ps1": {
-    "size": 1982,
-    "sha256": "5832818c88d2442cc3a1bf0fd3ea4babab2b1cc8b6821f33acff5699c354b5d1"
+    "size": 1936,
+    "sha256": "f111ba5dec2ad44e1b87084dc646d9ce2b6065b8e4b5b0cabba48829791e54c8"
   },
   "scripts/restart-pm2-backend.ps1": {
-    "size": 2227,
-    "sha256": "d9456937aeb1eadaf2367d05b5268394a94731f0fa5f7e3c38156c86e66093c7"
+    "size": 2164,
+    "sha256": "09aa263afd055b3773b342200df46755f0f656698ea92295537efa055d0d38c4"
   },
   "scripts/scan-production-log.mjs": {
     "size": 2014,
@@ -1734,10 +1750,6 @@
   ".firebaserc": {
     "size": 57,
     "sha256": "8277e99c189955bba64442b65960b135ba09441933d57a138fd8225be53708bf"
-  },
-  ".git": {
-    "size": 86,
-    "sha256": "082c8b4a563f8cee99f1134056c202495e8fdb6ab5e81bf43430587fe9681b15"
   },
   ".gitattributes": {
     "size": 533,

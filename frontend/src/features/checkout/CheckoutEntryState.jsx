@@ -1,16 +1,22 @@
 import { ShoppingBag, X, ChevronRight } from "lucide-react";
 import { useModalAccessibility } from "../../hooks/useModalAccessibility.js";
 import "./CheckoutModal.css";
+import { FlowPage } from "../../components/layout/FlowPage.jsx";
 
-export function CheckoutEntryState({ loading, onClose, onBrowse, t }) {
-  const dialogRef = useModalAccessibility({ open: true, onClose });
+export function CheckoutEntryState({ loading, onClose, onBrowse, t, pageMode = false }) {
+  const dialogRef = useModalAccessibility({ open: true, onClose, modal: !pageMode });
+  const Wrapper = pageMode ? FlowPage : "div";
+  const Heading = pageMode ? "h1" : "h2";
+  const wrapperProps = pageMode
+    ? { label: "Checkout", onBack: onClose, className: "checkout-page" }
+    : { className: "checkout-backdrop flex items-center justify-center p-4" };
   return (
-    <div className="checkout-backdrop flex items-center justify-center p-4">
+    <Wrapper {...wrapperProps}>
       <div
         ref={dialogRef}
         className="checkout-shell checkout-entry-state"
-        role="dialog"
-        aria-modal="true"
+        role={pageMode ? "region" : "dialog"}
+        aria-modal={pageMode ? undefined : true}
         aria-labelledby="checkout-entry-title"
         tabIndex={-1}
       >
@@ -23,11 +29,11 @@ export function CheckoutEntryState({ loading, onClose, onBrowse, t }) {
           <X size={20} />
         </button>
         <ShoppingBag size={30} strokeWidth={1.3} aria-hidden="true" />
-        <h2 id="checkout-entry-title">
+        <Heading id="checkout-entry-title">
           {loading
             ? t("Menyiapkan pesanan", "Preparing checkout")
             : t("Keranjang masih kosong", "Your cart is empty")}
-        </h2>
+        </Heading>
         {loading ? (
           <p role="status">{t("Memuat produk...", "Loading products...")}</p>
         ) : (
@@ -37,6 +43,6 @@ export function CheckoutEntryState({ loading, onClose, onBrowse, t }) {
           </button>
         )}
       </div>
-    </div>
+    </Wrapper>
   );
 }

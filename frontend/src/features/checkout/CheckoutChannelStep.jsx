@@ -14,7 +14,9 @@ export function CheckoutChannelStep({
   total,
   setChannel,
   handleClose,
+  pageMode = false,
 }) {
+  const Heading = pageMode ? "h1" : "h2";
   const CARD_ICON = (
     <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
       <rect width="40" height="40" rx="8" fill="#1F2E22" />
@@ -35,7 +37,7 @@ export function CheckoutChannelStep({
       id: "shopee",
       icon: <ShopeeIcon size={28} />,
       label: "Shopee",
-      desc: "Cari ulang produk di Shopee · gratis ongkir & COD",
+      desc: "Belanja lewat Shopee",
       action: () => {
         if (
           window.confirm(
@@ -50,7 +52,7 @@ export function CheckoutChannelStep({
       id: "tiktok",
       icon: <TikTokIcon size={28} />,
       label: "TikTok Shop",
-      desc: "Cari ulang produk di TikTok · live & video review",
+      desc: "Belanja lewat TikTok Shop",
       action: () => {
         if (
           window.confirm(
@@ -77,17 +79,17 @@ export function CheckoutChannelStep({
   ];
   return (
     <>
-      <h2
+      <Heading
         id="checkout-dialog-title"
         style={{
           fontFamily: "'Fraunces', serif",
-          fontSize: "19px",
+          fontSize: pageMode ? undefined : "19px",
           color: "#162B45",
-          marginBottom: "4px",
+          marginBottom: pageMode ? undefined : "4px",
         }}
       >
-        Mau beli lewat mana?
-      </h2>
+        {locale === "en" ? "Where would you like to shop?" : "Pilih tempat belanja"}
+      </Heading>
 
       {/* Coupon input */}
       <CheckoutDiscounts

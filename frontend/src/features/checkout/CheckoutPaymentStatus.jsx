@@ -4,6 +4,7 @@ import { adminDateLabel } from "../../utils/general.js";
 import { STORE_WHATSAPP } from "../../config/constants.js";
 
 export function CheckoutPaymentStatus({
+  pageMode = false,
   contact,
   shipping,
   payment,
@@ -16,6 +17,7 @@ export function CheckoutPaymentStatus({
   handleConfirm,
   onTrackOrder,
 }) {
+  const Heading = pageMode ? "h1" : "h2";
   const { name, email, phone, fullAddress } = contact;
   const { selectedShipping } = shipping;
   const {
@@ -86,7 +88,7 @@ Mohon dikonfirmasi ya, terima kasih!`;
         >
           STATUS PESANAN
         </p>
-        <h2
+        <Heading
           id="checkout-dialog-title"
           style={{ fontFamily: "'Fraunces', serif", fontSize: "22px", color: "#162B45", margin: 0 }}
         >
@@ -99,7 +101,7 @@ Mohon dikonfirmasi ya, terima kasih!`;
                   ? "Pembayaran gagal"
                   : "Menunggu pembayaran"
             : "Diarahkan ke toko"}
-        </h2>
+        </Heading>
       </div>
 
       {<CheckoutPaymentReceipt payment={payment} channel={channel} total={total} />}

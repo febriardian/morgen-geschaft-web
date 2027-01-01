@@ -98,8 +98,20 @@ it("replaces the admin login background after authentication and retains a direc
   start("/en");
   fireEvent.click(screen.getByText("Admin"));
   await url("/en/admin");
-  expect(screen.getByTestId("background").textContent).toBe("/en");
+  expect(screen.getByTestId("background").textContent).toBe("/en/admin");
   fireEvent.click(screen.getByText("Admin authenticated"));
   await waitFor(() => expect(screen.getByTestId("background").textContent).toBe("/en/admin"));
   expect(window.history.state.usr).toBeNull();
+});
+
+it("opens checkout as a page and returns to its original product with browser history", async () => {
+  start("/id/produk/produk-uji-p1");
+  fireEvent.click(screen.getByText("Checkout"));
+  await url("/id/checkout");
+  expect(screen.getByTestId("background").textContent).toBe("/id/checkout");
+  fireEvent.click(screen.getByText("Close"));
+  await url("/id/produk/produk-uji-p1");
+  fireEvent.click(screen.getByText("Browser forward"));
+  await url("/id/checkout");
+  expect(screen.getByTestId("background").textContent).toBe("/id/checkout");
 });

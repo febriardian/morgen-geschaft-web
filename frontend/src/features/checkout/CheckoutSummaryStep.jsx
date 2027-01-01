@@ -10,6 +10,7 @@ export function CheckoutSummaryStep({
   locale,
   total,
   setStep,
+  pageMode = false,
 }) {
   const { fullAddress } = contact;
   const { selectedShipping, shippingFree } = shipping;
@@ -22,6 +23,70 @@ export function CheckoutSummaryStep({
     referralCreditToRedeem,
   } = discounts;
   const { isPaying, paymentError, payWithMidtrans } = payment;
+  if (pageMode) {
+    const text = (id, en) => (locale === "en" ? en : id);
+    return (
+      <div className="checkout-payment-form">
+        <h1 id="checkout-dialog-title">{text("Konfirmasi pesanan", "Review your order")}</h1>
+        <p className="checkout-payment-step">
+          {text("Pengiriman selesai", "Shipping complete")} <span> / </span>{" "}
+          {text("Pembayaran", "Payment")}
+        </p>
+        <section className="checkout-destination">
+          <div>
+            <h2>{text("Dikirim ke", "Deliver to")}</h2>
+            <button type="button" disabled={isPaying} onClick={() => setStep(1)}>
+              {text("Ubah", "Edit")}
+            </button>
+          </div>
+          <strong>{contact.name}</strong>
+          <p>{contact.phone}</p>
+          <p>{fullAddress}</p>
+          <span>
+            {shippingFree
+              ? text("Diantar langsung", "Local delivery")
+              : `${selectedShipping?.courierName || ""} ${selectedShipping?.serviceName || ""}`}
+          </span>
+        </section>
+        <div className="checkout-payment-methods">
+          <h2>{text("Pembayaran", "Payment")}</h2>
+          <p>
+            {text(
+              "Transfer bank, QRIS, e-wallet, atau kartu kredit.",
+              "Bank transfer, QRIS, e-wallet, or credit card."
+            )}
+          </p>
+        </div>
+        {paymentError && (
+          <p role="alert" className="checkout-field-error">
+            {paymentError}
+          </p>
+        )}
+        <div className="checkout-payment-total">
+          <span>Total</span>
+          <strong>{formatIDR(total)}</strong>
+        </div>
+        <button
+          type="button"
+          className="checkout-pay-button"
+          disabled={isPaying}
+          onClick={payWithMidtrans}
+        >
+          {isPaying
+            ? text("Menyiapkan pembayaran...", "Preparing payment...")
+            : text("Bayar Sekarang", "Pay now")}
+        </button>
+        <button
+          type="button"
+          className="checkout-edit-shipping"
+          disabled={isPaying}
+          onClick={() => setStep(1)}
+        >
+          {text("Kembali ke pengiriman", "Back to shipping")}
+        </button>
+      </div>
+    );
+  }
   return (
     <>
       <h2

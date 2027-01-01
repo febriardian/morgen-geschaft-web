@@ -2,8 +2,8 @@
 
 Dokumen ini dibuat otomatis untuk membantu memantau perubahan struktur project.
 
-- Terakhir diperbarui: `2027-01-01T04:03:51.444Z`
-- Jumlah file yang dipantau: **450**
+- Terakhir diperbarui: `2027-01-01T06:23:58.672Z`
+- Jumlah file yang dipantau: **453**
 - Jumlah folder yang ditampilkan: **63**
 - Folder runtime, dependency, build, backup, log, upload, cache, serta file rahasia `.env` tidak ditampilkan.
 - Folder `frontend/photos` diringkas pada tree, tetapi seluruh file gambarnya tetap dipantau oleh snapshot.
@@ -251,6 +251,8 @@ Morgen Geschaft Project/
 │   │   ├── components/
 │   │   │   ├── layout/
 │   │   │   │   ├── DesktopNav.jsx
+│   │   │   │   ├── FlowPage.css
+│   │   │   │   ├── FlowPage.jsx
 │   │   │   │   ├── MobileDrawer.jsx
 │   │   │   │   ├── NotificationPanel.jsx
 │   │   │   │   ├── StandaloneStoreFooter.jsx
@@ -287,7 +289,8 @@ Morgen Geschaft Project/
 │   │   │   │   ├── CustomerAccountModal.css
 │   │   │   │   ├── CustomerAccountModal.jsx
 │   │   │   │   ├── CustomerAccountModal.test.jsx
-│   │   │   │   └── LoginModal.jsx
+│   │   │   │   ├── LoginModal.jsx
+│   │   │   │   └── LoginModal.test.jsx
 │   │   │   ├── blog/
 │   │   │   │   ├── ArticleList.css
 │   │   │   │   ├── ArticleListCard.jsx
@@ -322,6 +325,7 @@ Morgen Geschaft Project/
 │   │   │   │   ├── CheckoutModal.css
 │   │   │   │   ├── CheckoutModal.jsx
 │   │   │   │   ├── CheckoutModal.test.jsx
+│   │   │   │   ├── CheckoutOrderSummary.jsx
 │   │   │   │   ├── CheckoutPaymentReceipt.jsx
 │   │   │   │   ├── CheckoutPaymentStatus.jsx
 │   │   │   │   ├── CheckoutRewards.jsx
@@ -484,7 +488,6 @@ Morgen Geschaft Project/
 │   └── verify-public-content-routes.mjs
 ├── .editorconfig
 ├── .firebaserc
-├── .git
 ├── .gitattributes
 ├── .gitignore
 ├── .nvmrc

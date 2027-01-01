@@ -9,7 +9,13 @@ const FOCUSABLE_SELECTOR = [
   "[tabindex]:not([tabindex='-1'])",
 ].join(",");
 
-export function useModalAccessibility({ open, onClose, canClose = true, initialFocusRef }) {
+export function useModalAccessibility({
+  open,
+  onClose,
+  canClose = true,
+  initialFocusRef,
+  modal = true,
+}) {
   const containerRef = useRef(null);
   const closeRef = useRef(onClose);
   const canCloseRef = useRef(canClose);
@@ -20,13 +26,14 @@ export function useModalAccessibility({ open, onClose, canClose = true, initialF
     if (!open) return undefined;
     const previousFocus = document.activeElement;
     const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    if (modal) document.body.style.overflow = "hidden";
 
     const focusTimer = window.setTimeout(() => {
       (initialFocusRef?.current || containerRef.current)?.focus?.();
     }, 0);
 
     const onKeyDown = (event) => {
+      if (!modal) return;
       if (event.key === "Escape" && canCloseRef.current) {
         event.preventDefault();
         closeRef.current?.();
@@ -45,7 +52,10 @@ export function useModalAccessibility({ open, onClose, canClose = true, initialF
 
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
-      if (event.shiftKey && (document.activeElement === first || !containerRef.current.contains(document.activeElement))) {
+      if (
+        event.shiftKey &&
+        (document.activeElement === first || !containerRef.current.contains(document.activeElement))
+      ) {
         event.preventDefault();
         last.focus();
       } else if (!event.shiftKey && document.activeElement === last) {
@@ -58,10 +68,10 @@ export function useModalAccessibility({ open, onClose, canClose = true, initialF
     return () => {
       window.clearTimeout(focusTimer);
       document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
+      if (modal) document.body.style.overflow = previousOverflow;
       previousFocus?.focus?.();
     };
-  }, [open, initialFocusRef]);
+  }, [open, initialFocusRef, modal]);
 
   return containerRef;
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale } from "../../i18n/LocaleContext.jsx";
 import { useModalAccessibility } from "../../hooks/useModalAccessibility.js";
 import { useCheckoutShipping } from "./useCheckoutShipping.js";
@@ -9,10 +9,13 @@ import { CheckoutChannelStep } from "./CheckoutChannelStep.jsx";
 import { CheckoutShippingStep } from "./CheckoutShippingStep.jsx";
 import { CheckoutSummaryStep } from "./CheckoutSummaryStep.jsx";
 import { CheckoutPaymentStatus } from "./CheckoutPaymentStatus.jsx";
+import { CheckoutOrderSummary } from "./CheckoutOrderSummary.jsx";
+import { FlowPage } from "../../components/layout/FlowPage.jsx";
 import "./CheckoutModal.css";
 
 export function CheckoutModal({
   open,
+  pageMode = false,
   onClose,
   cart,
   onConfirm,
@@ -25,6 +28,9 @@ export function CheckoutModal({
   const { locale } = useLocale();
   const [step, setStep] = useState(0);
   const [channel, setChannel] = useState(null);
+  useEffect(() => {
+    if (open && pageMode) window.scrollTo({ top: 0, behavior: "instant" });
+  }, [open, pageMode, step]);
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
   const shipping = useCheckoutShipping({ cart, open });
   const contact = useCheckoutCustomer({ open, customer, shipping });
@@ -63,72 +69,101 @@ export function CheckoutModal({
     open,
     onClose: handleClose,
     canClose: !payment.isPaying,
+    modal: !pageMode,
   });
 
   if (!open) return null;
 
+  const Wrapper = pageMode ? FlowPage : "div";
+  const wrapperProps = pageMode
+    ? {
+        label: "Checkout",
+        onBack: handleClose,
+        backDisabled: payment.isPaying,
+        className: "checkout-page",
+      }
+    : { className: "checkout-backdrop flex items-center justify-center p-4", role: "presentation" };
+
   return (
-    <div className="checkout-backdrop flex items-center justify-center p-4" role="presentation">
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="checkout-dialog-title"
-        tabIndex={-1}
-        className={"checkout-shell" + (step === 1 ? " is-shipping" : "")}
-      >
-        {step === 0 && (
-          <CheckoutChannelStep
+    <Wrapper {...wrapperProps}>
+      <div className={pageMode ? `checkout-page-grid${step === 3 ? " is-status" : ""}` : undefined}>
+        <div
+          ref={dialogRef}
+          role={pageMode ? "region" : "dialog"}
+          aria-modal={pageMode ? undefined : true}
+          aria-labelledby="checkout-dialog-title"
+          tabIndex={-1}
+          className={"checkout-shell" + (step === 1 ? " is-shipping" : "")}
+        >
+          {step === 0 && (
+            <CheckoutChannelStep
+              cart={cart}
+              contact={contact}
+              discounts={discounts}
+              customer={customer}
+              featureFlags={featureFlags}
+              locale={locale}
+              total={total}
+              setStep={setStep}
+              setChannel={setChannel}
+              handleClose={handleClose}
+              pageMode={pageMode}
+            />
+          )}
+          {step === 1 && (
+            <CheckoutShippingStep
+              contact={contact}
+              shipping={shipping}
+              customer={customer}
+              setStep={setStep}
+              onClose={handleClose}
+              pageMode={pageMode}
+            />
+          )}
+          {step === 2 && (
+            <CheckoutSummaryStep
+              cart={cart}
+              contact={contact}
+              shipping={shipping}
+              discounts={discounts}
+              payment={payment}
+              shippingFee={shippingFee}
+              locale={locale}
+              total={total}
+              setStep={setStep}
+              pageMode={pageMode}
+            />
+          )}
+          {step === 3 && (
+            <CheckoutPaymentStatus
+              pageMode={pageMode}
+              contact={contact}
+              shipping={shipping}
+              payment={payment}
+              locale={locale}
+              channel={channel}
+              total={total}
+              handleClose={handleClose}
+              handleConfirm={handleConfirm}
+              onTrackOrder={onTrackOrder}
+              onContinueShopping={onContinueShopping}
+              onRetryOrder={onRetryOrder}
+            />
+          )}
+        </div>
+        {pageMode && step !== 3 && (
+          <CheckoutOrderSummary
             cart={cart}
-            contact={contact}
-            discounts={discounts}
-            customer={customer}
-            featureFlags={featureFlags}
-            locale={locale}
-            total={total}
-            setStep={setStep}
-            setChannel={setChannel}
-            handleClose={handleClose}
-          />
-        )}
-        {step === 1 && (
-          <CheckoutShippingStep
-            contact={contact}
-            shipping={shipping}
-            customer={customer}
-            setStep={setStep}
-            onClose={handleClose}
-          />
-        )}
-        {step === 2 && (
-          <CheckoutSummaryStep
-            cart={cart}
-            contact={contact}
-            shipping={shipping}
-            discounts={discounts}
-            payment={payment}
+            subtotal={subtotal}
+            discount={discounts.discount}
+            rewardDiscount={discounts.rewardDiscount}
             shippingFee={shippingFee}
-            locale={locale}
+            shippingReady={Boolean(shipping.shippingFree || shipping.selectedShipping)}
             total={total}
-            setStep={setStep}
-          />
-        )}
-        {step === 3 && (
-          <CheckoutPaymentStatus
-            contact={contact}
-            shipping={shipping}
-            payment={payment}
             locale={locale}
-            channel={channel}
-            total={total}
-            handleClose={handleClose}
-            handleConfirm={handleConfirm}
-            onTrackOrder={onTrackOrder}
-            onContinueShopping={onContinueShopping}
-            onRetryOrder={onRetryOrder}
           />
         )}
       </div>
-    </div>
+    </Wrapper>
   );
 }

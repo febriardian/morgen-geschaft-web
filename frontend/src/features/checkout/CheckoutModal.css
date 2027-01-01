@@ -2,6 +2,295 @@
   scrollbar-width: thin;
   scrollbar-color: #c9c2ad transparent;
 }
+
+/* Route checkout uses document scrolling; modal rules stay scoped to the overlay. */
+.checkout-page .checkout-page-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 0.72fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: start;
+}
+.checkout-page .checkout-shell,
+.checkout-page .checkout-shell.is-shipping {
+  width: 100% !important;
+  max-height: none;
+  padding: 0 !important;
+  overflow: visible;
+  border: 0;
+  border-radius: 0 !important;
+  box-shadow: none;
+  background: transparent;
+}
+.checkout-page .checkout-shell h1 {
+  font:
+    500 clamp(28px, 3vw, 38px)/1.2 "Fraunces",
+    serif;
+  margin: 0 0 28px;
+}
+.checkout-page .checkout-shipping-form {
+  max-height: none;
+}
+.checkout-page .checkout-shipping-header {
+  padding: 0 0 28px;
+  border: 0;
+}
+.checkout-page .checkout-shipping-header h1 {
+  margin: 0;
+}
+.checkout-page .checkout-step-indicator {
+  font-size: 12px;
+  margin-top: 16px;
+}
+.checkout-page .checkout-shipping-body {
+  padding: 28px;
+  overflow: visible;
+  background: #fffdf8;
+  border: 1px solid #e3dcc9;
+  border-radius: 18px;
+}
+.checkout-page .checkout-fieldset + .checkout-fieldset {
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid #e3dcc9;
+}
+.checkout-page .checkout-shipping-footer {
+  position: static;
+  padding: 24px 0 0;
+  background: none;
+  border: 0;
+}
+.checkout-page .checkout-shipping-next,
+.checkout-page .checkout-pay-button {
+  min-height: 50px;
+  border: 0;
+  background: #1f2e22;
+  color: #fffdf8;
+  border-radius: 10px;
+  font:
+    600 13px "Work Sans",
+    sans-serif;
+}
+.checkout-payment-total {
+  display: none;
+}
+.checkout-page .checkout-shipping-next:disabled,
+.checkout-page .checkout-pay-button:disabled {
+  background: #e2dccf;
+  color: #746c60;
+}
+.checkout-order-summary {
+  padding: 28px;
+  background: #eee8dc;
+  border: 1px solid #e1d8c8;
+  border-radius: 18px;
+}
+.checkout-order-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #dcd3c2;
+}
+.checkout-order-heading h2 {
+  margin: 0;
+  font:
+    500 23px "Fraunces",
+    serif;
+}
+.checkout-order-heading > span {
+  font-size: 11px;
+  color: #726b5e;
+}
+.checkout-order-items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.checkout-order-items li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 0;
+  border-bottom: 1px solid #dcd3c2;
+}
+.checkout-order-items img {
+  width: 56px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+.checkout-order-items li > div {
+  flex: 1;
+  min-width: 0;
+}
+.checkout-order-items p {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  margin: 0 0 6px;
+}
+.checkout-order-items span {
+  font-size: 11px;
+  color: #726b5e;
+}
+.checkout-order-items strong {
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.checkout-order-costs {
+  margin: 22px 0 0;
+}
+.checkout-order-costs > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 14px;
+  font-size: 12px;
+}
+.checkout-order-costs dt {
+  color: #726b5e;
+}
+.checkout-order-costs dd {
+  margin: 0;
+  text-align: right;
+}
+.checkout-order-costs .checkout-order-total {
+  border-top: 1px solid #dcd3c2;
+  padding-top: 22px;
+  margin-top: 22px;
+  align-items: baseline;
+}
+.checkout-order-total dt {
+  color: #162b45;
+  font-size: 14px;
+}
+.checkout-order-total dd {
+  font:
+    500 28px "Fraunces",
+    serif;
+  color: #1f2e22;
+}
+.checkout-page .checkout-page-grid.is-status {
+  grid-template-columns: minmax(0, 640px);
+  justify-content: center;
+}
+.checkout-page .checkout-entry-state {
+  width: min(640px, 100%) !important;
+  margin: 28px auto;
+  padding: 56px 24px !important;
+  background: #fffdf8;
+  border: 1px solid #e3dcc9;
+  border-radius: 18px !important;
+}
+.checkout-payment-step {
+  margin: -12px 0 28px;
+  color: #726b5e;
+  font-size: 12px;
+}
+.checkout-payment-step span {
+  padding: 0 12px;
+  color: #b2a895;
+}
+.checkout-destination {
+  background: #fffdf8;
+  border: 1px solid #e3dcc9;
+  border-radius: 16px;
+  padding: 26px;
+}
+.checkout-destination > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+.checkout-destination h2,
+.checkout-payment-methods h2 {
+  font:
+    500 20px "Fraunces",
+    serif;
+  margin: 0;
+}
+.checkout-destination button {
+  font-size: 12px;
+  color: #8e5612;
+  background: none;
+  border: 0;
+  padding: 8px;
+  cursor: pointer;
+}
+.checkout-destination strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.checkout-destination p {
+  margin: 8px 0;
+  font-size: 13px;
+  color: #726b5e;
+  line-height: 1.7;
+}
+.checkout-destination > span {
+  display: block;
+  margin-top: 18px;
+  font-size: 12px;
+}
+.checkout-payment-methods {
+  padding: 28px 0;
+}
+.checkout-payment-methods p {
+  color: #726b5e;
+  font-size: 12px;
+  margin-top: 12px;
+  line-height: 1.6;
+}
+.checkout-page .checkout-pay-button {
+  width: 100%;
+  cursor: pointer;
+}
+.checkout-edit-shipping {
+  display: block;
+  margin: 18px auto 0;
+  padding: 8px;
+  color: #726b5e;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  cursor: pointer;
+}
+@media (max-width: 800px) {
+  .checkout-payment-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 0;
+    border-top: 1px solid #e3dcc9;
+    font-size: 13px;
+  }
+  .checkout-payment-total strong {
+    color: #1f2e22;
+    font:
+      500 28px "Fraunces",
+      serif;
+  }
+  .checkout-page .checkout-page-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .checkout-page .checkout-shipping-body,
+  .checkout-order-summary {
+    padding: 22px;
+  }
+  .checkout-page .checkout-shipping-footer {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .checkout-page .checkout-shipping-next {
+    flex: 1;
+  }
+}
 .checkout-shell::-webkit-scrollbar {
   width: 7px;
 }

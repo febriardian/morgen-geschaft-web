@@ -18,14 +18,15 @@ export function StorefrontDialogProvider({ children }) {
   const navigate = useNavigate();
   const info = parseLocalizedPath(location.pathname);
   const activeDialog = DIALOG_ROUTES.has(info.key) ? info.key : null;
-  const backgroundLocation = activeDialog
+  const returnLocation = activeDialog
     ? validBackground(location.state?.storefrontBackground)
     : null;
+  const backgroundLocation = activeDialog === "account" ? returnLocation : null;
 
   const openDialog = useCallback(
     (key) => {
       if (!DIALOG_ROUTES.has(key) || activeDialog === key) return;
-      const background = backgroundLocation || (activeDialog ? null : location);
+      const background = returnLocation || (activeDialog ? null : location);
       const index = window.history.state?.idx;
       navigate(routePath(info.locale || "id", key), {
         replace: Boolean(activeDialog),
@@ -38,7 +39,7 @@ export function StorefrontDialogProvider({ children }) {
           : null,
       });
     },
-    [activeDialog, backgroundLocation, info.locale, location, navigate]
+    [activeDialog, returnLocation, info.locale, location, navigate]
   );
 
   const closeDialog = useCallback(() => {
@@ -46,7 +47,7 @@ export function StorefrontDialogProvider({ children }) {
     const returnIndex = location.state?.storefrontReturnIndex;
     const currentIndex = window.history.state?.idx;
     if (
-      backgroundLocation &&
+      returnLocation &&
       Number.isInteger(returnIndex) &&
       Number.isInteger(currentIndex) &&
       currentIndex > returnIndex
@@ -54,8 +55,8 @@ export function StorefrontDialogProvider({ children }) {
       navigate(returnIndex - currentIndex);
       return;
     }
-    navigate(backgroundLocation || routePath(info.locale || "id", "home"), { replace: true });
-  }, [activeDialog, backgroundLocation, info.locale, location.state, navigate]);
+    navigate(returnLocation || routePath(info.locale || "id", "home"), { replace: true });
+  }, [activeDialog, returnLocation, info.locale, location.state, navigate]);
 
   const enterAdmin = useCallback(() => {
     navigate(routePath(info.locale || "id", "admin"), { replace: true, state: null });

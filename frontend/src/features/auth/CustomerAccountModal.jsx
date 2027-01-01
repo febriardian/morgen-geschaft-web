@@ -33,6 +33,7 @@ import {
 } from "../../utils/referral.js";
 import { useLocale } from "../../i18n/LocaleContext.jsx";
 import { useModalAccessibility } from "../../hooks/useModalAccessibility.js";
+import { FlowPage } from "../../components/layout/FlowPage.jsx";
 import "./CustomerAccountModal.css";
 
 const EMPTY_ADDRESS = Object.freeze({
@@ -66,6 +67,7 @@ function addressFormValue(address = {}) {
 
 export default function CustomerAccountModal({
   open,
+  pageMode = false,
   customer,
   initialReferralCode = "",
   onReferralHandled,
@@ -92,7 +94,8 @@ export default function CustomerAccountModal({
   const [savingAddress, setSavingAddress] = useState(false);
   const firstRef = useRef(null);
   const otpRef = useRef(null);
-  const dialogRef = useModalAccessibility({ open, onClose, initialFocusRef: firstRef });
+  const isPage = pageMode || Boolean(account?.customer) || Boolean(customer?.uid);
+  const dialogRef = useModalAccessibility({ open, onClose, initialFocusRef: firstRef, modal: !isPage });
 
   useEffect(() => {
     if (open && challenge) otpRef.current?.focus();
@@ -243,7 +246,7 @@ export default function CustomerAccountModal({
     window.setTimeout(() => setCopiedKey(""), 1800);
   };
 
-  const profile = account?.customer;
+  const profile = account?.customer || (customer?.uid ? customer : null);
   const orders = account?.orders || [];
   const rewardTransactions = account?.rewardTransactions || [];
   const addresses = profile?.addresses || [];
@@ -360,8 +363,14 @@ export default function CustomerAccountModal({
     { key: "rewards", icon: Gift, label: t("Reward", "Rewards") },
   ].filter((tab) => tab.key !== "rewards" || featureFlags?.referral !== false || featureFlags?.loyalty !== false);
 
+  const Wrapper = isPage ? FlowPage : "div";
+  const Heading = isPage ? "h1" : "h2";
+  const wrapperProps = isPage
+    ? { className: `customer-account-page${profile ? " has-profile" : " flow-auth"}`, label: t("Akun", "Account"), onBack: onClose }
+    : { className: "customer-account-backdrop" };
+
   return (
-    <div className="customer-account-backdrop">
+    <Wrapper {...wrapperProps}>
       <style>{`
         .customer-account-backdrop{position:fixed;inset:0;z-index:70;background:rgba(22,43,69,.52);backdrop-filter:blur(5px);display:grid;place-items:center;padding:16px;font-family:'Work Sans',sans-serif}
         .customer-account-dialog{width:min(620px,calc(100vw - 32px));max-height:90vh;overflow:hidden;background:#F8F3E9;border:1px solid rgba(227,220,201,.95);border-radius:22px;box-shadow:0 30px 90px rgba(13,31,51,.28);color:#162B45;display:flex;flex-direction:column}
@@ -391,8 +400,8 @@ export default function CustomerAccountModal({
       <section
         ref={dialogRef}
         tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
+        role={isPage ? "region" : "dialog"}
+        aria-modal={isPage ? undefined : true}
         aria-labelledby="customer-account-title"
         className={"customer-account-dialog" + (!profile ? " is-auth" : "")}
       >
@@ -400,11 +409,11 @@ export default function CustomerAccountModal({
           <div className="customer-account-brand">
             {profile && <div className="customer-account-brand-icon"><UserRound size={20} /></div>}
             <div>
-              <h2 id="customer-account-title">{profile ? t("Akun saya", "My account") : challenge ? t("Cek Emailmu", "Check Your Email") : t("Masuk / Daftar", "Sign In / Register")}</h2>
-              <p>{profile ? profile.email : challenge ? t("Masukkan Kode 6 Digit Dari Email.", "Enter The 6-Digit Code From Your Email.") : t("Gunakan Kode Dari Email Untuk Masuk.", "Sign In With A Code Sent To Your Email.")}</p>
+              <Heading id="customer-account-title" ref={isPage && profile ? firstRef : undefined} tabIndex={isPage && profile ? -1 : undefined}>{profile ? t("Akun saya", "My account") : challenge ? t("Cek Emailmu", "Check Your Email") : t("Masuk / Daftar", "Sign In / Register")}</Heading>
+              {!profile && <p>{challenge ? t("Masukkan Kode 6 Digit Dari Email.", "Enter The 6-Digit Code From Your Email.") : t("Gunakan Kode Dari Email Untuk Masuk.", "Sign In With A Code Sent To Your Email.")}</p>}
             </div>
           </div>
-          <button ref={profile ? firstRef : undefined} type="button" className="customer-icon-button" onClick={onClose} aria-label={t("Tutup akun", "Close account")}><X size={18} /></button>
+          <button ref={profile && !isPage ? firstRef : undefined} type="button" className="customer-icon-button" onClick={onClose} aria-label={t("Tutup akun", "Close account")}><X size={18} /></button>
         </header>
 
         {!profile ? (
@@ -577,10 +586,10 @@ export default function CustomerAccountModal({
 
               {activeTab === "summary" && (
                 <div>
-                  <div className="customer-section-heading"><div><h3>{t("Ringkasan akun", "Account overview")}</h3><p>{t("Semua aktivitas penting dalam satu tempat", "Your important activity in one place")}</p></div><button type="button" className="customer-icon-button" onClick={() => refreshAccount({ force: true })} disabled={loading} aria-label={t("Muat ulang akun", "Refresh account")}><RefreshCw size={15} className={loading ? "animate-spin" : ""} /></button></div>
+                  <div className="customer-section-heading"><div><h3>{t("Ringkasan akun", "Account overview")}</h3></div><button type="button" className="customer-icon-button" onClick={() => refreshAccount({ force: true })} disabled={loading} aria-label={t("Muat ulang akun", "Refresh account")}><RefreshCw size={15} className={loading ? "animate-spin" : ""} /></button></div>
                   <div className="customer-stats">
                     {featureFlags?.loyalty !== false && <div className="customer-stat"><div className="customer-stat-icon"><Coins size={15} /></div><strong>{Number(profile.points || 0).toLocaleString(locale === "en" ? "en-US" : "id-ID")}</strong><span>{t(`Poin tersedia · ${formatIDR(Number(profile.points || 0) * pointValue)}`, `Available points · ${formatIDR(Number(profile.points || 0) * pointValue)}`)}</span></div>}
-                    {featureFlags?.referral !== false && <div className="customer-stat"><div className="customer-stat-icon"><Gift size={15} /></div><strong>{formatIDR(profile.referralCredit)}</strong><span>{t("Saldo referral", "Referral balance")}</span></div>}
+                    {featureFlags?.referral !== false && <div className="customer-stat"><div className="customer-stat-icon"><Gift size={15} /></div><strong>{formatIDR(Number(profile.referralCredit || 0))}</strong><span>{t("Saldo referral", "Referral balance")}</span></div>}
                   </div>
                   <div className="customer-quick-grid">
                     <button type="button" className="customer-quick-card" onClick={() => setActiveTab("orders")}><strong>{t("Pesanan saya", "My orders")}</strong><span>{t(`${orders.length} pesanan`, `${orders.length} orders`)} <ChevronRight size={13} /></span></button>
@@ -637,7 +646,7 @@ export default function CustomerAccountModal({
                   <div className="customer-section-heading"><div><h3>{t("Poin dan reward", "Points and rewards")}</h3><p>{t("Saldo, cara penggunaan, dan riwayat aktivitas", "Balances, usage rules, and activity history")}</p></div><button type="button" className="customer-icon-button" onClick={() => refreshAccount({ force: true })} disabled={loading} aria-label={t("Muat ulang reward", "Refresh rewards")}><RefreshCw size={15} className={loading ? "animate-spin" : ""} /></button></div>
                   <div className="customer-reward-balances">
                     {featureFlags?.loyalty !== false && <div className="customer-reward-balance"><div className="customer-reward-balance-head"><Coins size={14} /> {t("Poin tersedia", "Available points")}</div><strong>{Number(profile.points || 0).toLocaleString(locale === "en" ? "en-US" : "id-ID")}</strong><small>{t(`Bernilai ${formatIDR(Number(profile.points || 0) * pointValue)}`, `Worth ${formatIDR(Number(profile.points || 0) * pointValue)}`)}</small></div>}
-                    {featureFlags?.referral !== false && <div className="customer-reward-balance"><div className="customer-reward-balance-head"><Gift size={14} /> {t("Saldo referral", "Referral balance")}</div><strong>{formatIDR(profile.referralCredit)}</strong><small>{t(`${Number(profile.successfulReferrals || 0)} referral berhasil`, `${Number(profile.successfulReferrals || 0)} successful referrals`)}</small></div>}
+                    {featureFlags?.referral !== false && <div className="customer-reward-balance"><div className="customer-reward-balance-head"><Gift size={14} /> {t("Saldo referral", "Referral balance")}</div><strong>{formatIDR(Number(profile.referralCredit || 0))}</strong><small>{t(`${Number(profile.successfulReferrals || 0)} referral berhasil`, `${Number(profile.successfulReferrals || 0)} successful referrals`)}</small></div>}
                   </div>
 
                   {featureFlags?.loyalty !== false && <div className="customer-points-guide"><strong>{t("Cara kerja poin", "How points work")}</strong><p>{t(
@@ -676,6 +685,6 @@ export default function CustomerAccountModal({
           </>
         )}
       </section>
-    </div>
+    </Wrapper>
   );
 }

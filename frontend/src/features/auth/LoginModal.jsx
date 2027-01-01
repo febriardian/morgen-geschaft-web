@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   Smartphone,
 } from "lucide-react";
+import { FlowPage } from "../../components/layout/FlowPage.jsx";
 import { useModalAccessibility } from "../../hooks/useModalAccessibility.js";
 
 const EMPTY_AUTH_STATE = {
@@ -17,7 +18,9 @@ const EMPTY_AUTH_STATE = {
   qrDataUrl: "",
 };
 
-function LoginModal({ open, onClose, onAuthenticated = onClose }) {
+const loadAdminAuth = () => import("../../services/firebaseAuth.js");
+
+function LoginModal({ open, onClose, onAuthenticated = onClose, loadAuth = loadAdminAuth }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [totpCode, setTotpCode] = useState("");
@@ -36,14 +39,19 @@ function LoginModal({ open, onClose, onAuthenticated = onClose }) {
     onClose: requestClose,
     canClose: !loading,
     initialFocusRef: firstInputRef,
+    modal: false,
   });
 
   useEffect(() => {
     if (!open) return undefined;
     window.dispatchEvent(new Event("mg:admin-auth-request"));
-    void import("../../services/firebaseAuth.js");
+    void loadAuth();
     return undefined;
-  }, [open]);
+  }, [open, loadAuth]);
+
+  useEffect(() => {
+    if (open) firstInputRef.current?.focus();
+  }, [open, stage]);
 
   if (!open) return null;
 
@@ -63,7 +71,7 @@ function LoginModal({ open, onClose, onAuthenticated = onClose }) {
     if (loading) return;
     if (enrollment || stage === "email-verification") {
       try {
-        const authApi = await import("../../services/firebaseAuth.js");
+        const authApi = await loadAuth();
         await authApi.signOutAdmin();
       } catch {}
     }
@@ -130,7 +138,7 @@ function LoginModal({ open, onClose, onAuthenticated = onClose }) {
 
     setLoading(true);
     try {
-      const authApi = await import("../../services/firebaseAuth.js");
+      const authApi = await loadAuth();
       const result = await authApi.beginAdminSignIn(email.trim().toLowerCase(), password);
       if (result.resolver) {
         setResolver(result.resolver);
@@ -143,7 +151,7 @@ function LoginModal({ open, onClose, onAuthenticated = onClose }) {
         await finishCredential(result.credential, authApi);
       }
     } catch (err) {
-      const authApi = await import("../../services/firebaseAuth.js");
+      const authApi = await loadAuth();
       setError(authApi.adminAuthMessage(err, err?.code?.includes("totp") ? "enrollment" : "login"));
       if (stage === "credentials") {
         try { await authApi.signOutAdmin(); } catch {}
@@ -158,14 +166,14 @@ function LoginModal({ open, onClose, onAuthenticated = onClose }) {
     setError("");
     setMessage("");
     try {
-      const authApi = await import("../../services/firebaseAuth.js");
+      const authApi = await loadAuth();
       const result = await authApi.sendAdminEmailVerification();
       setVerificationSent(true);
       setMessage(result.alreadyVerified
         ? "Email ini sudah terverifikasi. Klik Saya sudah verifikasi untuk melanjutkan."
         : `Tautan verifikasi sudah dikirim ke ${result.email || email}. Periksa juga folder Spam.`);
     } catch (err) {
-      const authApi = await import("../../services/firebaseAuth.js");
+      const authApi = await loadAuth();
       setError(authApi.adminAuthMessage(err, "verification"));
     } finally {
       setLoading(false);
@@ -177,7 +185,7 @@ function LoginModal({ open, onClose, onAuthenticated = onClose }) {
     setError("");
     setMessage("");
     try {
-      const authApi = await import("../../services/firebaseAuth.js");
+      const authApi = await loadAuth();
       const status = await authApi.refreshAdminEmailVerification();
       if (!status.emailVerified) {
         setError("Email belum terverifikasi. Buka tautan pada email, lalu periksa kembali.");
@@ -185,7 +193,7 @@ function LoginModal({ open, onClose, onAuthenticated = onClose }) {
       }
       await finishCredential({ user: authApi.auth.currentUser }, authApi);
     } catch (err) {
-      const authApi = await import("../../services/firebaseAuth.js");
+      const authApi = await loadAuth();
       setError(authApi.adminAuthMessage(err, "verification"));
     } finally {
       setLoading(false);
@@ -201,7 +209,7 @@ function LoginModal({ open, onClose, onAuthenticated = onClose }) {
     setLoading(true);
     setError("");
     try {
-      const authApi = await import("../../services/firebaseAuth.js");
+      const authApi = await loadAuth();
       if (enrollment) {
         await authApi.completeAdminTotpEnrollment(enrollment.secret, totpCode);
         await authApi.signOutAdmin();
@@ -214,7 +222,7 @@ function LoginModal({ open, onClose, onAuthenticated = onClose }) {
       const credential = await authApi.completeAdminTotpSignIn(resolver, totpCode);
       await finishCredential(credential, authApi);
     } catch (err) {
-      const authApi = await import("../../services/firebaseAuth.js");
+      const authApi = await loadAuth();
       setTotpCode("");
       setError(authApi.adminAuthMessage(err, enrollment ? "enrollment" : "totp"));
     } finally {
@@ -225,7 +233,7 @@ function LoginModal({ open, onClose, onAuthenticated = onClose }) {
   async function backToCredentials() {
     setLoading(true);
     try {
-      const authApi = await import("../../services/firebaseAuth.js");
+      const authApi = await loadAuth();
       await authApi.signOutAdmin();
     } catch {
       // Tetap kembalikan UI ke form login meskipun jaringan sedang terganggu.
@@ -257,7 +265,7 @@ function LoginModal({ open, onClose, onAuthenticated = onClose }) {
         ? "Verifikasi Email Admin"
         : stage === "enrolled"
           ? "MFA Berhasil Diaktifkan"
-          : "Masuk ke Admin";
+          : "Masuk admin";
 
   const inputStyle = {
     width: "100%",
@@ -271,26 +279,11 @@ function LoginModal({ open, onClose, onAuthenticated = onClose }) {
   };
 
   return (
-    <div
-      className="mg-admin-auth-backdrop"
-      role="presentation"
-      style={{
-        position: "fixed",
-        inset: 0,
-        display: "grid",
-        placeItems: "center",
-        padding: 16,
-        overflowY: "auto",
-        background: "rgba(14, 31, 50, .62)",
-        backdropFilter: "blur(7px)",
-        zIndex: 60,
-      }}
-    >
+    <FlowPage label="Admin" onBack={requestClose} backDisabled={loading} className="flow-auth admin-login-page">
       <div
         ref={dialogRef}
         tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
+        role="region"
         aria-labelledby="admin-login-title"
         className={`mg-admin-auth-card ${stage === "enrollment" ? "is-enrollment" : ""}`}
         style={{
@@ -315,15 +308,12 @@ function LoginModal({ open, onClose, onAuthenticated = onClose }) {
         )}
 
         <div className="mg-admin-auth-heading">
-          <img className="mg-admin-auth-logo" src="/photos/logo 512.webp" alt="Morgen Geschäft" />
-          <p>ADMIN AREA · SECURE ACCESS</p>
-          <h2 id="admin-login-title">{title}</h2>
+          <h1 id="admin-login-title">{title}</h1>
           <span>
-            {stage === "credentials" && "Gunakan akun admin yang sudah memiliki izin akses."}
-            {stage === "email-verification" && "Verifikasi email akun lama ini sebelum melanjutkan aktivasi keamanan."}
-            {stage === "challenge" && "Password benar. Selesaikan lapisan keamanan kedua."}
-            {stage === "enrollment" && "Hubungkan Authenticator satu kali untuk melindungi dashboard."}
-            {stage === "enrolled" && "Pendaftaran selesai dan sesi satu faktor sudah ditutup."}
+            {stage === "email-verification" && "Buka tautan verifikasi di email."}
+            {stage === "challenge" && "Masukkan kode dari Authenticator."}
+            {stage === "enrollment" && "Pindai QR dengan Authenticator."}
+            {stage === "enrolled" && "Masuk ulang untuk melanjutkan."}
           </span>
         </div>
 
@@ -477,7 +467,7 @@ function LoginModal({ open, onClose, onAuthenticated = onClose }) {
                 ? "Verifikasi dan masuk"
                 : stage === "enrollment"
                   ? "Aktifkan MFA"
-                  : "Masuk dengan aman"}
+                  : "Masuk"}
           </button>
         ) : (
           <button type="button" onClick={() => clearTransientState()} className="mg-admin-primary">
@@ -505,7 +495,7 @@ function LoginModal({ open, onClose, onAuthenticated = onClose }) {
         @media(max-width:620px){.mg-admin-auth-backdrop{align-items:end!important;padding:8px!important}.mg-admin-auth-card{width:100%!important;max-height:94dvh;overflow-y:auto;border-radius:24px 24px 14px 14px!important;padding:21px!important}.mg-admin-enrollment-grid{grid-template-columns:1fr;gap:14px}.mg-admin-qr-panel img,.mg-admin-qr-loading{width:184px;height:184px}.mg-admin-steps span{display:none}.mg-admin-steps div{justify-content:center}.mg-admin-steps div:not(:last-child):after{left:calc(50% + 16px);right:calc(-50% + 16px)}.mg-admin-auth-heading{margin-bottom:17px}}
         @media(prefers-reduced-motion:reduce){.mg-admin-spinner{animation:none}}
       `}</style>
-    </div>
+    </FlowPage>
   );
 }
 

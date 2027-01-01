@@ -36,6 +36,7 @@ const enterEmail = () =>
 
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   requestCustomerOtp.mockResolvedValue({ challengeId: "test-challenge" });
   verifyCustomerOtp.mockResolvedValue({ referralApplied: false });
   loadCustomerAccount.mockResolvedValue({ customer: { email: "shopper@example.test" } });
@@ -132,7 +133,8 @@ it("preserves successful verification and account loading in English", async () 
     target: { value: "123456" },
   });
   submit();
-  expect(await screen.findByRole("dialog", { name: "My account" })).toBeTruthy();
+  expect(await screen.findByRole("region", { name: "My account" })).toBeTruthy();
+  expect(screen.queryByRole("dialog")).toBeNull();
   expect(loadCustomerAccount).toHaveBeenCalledOnce();
   expect(onReferralHandled).toHaveBeenCalledOnce();
 });
@@ -150,4 +152,26 @@ it("enables resending after the existing cooldown and closes with Escape", async
   expect(requestCustomerOtp).toHaveBeenCalledTimes(2);
   fireEvent.keyDown(document, { key: "Escape" });
   expect(onClose).toHaveBeenCalledOnce();
+});
+
+it("opens a direct sign-in page without locking scrolling or trapping Escape", () => {
+  const onClose = vi.fn();
+  show({ pageMode: true, onClose });
+  expect(screen.getByRole("main")).toBeTruthy();
+  expect(screen.getByRole("heading", { level: 1, name: "Masuk / Daftar" })).toBeTruthy();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.body.style.overflow).not.toBe("hidden");
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(onClose).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Kembali ke toko" }));
+  expect(onClose).toHaveBeenCalledOnce();
+});
+
+it("loads a signed-in account as a page and switches to saved addresses", async () => {
+  show({ customer: { uid: "customer-test", email: "shopper@example.test" } });
+  expect(screen.queryByRole("dialog")).toBeNull();
+  await screen.findByRole("heading", { name: "Ringkasan akun" });
+  fireEvent.click(screen.getByRole("button", { name: "Alamat" }));
+  expect(screen.getByRole("heading", { name: "Alamat tersimpan" })).toBeTruthy();
+  expect(loadCustomerAccount).toHaveBeenCalled();
 });

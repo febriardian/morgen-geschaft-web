@@ -27,6 +27,7 @@ const IGNORED_RUNTIME_PATHS = [
   /^storage(?:\/|$)/,
   /^backend\/logs(?:\/|$)/,
   /^backend\/uploads(?:\/|$)/,
+  /^backend\/public(?:\/|$)/,
   /^backend\/storage\/(?:logs|uploads)(?:\/|$)/,
   /^infra\/logs(?:\/|$)/,
   /^\.cookie-consent-fix-backup-/,
@@ -62,6 +63,7 @@ function shouldIgnore(fullPath, entry) {
   if (entry.isDirectory() && IGNORED_DIRS.has(entry.name)) return true;
   if (IGNORED_RUNTIME_PATHS.some((pattern) => pattern.test(rel))) return true;
   if (entry.isFile() && IGNORED_FILES.has(entry.name)) return true;
+  if (entry.isFile() && /\.(?:log|zip|apk|aab)$/i.test(entry.name)) return true;
   if (entry.isFile() && isEnvironmentFile(rel, entry.name)) return true;
   return false;
 }

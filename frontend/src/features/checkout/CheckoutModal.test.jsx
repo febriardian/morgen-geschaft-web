@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CheckoutModal } from "./CheckoutModal.jsx";
 import { apiFetch } from "../../services/apiClient.js";
@@ -76,6 +76,7 @@ async function startPayment() {
 beforeEach(() => {
   localStorage.clear();
   vi.clearAllMocks();
+  vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   paymentStatus = "pending";
   stockValid = true;
   openMidtransPayment.mockResolvedValue({ mode: "popup" });
@@ -107,6 +108,23 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("CheckoutModal checkout flow", () => {
+  it("keeps checkout on a scrollable page and updates its order summary through payment", async () => {
+    const onClose = vi.fn();
+    setup({ pageMode: true, onClose });
+    expect(screen.getByRole("main")).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.body.style.overflow).not.toBe("hidden");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(onClose).not.toHaveBeenCalled();
+    const summary = screen.getByRole("complementary", { name: "Pesananmu" });
+    expect(within(summary).getByText("Pilih alamat")).toBeTruthy();
+    await enterShipping();
+    expect(screen.getByRole("heading", { level: 1, name: "Konfirmasi pesanan" })).toBeTruthy();
+    expect(within(summary).getByText("Rp112.000")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Bayar Sekarang" }));
+    await waitFor(() => expect(openMidtransPayment).toHaveBeenCalledOnce());
+    expect(apiFetch.mock.calls.filter(([path]) => path === "/api/create-transaction")).toHaveLength(1);
+  }, 15000);
   it("keeps validation and the accessible dialog title across shipping steps", async () => {
     setup();
     fireEvent.click(screen.getByText("Bayar di Website"));
@@ -322,7 +340,7 @@ describe("CheckoutModal checkout flow", () => {
     fireEvent.click(screen.getByText("Lanjut belanja"));
     await act(async () => resolveStatus({ ok: true, data: { status: "expired" } }));
     expect(onConfirm).toHaveBeenCalledTimes(1);
-    expect(screen.getByText("Mau beli lewat mana?")).toBeTruthy();
+    expect(screen.getByText("Pilih tempat belanja")).toBeTruthy();
     expect(screen.queryByText("Waktu pembayaran habis")).toBeNull();
     expect(getPaymentSession(session.orderId)?.token).toBe(session.token);
   });

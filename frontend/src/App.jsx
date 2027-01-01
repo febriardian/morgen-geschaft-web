@@ -141,11 +141,13 @@ export default function App() {
   const routeParams = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { activeDialog, openDialog, closeDialog, enterAdmin } = useStorefrontDialogs();
+  const { activeDialog, backgroundLocation, openDialog, closeDialog, enterAdmin } = useStorefrontDialogs();
   const view = activeDialog === "admin" && user ? "admin" : "store";
   const showLogin = activeDialog === "admin" && !user;
   const showCustomerAccount = activeDialog === "account";
   const showCheckout = activeDialog === "checkout";
+  const accountPageMode = showCustomerAccount && (Boolean(customer?.uid) || !backgroundLocation);
+  const isFlowPage = showCheckout || showLogin || accountPageMode;
   const setShowLogin = (open) => open ? openDialog("admin") : closeDialog();
   const setShowCustomerAccount = (open) => open ? openDialog("account") : closeDialog();
   const setShowCheckout = (open) => open ? openDialog("checkout") : closeDialog();
@@ -392,7 +394,7 @@ export default function App() {
           {t("Langsung ke katalog", "Skip to catalog")}
         </a>
         {/* Header */}
-        {(isCatalogPage || isReviewsPage || isFaqPage || isSkinQuizPage) && (
+        {!isFlowPage && (isCatalogPage || isReviewsPage || isFaqPage || isSkinQuizPage) && (
           <SimpleBackHeader
             onBack={
               isCatalogPage
@@ -406,7 +408,7 @@ export default function App() {
           />
         )}
 
-        {!isCatalogPage && !isReviewsPage && !isFaqPage && !isSkinQuizPage && (
+        {!isFlowPage && !isCatalogPage && !isReviewsPage && !isFaqPage && !isSkinQuizPage && (
           <StoreHeader
             user={user}
             customer={customer}
@@ -484,7 +486,7 @@ export default function App() {
           pushState={pushState}
         />
 
-        {view === "admin" && user ? (
+        {isFlowPage ? null : view === "admin" && user ? (
           <React.Suspense
             fallback={
               <div
@@ -691,6 +693,7 @@ export default function App() {
           {showCustomerAccount && (
             <CustomerAccountModal
               open={showCustomerAccount}
+              pageMode={accountPageMode}
               customer={customer}
               initialReferralCode={pendingReferralCode}
               onReferralHandled={() => {
@@ -712,10 +715,11 @@ export default function App() {
             />
           )}
           {showCheckout && (productsLoading || cart.length === 0 ? (
-            <CheckoutEntryState loading={productsLoading} onClose={closeDialog} onBrowse={() => navigate(route("catalog"))} t={t} />
+            <CheckoutEntryState pageMode loading={productsLoading} onClose={closeDialog} onBrowse={() => navigate(route("catalog"))} t={t} />
           ) : (
             <CheckoutModal
               open={showCheckout}
+              pageMode
               onClose={() => setShowCheckout(false)}
               cart={cart}
               onConfirm={() => { handleCheckoutConfirm(); closeDialog(); }}
