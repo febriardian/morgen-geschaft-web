@@ -9,34 +9,20 @@ import { moderateReviewPhoto } from "../services/photoModeration.js";
 import fs from "fs";
 import { getAdminDb } from "../config/firebaseAdmin.js";
 import { verifyAdmin, hasValidAdminToken } from "../middleware/auth.js";
-import { rateLimit, reviewPhotoRateLimit, reviewSubmitRateLimit, reviewHelpfulRateLimit } from "../middleware/rateLimiter.js";
+import {
+  rateLimit,
+  reviewPhotoRateLimit,
+  reviewSubmitRateLimit,
+  reviewHelpfulRateLimit,
+} from "../middleware/rateLimiter.js";
 import { sanitizeText } from "../utils/index.js";
 import { isValidReviewPhotoDataUrl } from "../utils/security.js";
 import { verifyOpaqueToken } from "../utils/customerSecurity.js";
 import { sniffImageType } from "../utils/imageType.js";
 import { saveNotification } from "../services/notifications.js";
-import {
-  isAllowedUploadedImageUrl,
-  uploadImageWithFallback,
-} from "../services/imageCdn.js";
+import { isAllowedUploadedImageUrl, uploadImageWithFallback } from "../services/imageCdn.js";
 
 const router = Router();
-
-function reviewTimestamp(value) {
-  if (!value) return 0;
-  if (typeof value?.toMillis === "function") return value.toMillis();
-  if (typeof value?.toDate === "function") return value.toDate().getTime();
-  if (typeof value?.seconds === "number") return value.seconds * 1000;
-  if (typeof value?._seconds === "number") return value._seconds * 1000;
-  if (typeof value === "number") return Number.isFinite(value) ? value : 0;
-  const parsed = new Date(value).getTime();
-  return Number.isNaN(parsed) ? 0 : parsed;
-}
-
-function isPublicReview(review) {
-  const status = String(review?.status || "published").toLowerCase();
-  return status === "approved" || status === "published";
-}
 
 // Upload setup
 const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(process.cwd(), "storage", "uploads");
@@ -51,10 +37,11 @@ const upload = multer({
     destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
     filename: (_req, file, cb) => {
       const ext = MIME_TO_EXT[file.mimetype] || ".bin";
-      const base = path
-        .basename(file.originalname, path.extname(file.originalname))
-        .replace(/[^a-zA-Z0-9._-]/g, "_")
-        .slice(0, 60) || "img";
+      const base =
+        path
+          .basename(file.originalname, path.extname(file.originalname))
+          .replace(/[^a-zA-Z0-9._-]/g, "_")
+          .slice(0, 60) || "img";
       cb(null, `${Date.now()}_${base}${ext}`);
     },
   }),
@@ -116,42 +103,62 @@ async function moderateUploadedReviewPhoto(req, res, next) {
 }
 
 // POST /api/upload — admin image upload
-router.post("/api/upload", verifyAdmin, upload.single("image"), verifyUploadedImage, async (req, res) => {
-  if (!req.file) return res.status(400).json({ error: "Tidak ada file." });
-  const stored = await uploadImageWithFallback(req.file, {
-    folder: "admin",
-    tags: ["morgen-geschaft", "admin-upload"],
-  });
-  return res.status(200).json({
-    url: stored.url,
-    filename: stored.filename,
-    storage: stored.storage,
-    publicId: stored.publicId,
-  });
-});
-
+router.post(
+  "/api/upload",
+  verifyAdmin,
+  upload.single("image"),
+  verifyUploadedImage,
+  async (req, res) => {
+    if (!req.file) return res.status(400).json({ error: "Tidak ada file." });
+    const stored = await uploadImageWithFallback(req.file, {
+      folder: "admin",
+      tags: ["morgen-geschaft", "admin-upload"],
+    });
+    return res.status(200).json({
+      url: stored.url,
+      filename: stored.filename,
+      storage: stored.storage,
+      publicId: stored.publicId,
+    });
+  }
+);
 
 // Public review listing is handled only by routes/publicContent.js.
 
 // POST /api/testimoni/photo — public review image upload with strict limits
-router.post("/api/testimoni/photo", reviewPhotoRateLimit, upload.single("image"), verifyUploadedImage, moderateUploadedReviewPhoto, async (req, res) => {
-  if (!req.file) return res.status(400).json({ error: "Tidak ada foto yang diunggah." });
-  const stored = await uploadImageWithFallback(req.file, {
-    folder: "reviews",
-    tags: ["morgen-geschaft", "review-photo"],
-  });
-  return res.status(200).json({ url: stored.url, storage: stored.storage });
-});
+router.post(
+  "/api/testimoni/photo",
+  reviewPhotoRateLimit,
+  upload.single("image"),
+  verifyUploadedImage,
+  moderateUploadedReviewPhoto,
+  async (req, res) => {
+    if (!req.file) return res.status(400).json({ error: "Tidak ada foto yang diunggah." });
+    const stored = await uploadImageWithFallback(req.file, {
+      folder: "reviews",
+      tags: ["morgen-geschaft", "review-photo"],
+    });
+    return res.status(200).json({ url: stored.url, storage: stored.storage });
+  }
+);
 
 // POST /api/testimoni
 router.post("/api/testimoni", reviewSubmitRateLimit, async (req, res) => {
   try {
     const { nama, produk, rating, komentar, photoDataUrl, photoUrl } = req.body;
-    if (!nama || typeof nama !== "string" || nama.trim().length < 2 || nama.trim().length > 100) return res.status(400).json({ error: "Nama harus 2-100 karakter." });
-    if (!komentar || typeof komentar !== "string" || komentar.trim().length < 10 || komentar.trim().length > 1000) return res.status(400).json({ error: "Ulasan harus 10-1000 karakter." });
+    if (!nama || typeof nama !== "string" || nama.trim().length < 2 || nama.trim().length > 100)
+      return res.status(400).json({ error: "Nama harus 2-100 karakter." });
+    if (
+      !komentar ||
+      typeof komentar !== "string" ||
+      komentar.trim().length < 10 ||
+      komentar.trim().length > 1000
+    )
+      return res.status(400).json({ error: "Ulasan harus 10-1000 karakter." });
     const sanitizedRating = Math.min(5, Math.max(1, Math.round(Number(rating) || 5)));
     const urlCount = (komentar.match(/https?:\/\//g) || []).length;
-    if (urlCount > 1) return res.status(400).json({ error: "Ulasan tidak boleh mengandung banyak link." });
+    if (urlCount > 1)
+      return res.status(400).json({ error: "Ulasan tidak boleh mengandung banyak link." });
     if (/(.)\\1{9,}/.test(komentar)) return res.status(400).json({ error: "Ulasan tidak valid." });
 
     const cleanNama = sanitizeText(nama, 100);
@@ -160,13 +167,14 @@ router.post("/api/testimoni", reviewSubmitRateLimit, async (req, res) => {
 
     let cleanPhotoDataUrl = "";
     if (photoDataUrl) {
-      if (typeof photoDataUrl !== "string") return res.status(400).json({ error: "Format foto ulasan tidak valid." });
-      if (!isValidReviewPhotoDataUrl(photoDataUrl)) return res.status(400).json({ error: "Foto ulasan tidak valid atau terlalu besar." });
+      if (typeof photoDataUrl !== "string")
+        return res.status(400).json({ error: "Format foto ulasan tidak valid." });
+      if (!isValidReviewPhotoDataUrl(photoDataUrl))
+        return res.status(400).json({ error: "Foto ulasan tidak valid atau terlalu besar." });
       cleanPhotoDataUrl = photoDataUrl;
     }
-    const cleanPhotoUrl = typeof photoUrl === "string" && isAllowedUploadedImageUrl(photoUrl)
-      ? photoUrl
-      : "";
+    const cleanPhotoUrl =
+      typeof photoUrl === "string" && isAllowedUploadedImageUrl(photoUrl) ? photoUrl : "";
 
     if (cleanPhotoDataUrl) {
       const moderation = await moderateReviewPhoto(cleanPhotoDataUrl);
@@ -180,29 +188,48 @@ router.post("/api/testimoni", reviewSubmitRateLimit, async (req, res) => {
 
     const db = getAdminDb();
     const docRef = await db.collection("testimoni").add({
-      nama: cleanNama, produk: cleanProduk, rating: sanitizedRating, komentar: cleanKomentar,
-      photoDataUrl: cleanPhotoDataUrl, photoUrl: cleanPhotoUrl, verifiedPurchase: false, helpfulCount: 0, status: "pending",
-      createdAt: Date.now(), ip: req.ip || req.connection?.remoteAddress || "",
+      nama: cleanNama,
+      produk: cleanProduk,
+      rating: sanitizedRating,
+      komentar: cleanKomentar,
+      photoDataUrl: cleanPhotoDataUrl,
+      photoUrl: cleanPhotoUrl,
+      verifiedPurchase: false,
+      helpfulCount: 0,
+      status: "pending",
+      createdAt: Date.now(),
+      ip: req.ip || req.connection?.remoteAddress || "",
     });
 
     saveNotification(
       `Ulasan baru dari ${cleanNama}`,
       `★${sanitizedRating} — "${cleanKomentar.slice(0, 80)}${cleanKomentar.length > 80 ? "..." : ""}"`,
-      "/#testimoni", "ulasan"
+      "/#testimoni",
+      "ulasan"
     );
 
     return res.status(200).json({
-      id: docRef.id, nama: cleanNama, produk: cleanProduk, rating: sanitizedRating,
-      komentar: cleanKomentar, photoDataUrl: cleanPhotoDataUrl, photoUrl: cleanPhotoUrl, createdAt: Date.now(),
+      id: docRef.id,
+      nama: cleanNama,
+      produk: cleanProduk,
+      rating: sanitizedRating,
+      komentar: cleanKomentar,
+      photoDataUrl: cleanPhotoDataUrl,
+      photoUrl: cleanPhotoUrl,
+      createdAt: Date.now(),
     });
-  } catch (err) { log("error", "admin", "testimoni error", { error: err.message }); return res.status(500).json({ error: "Gagal menyimpan ulasan." }); }
+  } catch (err) {
+    log("error", "admin", "testimoni error", { error: err.message });
+    return res.status(500).json({ error: "Gagal menyimpan ulasan." });
+  }
 });
 
 // POST /api/testimoni/:id/helpful
 router.post("/api/testimoni/:id/helpful", reviewHelpfulRateLimit, async (req, res) => {
   try {
     const reviewId = String(req.params.id || "").trim();
-    if (!/^[a-zA-Z0-9_-]{8,80}$/.test(reviewId)) return res.status(400).json({ error: "ID ulasan tidak valid." });
+    if (!/^[a-zA-Z0-9_-]{8,80}$/.test(reviewId))
+      return res.status(400).json({ error: "ID ulasan tidak valid." });
     const delta = req.body?.helpful === false ? -1 : 1;
     const db = getAdminDb();
     const reviewRef = db.collection("testimoni").doc(reviewId);
@@ -216,8 +243,10 @@ router.post("/api/testimoni/:id/helpful", reviewHelpfulRateLimit, async (req, re
     });
     return res.status(200).json({ helpfulCount });
   } catch (err) {
-    if (err.message === "REVIEW_NOT_FOUND") return res.status(404).json({ error: "Ulasan tidak ditemukan." });
-    log("error", "admin", "review helpful error", { error: err.message }); return res.status(500).json({ error: "Gagal menyimpan respons ulasan." });
+    if (err.message === "REVIEW_NOT_FOUND")
+      return res.status(404).json({ error: "Ulasan tidak ditemukan." });
+    log("error", "admin", "review helpful error", { error: err.message });
+    return res.status(500).json({ error: "Gagal menyimpan respons ulasan." });
   }
 });
 
@@ -226,23 +255,41 @@ let webpush = null;
 try {
   webpush = (await import("web-push")).default;
   if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
-    webpush.setVapidDetails("mailto:morgengeschaft@gmail.com", process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
-  } else { webpush = null; }
-} catch { /* web-push not installed */ }
+    webpush.setVapidDetails(
+      "mailto:morgengeschaft@gmail.com",
+      process.env.VAPID_PUBLIC_KEY,
+      process.env.VAPID_PRIVATE_KEY
+    );
+  } else {
+    webpush = null;
+  }
+} catch {
+  /* web-push not installed */
+}
 
 router.post("/api/push/subscribe", rateLimit, async (req, res) => {
   try {
     const { subscription, locale } = req.body;
-    if (!subscription || !subscription.endpoint) return res.status(400).json({ error: "Subscription data tidak valid." });
+    if (!subscription || !subscription.endpoint)
+      return res.status(400).json({ error: "Subscription data tidak valid." });
     const db = getAdminDb();
     const id = Buffer.from(subscription.endpoint).toString("base64url").slice(0, 100);
-    await db.collection("push_subscriptions").doc(id).set({
-      ...subscription,
-      locale: locale === "en" ? "en" : "id",
-      createdAt: new Date().toISOString(),
-    }, { merge: true });
+    await db
+      .collection("push_subscriptions")
+      .doc(id)
+      .set(
+        {
+          ...subscription,
+          locale: locale === "en" ? "en" : "id",
+          createdAt: new Date().toISOString(),
+        },
+        { merge: true }
+      );
     return res.status(200).json({ message: "Subscribed." });
-  } catch (err) { log("error", "admin", "push subscribe error", { error: err.message }); return res.status(500).json({ error: "Gagal menyimpan subscription." }); }
+  } catch (err) {
+    log("error", "admin", "push subscribe error", { error: err.message });
+    return res.status(500).json({ error: "Gagal menyimpan subscription." });
+  }
 });
 
 router.post("/api/push/broadcast", verifyAdmin, async (req, res) => {
@@ -252,7 +299,8 @@ router.post("/api/push/broadcast", verifyAdmin, async (req, res) => {
     if (!title || !body) return res.status(400).json({ error: "Title dan body wajib diisi." });
     const db = getAdminDb();
     const snap = await db.collection("push_subscriptions").get();
-    let sent = 0, failed = 0;
+    let sent = 0,
+      failed = 0;
     const stale = [];
     for (const doc of snap.docs) {
       const subscription = doc.data();
@@ -260,10 +308,15 @@ router.post("/api/push/broadcast", verifyAdmin, async (req, res) => {
       const payload = JSON.stringify({
         title: useEnglish && titleEn ? titleEn : title,
         body: useEnglish && bodyEn ? bodyEn : body,
-        url: useEnglish ? (urlEn || "/en") : (url || "/id"),
+        url: useEnglish ? urlEn || "/en" : url || "/id",
       });
-      try { await webpush.sendNotification(subscription, payload); sent++; }
-      catch (err) { failed++; if (err.statusCode === 410 || err.statusCode === 404) stale.push(doc.id); }
+      try {
+        await webpush.sendNotification(subscription, payload);
+        sent++;
+      } catch (err) {
+        failed++;
+        if (err.statusCode === 410 || err.statusCode === 404) stale.push(doc.id);
+      }
     }
     for (const id of stale) await db.collection("push_subscriptions").doc(id).delete();
     await saveNotification(title, body, url || "/id", "broadcast", null, {
@@ -271,12 +324,18 @@ router.post("/api/push/broadcast", verifyAdmin, async (req, res) => {
       bodyEn,
       urlEn: urlEn || "/en",
     });
-    return res.status(200).json({ message: `Terkirim: ${sent}, Gagal: ${failed}, Dihapus: ${stale.length}` });
-  } catch (err) { log("error", "admin", "push broadcast error", { error: err.message }); return res.status(500).json({ error: "Gagal mengirim broadcast." }); }
+    return res
+      .status(200)
+      .json({ message: `Terkirim: ${sent}, Gagal: ${failed}, Dihapus: ${stale.length}` });
+  } catch (err) {
+    log("error", "admin", "push broadcast error", { error: err.message });
+    return res.status(500).json({ error: "Gagal mengirim broadcast." });
+  }
 });
 
 router.get("/api/push/vapid-key", (req, res) => {
-  if (!process.env.VAPID_PUBLIC_KEY) return res.status(503).json({ error: "VAPID key belum dikonfigurasi." });
+  if (!process.env.VAPID_PUBLIC_KEY)
+    return res.status(503).json({ error: "VAPID key belum dikonfigurasi." });
   res.json({ publicKey: process.env.VAPID_PUBLIC_KEY });
 });
 
@@ -290,14 +349,20 @@ router.get("/api/notifications", rateLimit, async (req, res) => {
       .map((d) => ({ id: d.id, ...d.data() }))
       .filter((n) => {
         const category = String(n.category || "").toLowerCase();
-        const title = String(n.title || "").trim().toLowerCase();
-        const isOrderNotification = category === "pesanan" || title.startsWith("pesanan") || title.startsWith("pembayaran");
+        const title = String(n.title || "")
+          .trim()
+          .toLowerCase();
+        const isOrderNotification =
+          category === "pesanan" || title.startsWith("pesanan") || title.startsWith("pembayaran");
         if (!isOrderNotification) return true;
         if (includeAllOrders) return true;
         return false;
       });
     res.json({ notifications });
-  } catch (err) { log("error", "admin", "fetch notifications error", { error: err.message }); res.status(500).json({ error: "Gagal mengambil notifikasi." }); }
+  } catch (err) {
+    log("error", "admin", "fetch notifications error", { error: err.message });
+    res.status(500).json({ error: "Gagal mengambil notifikasi." });
+  }
 });
 
 router.post("/api/notifications/orders", rateLimit, async (req, res) => {
@@ -305,23 +370,30 @@ router.post("/api/notifications/orders", rateLimit, async (req, res) => {
     const proofs = Array.isArray(req.body?.orders) ? req.body.orders.slice(0, 10) : [];
     const db = getAdminDb();
     const allowedOrderIds = new Set();
-    await Promise.all(proofs.map(async (proof) => {
-      const orderId = String(proof?.orderId || "").trim();
-      if (!/^MG-[A-Za-z0-9-]{8,64}$/.test(orderId)) return;
-      const snapshot = await db.collection("orders").doc(orderId).get();
-      if (!snapshot.exists) return;
-      const order = snapshot.data();
-      if (verifyOpaqueToken(proof?.customerAccessToken, order.customerAccessTokenHash)) {
-        allowedOrderIds.add(orderId);
-      }
-    }));
+    await Promise.all(
+      proofs.map(async (proof) => {
+        const orderId = String(proof?.orderId || "").trim();
+        if (!/^MG-[A-Za-z0-9-]{8,64}$/.test(orderId)) return;
+        const snapshot = await db.collection("orders").doc(orderId).get();
+        if (!snapshot.exists) return;
+        const order = snapshot.data();
+        if (verifyOpaqueToken(proof?.customerAccessToken, order.customerAccessTokenHash)) {
+          allowedOrderIds.add(orderId);
+        }
+      })
+    );
     const snap = await db.collection("notifications").orderBy("sentAt", "desc").limit(50).get();
-    const notifications = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((notification) => {
-      const category = String(notification.category || "").toLowerCase();
-      const title = String(notification.title || "").trim().toLowerCase();
-      const isOrder = category === "pesanan" || title.startsWith("pesanan") || title.startsWith("pembayaran");
-      return !isOrder || allowedOrderIds.has(String(notification.orderId || ""));
-    });
+    const notifications = snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .filter((notification) => {
+        const category = String(notification.category || "").toLowerCase();
+        const title = String(notification.title || "")
+          .trim()
+          .toLowerCase();
+        const isOrder =
+          category === "pesanan" || title.startsWith("pesanan") || title.startsWith("pembayaran");
+        return !isOrder || allowedOrderIds.has(String(notification.orderId || ""));
+      });
     return res.status(200).json({ notifications });
   } catch (error) {
     log("error", "admin", "secure notification fetch error", { error: error.message });
@@ -337,7 +409,10 @@ router.delete("/api/notifications", verifyAdmin, async (req, res) => {
     snap.docs.forEach((d) => batch.delete(d.ref));
     await batch.commit();
     res.json({ message: "Semua notifikasi dihapus.", deleted: snap.size });
-  } catch (err) { log("error", "admin", "clear notifications error", { error: err.message }); res.status(500).json({ error: "Gagal menghapus notifikasi." }); }
+  } catch (err) {
+    log("error", "admin", "clear notifications error", { error: err.message });
+    res.status(500).json({ error: "Gagal menghapus notifikasi." });
+  }
 });
 
 export { UPLOAD_DIR };
