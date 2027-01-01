@@ -27,11 +27,6 @@ export function CheckoutSummaryStep({
     const text = (id, en) => (locale === "en" ? en : id);
     return (
       <div className="checkout-payment-form">
-        <h1 id="checkout-dialog-title">{text("Konfirmasi pesanan", "Review your order")}</h1>
-        <p className="checkout-payment-step">
-          {text("Pengiriman selesai", "Shipping complete")} <span> / </span>{" "}
-          {text("Pembayaran", "Payment")}
-        </p>
         <section className="checkout-destination">
           <div>
             <h2>{text("Dikirim ke", "Deliver to")}</h2>
@@ -66,24 +61,26 @@ export function CheckoutSummaryStep({
           <span>Total</span>
           <strong>{formatIDR(total)}</strong>
         </div>
-        <button
-          type="button"
-          className="checkout-pay-button"
-          disabled={isPaying}
-          onClick={payWithMidtrans}
-        >
-          {isPaying
-            ? text("Menyiapkan pembayaran...", "Preparing payment...")
-            : text("Bayar Sekarang", "Pay now")}
-        </button>
-        <button
-          type="button"
-          className="checkout-edit-shipping"
-          disabled={isPaying}
-          onClick={() => setStep(1)}
-        >
-          {text("Kembali ke pengiriman", "Back to shipping")}
-        </button>
+        <div className="checkout-payment-actions">
+          <button
+            type="button"
+            className="checkout-pay-button"
+            disabled={isPaying}
+            onClick={payWithMidtrans}
+          >
+            {isPaying
+              ? text("Menyiapkan pembayaran...", "Preparing payment...")
+              : text("Bayar Sekarang", "Pay now")}
+          </button>
+          <button
+            type="button"
+            className="checkout-edit-shipping"
+            disabled={isPaying}
+            onClick={() => setStep(1)}
+          >
+            {text("Kembali ke pengiriman", "Back to shipping")}
+          </button>
+        </div>
       </div>
     );
   }

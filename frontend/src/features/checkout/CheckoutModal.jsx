@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { useLocale } from "../../i18n/LocaleContext.jsx";
 import { useModalAccessibility } from "../../hooks/useModalAccessibility.js";
 import { useCheckoutShipping } from "./useCheckoutShipping.js";
@@ -12,6 +13,12 @@ import { CheckoutPaymentStatus } from "./CheckoutPaymentStatus.jsx";
 import { CheckoutOrderSummary } from "./CheckoutOrderSummary.jsx";
 import { FlowPage } from "../../components/layout/FlowPage.jsx";
 import "./CheckoutModal.css";
+
+const PAGE_TITLES = [
+  ["Pilih tempat belanja", "Where would you like to shop?"],
+  ["Data pengiriman", "Shipping details"],
+  ["Konfirmasi pesanan", "Review your order"],
+];
 
 export function CheckoutModal({
   open,
@@ -28,6 +35,7 @@ export function CheckoutModal({
   const { locale } = useLocale();
   const [step, setStep] = useState(0);
   const [channel, setChannel] = useState(null);
+  const pageHeadingRef = useRef(null);
   useEffect(() => {
     if (open && pageMode) window.scrollTo({ top: 0, behavior: "instant" });
   }, [open, pageMode, step]);
@@ -70,14 +78,16 @@ export function CheckoutModal({
     onClose: handleClose,
     canClose: !payment.isPaying,
     modal: !pageMode,
+    initialFocusRef: pageMode ? pageHeadingRef : undefined,
   });
 
   if (!open) return null;
 
   const Wrapper = pageMode ? FlowPage : "div";
+  const language = locale === "en" ? 1 : 0;
+  const pageTitle = pageMode ? PAGE_TITLES[step]?.[language] : null;
   const wrapperProps = pageMode
     ? {
-        label: "Checkout",
         onBack: handleClose,
         backDisabled: payment.isPaying,
         className: "checkout-page",
@@ -86,7 +96,27 @@ export function CheckoutModal({
 
   return (
     <Wrapper {...wrapperProps}>
-      <div className={pageMode ? `checkout-page-grid${step === 3 ? " is-status" : ""}` : undefined}>
+      {pageTitle && (
+        <header className="checkout-page-heading">
+          <h1 id="checkout-dialog-title" ref={pageHeadingRef} tabIndex={-1}>
+            {pageTitle}
+          </h1>
+          {step > 0 && (
+            <p className="checkout-step-indicator">
+              <span aria-current={step === 1 ? "step" : undefined}>
+                {language ? "Shipping" : "Pengiriman"}
+              </span>
+              <ChevronRight size={13} aria-hidden="true" />
+              <span aria-current={step === 2 ? "step" : undefined}>
+                {language ? "Payment" : "Pembayaran"}
+              </span>
+            </p>
+          )}
+        </header>
+      )}
+      <div
+        className={pageMode ? `checkout-page-grid${step === 2 ? " is-confirmation" : ""}${step === 3 ? " is-status" : ""}` : undefined}
+      >
         <div
           ref={dialogRef}
           role={pageMode ? "region" : "dialog"}

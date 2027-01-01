@@ -2,7 +2,15 @@ import { formatIDR } from "../../utils/general.js";
 import { X } from "lucide-react";
 import { CheckoutRewards } from "./CheckoutRewards.jsx";
 
-export function CheckoutDiscounts({ discounts, total, contact, customer, featureFlags, locale }) {
+export function CheckoutDiscounts({
+  discounts,
+  total,
+  contact,
+  customer,
+  featureFlags,
+  locale,
+  showTotal = true,
+}) {
   const {
     subtotal,
     couponInput,
@@ -17,13 +25,12 @@ export function CheckoutDiscounts({ discounts, total, contact, customer, feature
   } = discounts;
   return (
     <div
-      className="checkout-card"
+      className="checkout-card checkout-discount-card"
       style={{
         background: "#fff",
         border: "1px solid #E3DCC9",
         padding: "14px 16px",
         marginBottom: "16px",
-        marginTop: "12px",
         boxShadow: "0 8px 22px rgba(22,43,69,.035)",
       }}
     >
@@ -75,7 +82,7 @@ export function CheckoutDiscounts({ discounts, total, contact, customer, feature
         </div>
       ) : (
         <>
-          <div style={{ display: "flex", gap: "8px" }}>
+          <div className="checkout-coupon-row">
             <input
               aria-label="Kode kupon"
               value={couponInput}
@@ -91,7 +98,6 @@ export function CheckoutDiscounts({ discounts, total, contact, customer, feature
               }}
               placeholder="Masukkan kode kupon"
               style={{
-                flex: 1,
                 fontFamily: "'JetBrains Mono', monospace",
                 fontSize: "12px",
                 border: "1px solid #E3DCC9",
@@ -135,24 +141,26 @@ export function CheckoutDiscounts({ discounts, total, contact, customer, feature
           )}
         </>
       )}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          fontFamily: "'Work Sans', sans-serif",
-          fontSize: "13px",
-          color: "#6B6558",
-          marginTop: "10px",
-          paddingTop: "10px",
-          borderTop: "1px solid #E3DCC9",
-        }}
-      >
-        <span>Total bayar</span>
-        <span style={{ fontWeight: 700, color: "#162B45", fontSize: "15px" }}>
-          {formatIDR(total)}
-        </span>
-      </div>
-      {appliedCoupon && (
+      {showTotal && (
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            fontFamily: "'Work Sans', sans-serif",
+            fontSize: "13px",
+            color: "#6B6558",
+            marginTop: "10px",
+            paddingTop: "10px",
+            borderTop: "1px solid #E3DCC9",
+          }}
+        >
+          <span>Total bayar</span>
+          <span style={{ fontWeight: 700, color: "#162B45", fontSize: "15px" }}>
+            {formatIDR(total)}
+          </span>
+        </div>
+      )}
+      {showTotal && appliedCoupon && (
         <div
           style={{
             display: "flex",

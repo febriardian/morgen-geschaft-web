@@ -42,13 +42,11 @@ export function adminTrend(current, previous) {
   const currentValue = Number(current || 0);
   const previousValue = Number(previous || 0);
   if (previousValue === 0) {
-    return currentValue > 0
-      ? { label: "Periode awal", tone: "neutral" }
-      : { label: "Belum ada perubahan", tone: "neutral" };
+    return { label: "", tone: "neutral" };
   }
   const percentage = Math.round(((currentValue - previousValue) / previousValue) * 100);
   return {
-    label: `${percentage >= 0 ? "Naik" : "Turun"} ${Math.abs(percentage)}% dari periode sebelumnya`,
+    label: `${percentage > 0 ? "+" : ""}${percentage}% vs periode lalu`,
     tone: percentage > 0 ? "positive" : percentage < 0 ? "negative" : "neutral",
   };
 }

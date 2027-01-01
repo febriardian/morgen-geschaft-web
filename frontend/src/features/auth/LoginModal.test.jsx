@@ -2,6 +2,11 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { LoginModal } from "./LoginModal.jsx";
 
+const { navigate } = vi.hoisted(() => ({ navigate: vi.fn() }));
+vi.mock("react-router-dom", async (importOriginal) => ({
+  ...await importOriginal(),
+  useNavigate: () => navigate,
+}));
 vi.mock("../../i18n/LocaleContext.jsx", () => ({ useLocale: () => ({ locale: "id" }) }));
 const authApi = {
   beginAdminSignIn: vi.fn(),
@@ -70,6 +75,23 @@ it("retains the Authenticator challenge and authenticates only after verificatio
   fireEvent.click(screen.getByRole("button", { name: "Verifikasi dan masuk" }));
   await waitFor(() => expect(onAuthenticated).toHaveBeenCalledOnce());
   expect(authApi.completeAdminTotpSignIn).toHaveBeenCalledWith(resolver, "123456");
+  expect(navigate).toHaveBeenCalledWith("/id/admin", { replace: true, state: null });
+});
+
+it("opens the dashboard after verified sign-in without calling the return-to-store action", async () => {
+  authApi.beginAdminSignIn.mockResolvedValue({
+    credential: { user: { email: "admin@example.test" } },
+  });
+  const onClose = vi.fn();
+  render(<LoginModal open loadAuth={loadAuth} onClose={onClose} />);
+  await act(async () => {
+    credentials();
+    await vi.dynamicImportSettled();
+  });
+  await waitFor(() => expect(navigate).toHaveBeenCalledWith(
+    "/id/admin", { replace: true, state: null }
+  ));
+  expect(onClose).not.toHaveBeenCalled();
 });
 
 it("keeps restricted accounts outside the dashboard", async () => {
@@ -88,4 +110,5 @@ it("keeps restricted accounts outside the dashboard", async () => {
   expect((await screen.findByRole("alert")).textContent).toContain("belum memiliki akses admin");
   expect(authApi.signOutAdmin).toHaveBeenCalled();
   expect(onAuthenticated).not.toHaveBeenCalled();
+  expect(navigate).not.toHaveBeenCalled();
 });

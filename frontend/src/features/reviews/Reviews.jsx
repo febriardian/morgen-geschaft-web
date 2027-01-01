@@ -1,104 +1,14 @@
+import { ReviewResults } from "./ReviewResults.jsx";
+import { reviewTimestamp } from "./reviewPresentation.js";
+import { StarRating } from "./StarRating.jsx";
 import { useState, useEffect, useMemo } from "react";
-import {
-  ChevronRight,
-  Trash2,
-  Check,
-  Star,
-  BadgeCheck,
-  ThumbsUp,
-  RotateCcw,
-  PenLine,
-  MessageSquare,
-} from "lucide-react";
+import { ChevronRight, Check, Star, PenLine } from "lucide-react";
 import { ReviewForm } from "./ReviewForm.jsx";
 import "./Reviews.css";
 import { useLocale } from "../../i18n/LocaleContext.jsx";
 import { apiFetch, readJsonResponse } from "../../services/apiClient.js";
-import { API_BASE } from "../../config/constants.js";
 
 // ---------- Testimoni ----------
-
-function StarRating({ value, onChange }) {
-  const { t } = useLocale();
-  const [hovered, setHovered] = useState(0);
-  if (!onChange)
-    return (
-      <span
-        className="customer-review-stars"
-        role="img"
-        aria-label={t(`${value || 0} dari 5 bintang`, `${value || 0} out of 5 stars`)}
-      >
-        {[1, 2, 3, 4, 5].map((star) => (
-          <Star
-            key={star}
-            size={16}
-            fill={value >= star ? "currentColor" : "none"}
-            strokeWidth={1.5}
-            aria-hidden="true"
-          />
-        ))}
-      </span>
-    );
-  return (
-    <div className="customer-review-rating-input" role="group" aria-label={t("Rating", "Rating")}>
-      {[1, 2, 3, 4, 5].map((star) => (
-        <button
-          key={star}
-          type="button"
-          onClick={() => onChange && onChange(star)}
-          onMouseEnter={() => onChange && setHovered(star)}
-          onMouseLeave={() => onChange && setHovered(0)}
-          aria-label={onChange ? t(`Beri ${star} bintang`, `Give ${star} stars`) : undefined}
-          aria-pressed={value === star}
-          tabIndex={onChange ? 0 : -1}
-          style={{
-            background: "none",
-            border: "none",
-            cursor: onChange ? "pointer" : "default",
-            padding: "0",
-          }}
-        >
-          <Star
-            size={26}
-            fill={(hovered || value) >= star ? "#C97B5E" : "none"}
-            color={(hovered || value) >= star ? "#C97B5E" : "#C9C2AD"}
-            strokeWidth={1.5}
-          />
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function reviewTimestamp(value) {
-  if (!value) return 0;
-  if (typeof value?.toDate === "function") return value.toDate().getTime();
-  if (typeof value?.seconds === "number") return value.seconds * 1000;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? 0 : date.getTime();
-}
-
-function reviewDateLabel(value, locale) {
-  const timestamp = reviewTimestamp(value);
-  if (!timestamp) return locale === "en" ? "Date unavailable" : "Tanggal tidak tersedia";
-  return new Date(timestamp).toLocaleDateString(locale === "en" ? "en-US" : "id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-function reviewerInitials(name = "") {
-  const parts = name.trim().split(/\s+/).filter(Boolean).slice(0, 2);
-  return parts.length ? parts.map((part) => part[0]?.toUpperCase()).join("") : "?";
-}
-
-function reviewPhoto(item) {
-  const raw =
-    item.photoUrl || item.photoDataUrl || item.photo || item.image || item.reviewImage || "";
-  if (raw.startsWith("/uploads/") && API_BASE) return `${API_BASE}${raw}`;
-  return raw;
-}
 
 function TestimoniSection({
   products,
@@ -485,205 +395,35 @@ function TestimoniSection({
               </div>
             </aside>
           )}
-          <div className="customer-reviews-results">
-            {pageMode && (
-              <>
-                <div className="customer-reviews-filters">
-                  <label>
-                    {t("Produk", "Product")}
-                    <select
-                      value={productFilter}
-                      onChange={(event) => setProductFilter(event.target.value)}
-                    >
-                      <option value="all">{t("Semua produk", "All products")}</option>
-                      {products.map((product) => (
-                        <option key={product.id} value={product.name}>
-                          {product.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    {t("Rating", "Rating")}
-                    <select
-                      value={ratingFilter}
-                      onChange={(event) => setRatingFilter(event.target.value)}
-                    >
-                      <option value="all">{t("Semua rating", "All ratings")}</option>
-                      {[5, 4, 3, 2, 1].map((value) => (
-                        <option key={value} value={value}>
-                          {value} {t("bintang", "stars")}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    {t("Urutkan", "Sort by")}
-                    <select
-                      value={sortFilter}
-                      onChange={(event) => setSortFilter(event.target.value)}
-                    >
-                      <option value="newest">{t("Terbaru", "Latest")}</option>
-                      <option value="rating-desc">{t("Rating tertinggi", "Highest rating")}</option>
-                      <option value="rating-asc">{t("Rating terendah", "Lowest rating")}</option>
-                    </select>
-                  </label>
-                </div>
-                <div className="customer-reviews-result-count">
-                  <span aria-live="polite">
-                    {filteredReviews.length} {t("ulasan", "reviews")}
-                  </span>
-                  {reviewFiltersActive && (
-                    <button type="button" onClick={resetReviewFilters}>
-                      <RotateCcw size={13} />
-                      {t("Hapus filter", "Clear filters")}
-                    </button>
-                  )}
-                </div>
-              </>
-            )}
-            {loading ? (
-              <p className="customer-reviews-empty" role="status">
-                {t("Memuat ulasan...", "Loading reviews...")}
-              </p>
-            ) : loadError ? (
-              <div className="customer-reviews-empty" role="status">
-                <MessageSquare size={24} />
-                <h3>{t("Ulasan gagal dimuat", "Reviews could not be loaded")}</h3>
-                <button
-                  type="button"
-                  className="customer-review-text-button"
-                  onClick={() => {
-                    setLoading(true);
-                    setReload((value) => value + 1);
-                  }}
-                >
-                  {t("Coba lagi", "Try again")}
-                  <RotateCcw size={14} />
-                </button>
-              </div>
-            ) : filteredReviews.length === 0 ? (
-              <div className="customer-reviews-empty">
-                <MessageSquare size={26} />
-                <h3>
-                  {reviewFiltersActive
-                    ? t("Tidak ada ulasan yang cocok", "No matching reviews")
-                    : t("Belum ada ulasan", "No reviews yet")}
-                </h3>
-                <button
-                  type="button"
-                  className="customer-review-text-button"
-                  onClick={reviewFiltersActive ? resetReviewFilters : () => setShowForm(true)}
-                >
-                  {reviewFiltersActive
-                    ? t("Hapus filter", "Clear filters")
-                    : t("Tulis ulasan", "Write a review")}
-                  <ChevronRight size={16} />
-                </button>
-              </div>
-            ) : (
-              <>
-                <div className="customer-reviews-list">
-                  {displayedReviews.map((item) => {
-                    const photo = reviewPhoto(item);
-                    const verified = Boolean(
-                      item.verifiedPurchase || item.verified || item.orderId
-                    );
-                    const helpful = helpfulReviews.includes(item.id);
-                    return (
-                      <article key={item.id} className="customer-review-card">
-                        <div className="customer-review-card-heading">
-                          <div className="customer-review-author">
-                            <span className="customer-review-avatar" aria-hidden="true">
-                              {reviewerInitials(item.nama)}
-                            </span>
-                            <div>
-                              <strong data-no-translate="true">{item.nama}</strong>
-                              <time>{reviewDateLabel(item.createdAt, locale)}</time>
-                            </div>
-                          </div>
-                          <div className="customer-review-card-rating">
-                            <StarRating value={item.rating || 5} />
-                            {item.featured && <small>{t("Pilihan", "Featured")}</small>}
-                          </div>
-                          {isAdmin && (
-                            <button
-                              type="button"
-                              className="customer-review-delete"
-                              onClick={() => hapus(item.id)}
-                              aria-label={t("Hapus ulasan", "Delete review")}
-                            >
-                              <Trash2 size={15} />
-                            </button>
-                          )}
-                        </div>
-                        <p className="customer-review-comment" data-no-translate="true">
-                          {item.komentar}
-                        </p>
-                        {photo && (
-                          <img
-                            className="customer-review-photo"
-                            src={photo}
-                            alt={t(
-                              `Foto ulasan dari ${item.nama || "pelanggan"}`,
-                              `Review photo from ${item.nama || "customer"}`
-                            )}
-                            loading="lazy"
-                          />
-                        )}
-                        <footer>
-                          <div className="customer-review-product">
-                            {item.produk && <span>{item.produk}</span>}
-                            {verified && (
-                              <small>
-                                <BadgeCheck size={14} />
-                                {t("Pembelian terverifikasi", "Verified purchase")}
-                              </small>
-                            )}
-                          </div>
-                          <button
-                            type="button"
-                            className="customer-review-helpful"
-                            aria-pressed={helpful}
-                            onClick={() => toggleHelpful(item.id)}
-                          >
-                            <ThumbsUp size={14} />
-                            {t("Membantu", "Helpful")}
-                            {Number(helpfulCounts[item.id] || 0) > 0
-                              ? ` (${helpfulCounts[item.id]})`
-                              : ""}
-                          </button>
-                        </footer>
-                      </article>
-                    );
-                  })}
-                </div>
-                {pageMode && totalPages > 1 && (
-                  <nav
-                    className="customer-reviews-pagination"
-                    aria-label={t("Halaman ulasan", "Review pages")}
-                  >
-                    {Array.from({ length: totalPages }, (_, index) => index + 1).map((number) => (
-                      <button
-                        key={number}
-                        type="button"
-                        aria-current={number === page ? "page" : undefined}
-                        aria-label={t(`Halaman ${number}`, `Page ${number}`)}
-                        onClick={() => {
-                          setPage(number);
-                          document
-                            .getElementById("testimoni")
-                            ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                        }}
-                      >
-                        {number}
-                      </button>
-                    ))}
-                  </nav>
-                )}
-              </>
-            )}
-          </div>
+          <ReviewResults
+            pageMode={pageMode}
+            t={t}
+            productFilter={productFilter}
+            setProductFilter={setProductFilter}
+            products={products}
+            ratingFilter={ratingFilter}
+            setRatingFilter={setRatingFilter}
+            sortFilter={sortFilter}
+            setSortFilter={setSortFilter}
+            filteredReviews={filteredReviews}
+            reviewFiltersActive={reviewFiltersActive}
+            resetReviewFilters={resetReviewFilters}
+            loading={loading}
+            loadError={loadError}
+            setLoading={setLoading}
+            setReload={setReload}
+            setShowForm={setShowForm}
+            displayedReviews={displayedReviews}
+            helpfulReviews={helpfulReviews}
+            locale={locale}
+            isAdmin={isAdmin}
+            hapus={hapus}
+            toggleHelpful={toggleHelpful}
+            helpfulCounts={helpfulCounts}
+            totalPages={totalPages}
+            page={page}
+            setPage={setPage}
+          />
         </div>
       </div>
       {showForm && (
@@ -709,4 +449,6 @@ function TestimoniSection({
   );
 }
 
-export { StarRating, TestimoniSection };
+export { TestimoniSection };
+
+export { StarRating } from "./StarRating.jsx";

@@ -58,10 +58,7 @@ export function AdminSalesChart({ series }) {
   return (
     <section className="admin-insight-card admin-sales-chart-card">
       <div className="admin-insight-head">
-        <div>
-          <p>TREN PENJUALAN</p>
-          <h3>Pergerakan omzet</h3>
-        </div>
+        <h3>Tren penjualan</h3>
         <div className="admin-chart-summary">
           <strong>{formatIDR(totalRevenue)}</strong>
           <small>{totalOrders} pesanan dibayar</small>
@@ -102,8 +99,7 @@ export function AdminSalesChart({ series }) {
         </svg>
         {!hasData && (
           <div className="admin-chart-empty">
-            <b>Belum ada transaksi pada periode ini</b>
-            <span>Grafik akan terisi setelah pembayaran berhasil.</span>
+            <b>Belum ada pembayaran pada periode ini</b>
           </div>
         )}
       </div>
@@ -126,10 +122,7 @@ export function AdminStatusBars({ orders }) {
   return (
     <section className="admin-insight-card admin-status-card">
       <div className="admin-insight-head">
-        <div>
-          <p>STATUS PESANAN</p>
-          <h3>Alur operasional</h3>
-        </div>
+        <h3>Status pesanan</h3>
         <span className="admin-total-pill">{total} pesanan</span>
       </div>
       <div className="admin-status-bars">
@@ -140,7 +133,6 @@ export function AdminStatusBars({ orders }) {
           </div>
         ))}
       </div>
-      {total === 0 && <p className="admin-compact-empty">Belum ada pesanan pada periode ini.</p>}
     </section>
   );
 }
@@ -151,10 +143,7 @@ export function AdminTopProducts({ rows, onNavigate }) {
   return (
     <section className="admin-insight-card admin-top-products-card">
       <div className="admin-insight-head">
-        <div>
-          <p>PRODUK TERLARIS</p>
-          <h3>Pilihan pelanggan</h3>
-        </div>
+        <h3>Produk terlaris</h3>
         <button onClick={() => onNavigate("produk")}>Kelola produk</button>
       </div>
       {rows.length === 0 ? (
@@ -224,17 +213,17 @@ export function AdminImageUpload({ onUploaded, label = "Upload" }) {
   };
 
   return (
-    <div style={{ display: "inline-flex", flexDirection: "column", gap: "2px" }}>
+    <div className="admin-image-upload" style={{ display: "inline-flex", flexDirection: "column", gap: "2px" }}>
       <label style={{
         display: "inline-flex", alignItems: "center", gap: "4px",
-        background: uploading ? "#C9C2AD" : "#4C6354", color: "#F6F1E7",
+        background: uploading ? "#C9C2AD" : "var(--admin-action, #173B5E)", color: "#F6F1E7",
         fontFamily: "'Work Sans', sans-serif", fontSize: "11px", fontWeight: 600,
         padding: "6px 10px", cursor: uploading ? "not-allowed" : "pointer",
         flexShrink: 0, whiteSpace: "nowrap",
       }}>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         {uploading ? "Uploading..." : label}
-        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFile} disabled={uploading} style={{ display: "none" }} />
+        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFile} disabled={uploading} style={{ position: "absolute", width: 1, height: 1, opacity: 0, overflow: "hidden" }} />
       </label>
       {error && <span style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "10px", color: "#C97B5E" }}>{error}</span>}
     </div>

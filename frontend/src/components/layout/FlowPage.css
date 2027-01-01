@@ -31,6 +31,12 @@
   color: #726b5e;
   font-size: 12px;
 }
+.flow-page-header > [role="group"] {
+  margin-left: auto;
+}
+.flow-page-label + [role="group"] {
+  margin-left: 0;
+}
 .flow-page-return {
   max-width: 1248px;
   margin: auto;
@@ -65,34 +71,48 @@
   justify-items: center;
   padding-top: clamp(24px, 6vh, 72px);
 }
-.flow-page .mg-admin-auth-card {
-  background: #fffdf8 !important;
-  box-shadow: none !important;
-  border: 1px solid #e3dcc9 !important;
-  border-radius: 20px !important;
-  width: min(460px, 100%) !important;
-  padding: clamp(24px, 4vw, 42px) !important;
-  max-height: none;
-  overflow: visible;
+.admin-login-page {
+  --admin-form-width: 440px;
 }
-.flow-page .mg-admin-auth-card.is-enrollment {
-  width: min(720px, 100%) !important;
+.admin-login-page.is-enrollment {
+  --admin-form-width: 720px;
 }
-.flow-page .mg-admin-auth-heading {
-  text-align: left;
-  margin-bottom: 32px;
+.admin-login-page .flow-page-content {
+  max-width: calc(var(--admin-form-width) + 48px);
+  padding-top: clamp(24px, 5vh, 48px);
 }
-.flow-page .mg-admin-auth-heading h1 {
+.admin-login-page .flow-page-return {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+  padding: 0;
+}
+.admin-login-page .flow-page-return button {
+  min-height: 44px;
+}
+.admin-login-page .mg-admin-auth-card {
+  width: 100%;
+  padding: clamp(24px, 3vw, 32px);
+  border: 1px solid #e3dcc9;
+  border-radius: 20px;
+  background: #fffdf8;
+}
+.admin-login-page .mg-admin-auth-heading {
+  margin-bottom: 24px;
+  text-align: center;
+}
+.admin-login-page .mg-admin-auth-logo {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  margin: 0 auto 12px;
+}
+.admin-login-page .mg-admin-auth-heading h1 {
   font:
     500 36px/1.16 "Fraunces",
     serif;
   margin: 0 0 12px;
-}
-.flow-page .mg-admin-auth-heading > span:empty {
-  display: none;
-}
-.flow-page .mg-admin-auth-heading > span {
-  margin: 0;
 }
 .flow-page .mg-admin-fields label {
   font-weight: 500;
@@ -106,13 +126,13 @@
 .flow-page .mg-admin-feedback:empty {
   display: none;
 }
+.admin-login-page .mg-admin-challenge {
+  margin-bottom: 16px;
+}
 .flow-page .mg-admin-primary {
   min-height: 50px;
   background: #1f2e22;
   box-shadow: none;
-}
-.flow-page .mg-admin-cancel {
-  display: none;
 }
 @media (max-width: 640px) {
   .flow-page-header {
@@ -131,7 +151,7 @@
   .flow-page-label {
     display: none;
   }
-  .flow-page-header > [role="group"] {
+  .flow-page-header .flow-page-label + [role="group"] {
     margin-left: auto;
   }
   .flow-page-return {
@@ -143,7 +163,7 @@
   .flow-auth .flow-page-content {
     padding-top: 20px;
   }
-  .flow-page .mg-admin-auth-heading h1 {
+  .admin-login-page .mg-admin-auth-heading h1 {
     font-size: 30px;
   }
 }

@@ -5,11 +5,20 @@ import { routePath } from "../../i18n/locale.js";
 import { LanguageSwitcher } from "../shared/LanguageSwitcher.jsx";
 import "./FlowPage.css";
 
-export function FlowPage({ children, label, onBack, className = "", backDisabled = false }) {
+export function FlowPage({ children, label, onBack, className = "", backDisabled = false, backPlacement = "top" }) {
   const { locale, changeLocale } = useLocale();
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
+
+  const returnAction = (
+    <div className="flow-page-return">
+      <button type="button" onClick={onBack} disabled={backDisabled}>
+        <ArrowLeft size={16} aria-hidden="true" />
+        {locale === "en" ? "Back to shop" : "Kembali ke toko"}
+      </button>
+    </div>
+  );
 
   return (
     <div className={`flow-page ${className}`}>
@@ -18,16 +27,14 @@ export function FlowPage({ children, label, onBack, className = "", backDisabled
           <img src="/photos/logo 512.webp" alt="" width="38" height="38" />
           <span>Morgen Geschäft</span>
         </a>
-        <span className="flow-page-label">{label}</span>
+        {label && <span className="flow-page-label">{label}</span>}
         {changeLocale && <LanguageSwitcher />}
       </header>
-      <div className="flow-page-return">
-        <button type="button" onClick={onBack} disabled={backDisabled}>
-          <ArrowLeft size={16} aria-hidden="true" />
-          {locale === "en" ? "Back to shop" : "Kembali ke toko"}
-        </button>
-      </div>
-      <main className="flow-page-content">{children}</main>
+      {backPlacement === "top" && returnAction}
+      <main className="flow-page-content">
+        {children}
+        {backPlacement === "bottom" && returnAction}
+      </main>
     </div>
   );
 }

@@ -156,6 +156,18 @@ export async function sendCustomerOtpEmail(email, code, expiresMinutes = 10) {
   });
 }
 
+export async function sendAdminInvitationEmail({ email, setupUrl, loginUrl }) {
+  const transport = createMailTransport();
+  if (!transport) throw new Error("SMTP belum dikonfigurasi.");
+  await transport.sendMail({
+    from: process.env.SMTP_FROM || `"Morgen Geschäft" <${process.env.SMTP_USER}>`,
+    to: email,
+    subject: "Undangan admin Morgen Geschäft",
+    text: `Kamu mendapat akses admin Morgen Geschäft.\n\nAtur kata sandi: ${setupUrl}\n\nMasuk: ${loginUrl}\nVerifikasi email dan daftarkan Authenticator saat diminta. Tautan pengaturan kata sandi hanya dapat digunakan sekali.`,
+    html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:28px;color:#162B45"><h1 style="font-size:22px">Akses admin</h1><p>Kamu diundang ke panel Morgen Geschäft.</p><p><a href="${escapeEmailText(setupUrl)}" style="display:inline-block;background:#173B5E;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none">Atur kata sandi</a></p><p>Setelah itu, <a href="${escapeEmailText(loginUrl)}">masuk ke admin</a>, verifikasi email, dan daftarkan Authenticator.</p><p style="font-size:12px;color:#6B6558">Tautan pengaturan kata sandi hanya dapat digunakan sekali.</p></div>`,
+  });
+}
+
 export async function sendOrderConfirmationEmail(order, orderId) {
   const transport = createMailTransport();
   if (!transport) throw new Error("SMTP belum dikonfigurasi.");

@@ -1,0 +1,265 @@
+.customer-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 13px;
+}
+.customer-stat {
+  background: #fff;
+  border: 1px solid #e5dcc9;
+  border-radius: 15px;
+  padding: 14px;
+}
+.customer-stat strong {
+  display: block;
+  font:
+    600 19px "Fraunces",
+    serif;
+}
+.customer-stat span {
+  font-size: 11px;
+  color: #80786b;
+}
+.customer-empty {
+  text-align: center;
+  background: #fff;
+  border: 1px dashed #d8ceb9;
+  border-radius: 16px;
+  padding: 28px 18px;
+  color: #756e62;
+}
+.customer-empty svg {
+  color: #c6bdaa;
+}
+.customer-empty strong {
+  display: block;
+  color: #162b45;
+  font-size: 14px;
+  margin-top: 9px;
+}
+.customer-empty p {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 5px 0 0;
+}
+.customer-order {
+  background: #fff;
+  border: 1px solid #e5dcc9;
+  border-radius: 15px;
+  padding: 13px 14px;
+  margin-bottom: 9px;
+}
+.customer-order-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: flex-start;
+}
+.customer-order-id {
+  font:
+    700 11px "JetBrains Mono",
+    monospace;
+}
+.customer-order-date {
+  display: block;
+  font-size: 10px;
+  color: #8b8377;
+  margin-top: 4px;
+}
+.customer-status {
+  border-radius: 999px;
+  background: #fff1d8;
+  color: #8a560b;
+  padding: 4px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.customer-order-items {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #6d665b;
+  margin: 10px 0;
+}
+.customer-order-bottom {
+  border-top: 1px solid #f0e8d9;
+  padding-top: 9px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.customer-order-bottom strong {
+  font-size: 13px;
+}
+.customer-reorder {
+  border: 1px solid #162b45;
+  border-radius: 9px;
+  background: #fff;
+  color: #162b45;
+  padding: 7px 10px;
+  font:
+    700 11px "Work Sans",
+    sans-serif;
+  cursor: pointer;
+}
+.customer-address {
+  background: #fff;
+  border: 1px solid #e5dcc9;
+  border-radius: 15px;
+  padding: 13px 14px;
+  margin-bottom: 9px;
+}
+.customer-address-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.customer-address-actions {
+  display: flex;
+  gap: 5px;
+}
+.customer-address h4 {
+  margin: 0;
+  font-size: 13px;
+}
+.customer-address p {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #6d665b;
+  margin: 6px 0 0;
+}
+.customer-mini-button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #e5dcc9;
+  border-radius: 9px;
+  background: #fff;
+  color: #6d665b;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.customer-mini-button.danger:hover {
+  color: #a13e31;
+  border-color: #e7b8ae;
+}
+.customer-address-form {
+  background: #fff;
+  border: 1px solid #e1d6c1;
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.customer-address-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.customer-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+.customer-reward-code {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.customer-reward-code strong {
+  font:
+    700 22px "JetBrains Mono",
+    monospace;
+  letter-spacing: 2px;
+}
+.customer-share-link {
+  background: #fff;
+  border: 1px solid #e5dcc9;
+  border-radius: 14px;
+  padding: 12px;
+  margin-top: 10px;
+}
+.customer-share-link label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  color: #80786b;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.customer-share-row {
+  display: flex;
+  gap: 7px;
+}
+.customer-share-row input {
+  min-width: 0;
+  flex: 1;
+}
+.customer-points-guide {
+  background: #fff7e8;
+  border: 1px solid #f0d8aa;
+  border-radius: 15px;
+  padding: 13px 14px;
+  margin-bottom: 10px;
+}
+.customer-points-guide strong {
+  display: block;
+  font-size: 12px;
+  color: #6d4d16;
+}
+.customer-points-guide p {
+  font-size: 11px;
+  line-height: 1.55;
+  color: #7a6b50;
+  margin: 5px 0 0;
+}
+.customer-reward-history {
+  margin-top: 14px;
+}
+.customer-reward-history h4 {
+  font:
+    600 15px "Fraunces",
+    serif;
+  margin: 0 0 8px;
+}
+.customer-reward-entry {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid #e9e1d2;
+  border-radius: 12px;
+  padding: 10px 11px;
+  margin-bottom: 7px;
+}
+.customer-reward-entry strong {
+  display: block;
+  font-size: 11px;
+}
+.customer-reward-entry small {
+  display: block;
+  font-size: 9px;
+  color: #8a8275;
+  margin-top: 3px;
+}
+.customer-reward-entry-value {
+  text-align: right;
+  font-size: 11px;
+  font-weight: 800;
+  color: #3f704a;
+  white-space: nowrap;
+}
+.customer-reward-entry-value.negative {
+  color: #a35f26;
+}
+.customer-reward-entry-value em {
+  display: block;
+  font-style: normal;
+  font-weight: 500;
+  color: #8a8275;
+  font-size: 9px;
+  margin-top: 3px;
+}

@@ -1,0 +1,20 @@
+.admin-access { display: grid; gap: 20px; }
+.admin-access-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.admin-access-head > div { display: flex; align-items: center; gap: 9px; color: #6b6558; font-size: 13px; }
+.admin-access-list { overflow: hidden; border: 1px solid #e3dcc9; border-radius: 14px; background: #fffdf8; }
+.admin-access-row { display: flex; align-items: center; gap: 14px; padding: 20px; }
+.admin-access-row + .admin-access-row { border-top: 1px solid #e8e1d5; }
+.admin-access-row > svg { flex: 0 0 auto; color: #817b70; }
+.admin-access-email { display: grid; min-width: 0; flex: 1; gap: 4px; }
+.admin-access-email strong { font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
+.admin-access-email small { font-size: 11px; color: #817b70; }
+.admin-access-status { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid #e3dcc9; border-radius: 9px; color: #817b70; font-size: 11px; }
+.admin-access-status.is-active { color: #34533a; border-color: #d9e4d9; background: #f2f7f1; }
+.admin-access-dialog { max-width: 520px; }
+.admin-access-note { margin: 0; color: #817b70; font-size: 12px; line-height: 1.6; }
+.admin-access-error { display: grid; justify-items: start; gap: 12px; }
+@media (max-width: 540px) {
+  .admin-access-row { flex-wrap: wrap; padding: 16px; gap: 10px; }
+  .admin-access-status { margin-left: 28px; }
+  .admin-access-email { flex-basis: calc(100% - 32px); }
+}

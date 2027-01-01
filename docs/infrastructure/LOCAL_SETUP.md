@@ -2,18 +2,18 @@
 
 Dokumen ini khusus pengembangan lokal. Production sudah berjalan di
 Rumahweb/cPanel dan dijelaskan di
-[`RUMAHWEB_DEPLOY.md`](./RUMAHWEB_DEPLOY.md).
+[`RUMAHWEB_DEPLOY.md`](RUMAHWEB_DEPLOY.md).
 
 ## Perbedaan local dan production
 
-| Bagian          | Localhost                    | Production            |
-| --------------- | ---------------------------- | --------------------- |
-| Frontend        | Vite `127.0.0.1:5173`        | `morgen-app/public`   |
-| Backend         | Express `127.0.0.1:3002`     | cPanel Node.js App    |
-| Process manager | PM2 Windows                  | cPanel/CloudLinux     |
-| Reverse proxy   | Nginx lokal opsional         | Cloudflare + Rumahweb |
-| Startup         | `backend/app.js` melalui PM2 | `app_wrapper.cjs`     |
-| HTTPS redirect  | Nonaktif                     | Aktif                 |
+| Bagian          | Localhost                   | Production            |
+| --------------- | --------------------------- | --------------------- |
+| Frontend        | Vite `127.0.0.1:5173`       | `morgen-app/public`   |
+| Backend         | Express `127.0.0.1:3002`    | cPanel Node.js App    |
+| Process manager | Node watch atau PM2 Windows | cPanel/CloudLinux     |
+| Reverse proxy   | Nginx lokal opsional        | Cloudflare + Rumahweb |
+| Startup         | `backend/app.js`            | `app_wrapper.cjs`     |
+| HTTPS redirect  | Nonaktif                    | Aktif                 |
 
 Jangan menyalin konfigurasi localhost ke environment cPanel.
 
@@ -56,6 +56,22 @@ FRONTEND_URL=http://127.0.0.1:8080,http://localhost:8080,http://localhost:5173
 
 `NODE_ENV` dapat tetap mengikuti konfigurasi PM2, karena HTTPS dikendalikan
 secara terpisah oleh `ENFORCE_HTTPS`.
+
+Untuk backend watch pada port 3002, contoh konfigurasi development satu proses:
+
+```env
+NODE_ENV=development
+PORT=3002
+ENFORCE_HTTPS=false
+TRUST_PROXY=loopback
+FRONTEND_URL=http://localhost:5173
+RATE_LIMIT_STORE=memory
+SERVE_FRONTEND=false
+```
+
+Gunakan contoh ini untuk backend development yang dijalankan melalui
+`npm run dev:backend` atau `npm run dev:full`. Referensi variabel
+lengkap ada di [konfigurasi environment](../CONFIGURATION.md#konfigurasi-environment).
 
 ## Health lokal
 
@@ -110,6 +126,13 @@ frontend production:
 ```powershell
 npm run zip:public
 ```
+
+Port 5173 membaca source development. Port 3002 menyajikan build yang sudah
+disalin; perubahan UI belum muncul di sana sampai build dan pemuatan ulang
+backend selesai. Template HTML frontend dibaca saat startup backend.
+
+Tes sekali jalan dikelola PDK. Retensi, output berhasil/gagal, dan penanganan
+cleanup yang terhenti ada di [workflow pengembangan](../DEVELOPMENT.md).
 
 ## Backup Firestore dari Windows
 

@@ -17,6 +17,7 @@ import {
 } from "./i18n/locale.js";
 import { scheduleErrorMonitoring } from "./services/errorMonitoring.js";
 import { StorefrontDialogProvider, useStorefrontDialogs } from "./hooks/useStorefrontDialogs.jsx";
+import { AuthSessionProvider } from "./features/auth/AuthSessionProvider.jsx";
 
 const BlogListPage = React.lazy(() =>
   import("./features/blog/Blog.jsx").then((module) => ({ default: module.BlogListPage }))
@@ -176,9 +177,11 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     <BrowserRouter>
       <LocaleProvider>
         <ErrorBoundary>
-          <StorefrontDialogProvider>
-            <LocalizedRoutes />
-          </StorefrontDialogProvider>
+          <AuthSessionProvider>
+            <StorefrontDialogProvider>
+              <LocalizedRoutes />
+            </StorefrontDialogProvider>
+          </AuthSessionProvider>
         </ErrorBoundary>
       </LocaleProvider>
     </BrowserRouter>

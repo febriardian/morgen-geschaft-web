@@ -7,14 +7,14 @@
 #   3. GCS bucket created: gs://YOUR_BUCKET_NAME
 #
 # USAGE:
-#   ./firestore-backup.sh                     # backup semua collection
+#   ./firestore-backup.sh                     # backup tujuh collection group default
 #   ./firestore-backup.sh products orders     # backup collection tertentu
 #
 # CRON (setiap hari jam 3 pagi):
 #   0 3 * * * /path/to/firestore-backup.sh >> /var/log/firestore-backup.log 2>&1
 #
 # ALTERNATIVE: Jika tidak pakai gcloud, gunakan Firebase Admin SDK
-#   node infra/scripts/firestore-backup-admin.js
+#   npm run backup:firestore -w backend       # JSON lokal, bukan managed export
 
 set -euo pipefail
 
