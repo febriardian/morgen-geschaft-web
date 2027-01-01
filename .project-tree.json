@@ -440,8 +440,8 @@
     "sha256": "f46d9ad0c1c79dfe225c0a259bf42923ef2e5ca81b4a249792a34e4bbadd6b6c"
   },
   "docs/infrastructure/SETUP.md": {
-    "size": 5486,
-    "sha256": "c4e8da0abb4c44125710e46cf9ca1c2dc8e653c3f1d54f3d82b09fdacb1aa52a"
+    "size": 5786,
+    "sha256": "8aed82998d013b55cab25e2a7bfc1752dad2d628994247ae2f509d2ca7f167b5"
   },
   "docs/CODE_STRUCTURE_AUDIT.md": {
     "size": 13880,
@@ -479,6 +479,10 @@
     "size": 3745,
     "sha256": "d827c8e9f667e22b444d81ba1d2b0db433fec965717aee8cbf7ad8be27c427e8"
   },
+  "frontend/config/apiProxy.js": {
+    "size": 651,
+    "sha256": "9036cec5f9523e9899614169a5c321c17918ea21d85c9b2916f0b72e200cf812"
+  },
   "frontend/config/postcss.config.js": {
     "size": 362,
     "sha256": "ffec07aed57d529563c3d4a0b423abf8f592a50bea9a7992f5154e1cdf4b0dae"
@@ -488,8 +492,8 @@
     "sha256": "6b0d35587dee8f9dd9581d107636cf95ed14a06bcba829f68370cd24c5d0c0bb"
   },
   "frontend/config/vite.config.js": {
-    "size": 6211,
-    "sha256": "8e571d17cb84361f96dd05d903584af45f333df047d3d769f3d0b482c96ea4df"
+    "size": 6302,
+    "sha256": "1ea039186308e3d632b755c4ccd525ab14bed101b78f7ad9bfb66f41f72f4b08"
   },
   "frontend/e2e/checkout.spec.js": {
     "size": 4664,
@@ -988,12 +992,12 @@
     "sha256": "58c43da5e20caaf82e018b2150825b5c5c86c6d3f079ef3cee9638e95454dab7"
   },
   "frontend/src/features/admin/AdminAccessTab.jsx": {
-    "size": 4722,
-    "sha256": "1322c495a0a81d3d4afb3e9433fe9950193548975f742805670a1e9fcd73d15a"
+    "size": 5864,
+    "sha256": "1aa6637df4365526e9d29fae17e6e8fd7ddbb3adf415e77e4b5a5546d1a3cd91"
   },
   "frontend/src/features/admin/AdminAccessTab.test.jsx": {
-    "size": 4871,
-    "sha256": "2af23d141406b7448178660944e58b285bb23988ba36f8503dde5e386a0d5756"
+    "size": 7460,
+    "sha256": "3760bd23c653c51a357e79cae87dad10b2ef86ddefc263a06a77493e182952d0"
   },
   "frontend/src/features/admin/AdminArticleEditor.jsx": {
     "size": 6314,
@@ -1532,8 +1536,12 @@
     "sha256": "ba13c955373262e2faa798fefd9782c3db8b48ef77321c925619093d1bd8ffd3"
   },
   "frontend/src/services/apiClient.js": {
-    "size": 3006,
-    "sha256": "872fbfc3c63801abefb3037389e33a4e727cccb2b6e733b7d7225bf439e8dbb8"
+    "size": 3075,
+    "sha256": "ec70c8f000fdd2e5a1492fc8e27b13af4e27f4353ace9b03e98e0b1f805b637b"
+  },
+  "frontend/src/services/apiClient.test.js": {
+    "size": 2826,
+    "sha256": "9f557cdcfa0a17c3389594e0465f5bda33a5c133cce91b61349437a311317b79"
   },
   "frontend/src/services/customerAuth.js": {
     "size": 3745,

@@ -6,6 +6,7 @@ import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { imagetools } from "vite-imagetools";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
+import { configureApiProxy } from "./apiProxy.js";
 
 const CONFIG_DIR = path.dirname(fileURLToPath(import.meta.url));
 const FRONTEND_ROOT = path.resolve(CONFIG_DIR, "..");
@@ -146,6 +147,7 @@ export default defineConfig(({ command, mode }) => {
         "/api": {
           target: "http://127.0.0.1:3002",
           changeOrigin: true,
+          configure: configureApiProxy,
         },
         "/uploads": {
           target: "http://127.0.0.1:3002",

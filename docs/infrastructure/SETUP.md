@@ -113,6 +113,11 @@ claim langsung melalui Firebase dapat didaftarkan melalui `npm run admin:grant`.
 Menu ini hanya membaca daftar dan menambahkan akses; membuka menu tidak mengirim
 undangan atau mengubah akun.
 
+Jika koneksi terputus saat mengirim, halaman membaca ulang daftar admin sebelum
+menawarkan percobaan berikutnya. Permintaan kirim tidak diulang otomatis ke origin
+lain. Proxy Vite mengembalikan JSON saat backend tidak tersambung, sehingga pesan
+error tetap terbaca dan email pada form tidak hilang.
+
 Referensi API: [Firebase email action links](https://firebase.google.com/docs/auth/admin/email-action-links)
 dan [Firebase user management](https://firebase.google.com/docs/auth/admin/manage-users).
 

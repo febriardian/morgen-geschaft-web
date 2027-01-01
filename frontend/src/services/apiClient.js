@@ -47,6 +47,7 @@ export async function apiFetch(path, options = {}, config = {}) {
     timeoutMs = 20000,
     retryStatuses = [502, 503, 504],
     expectJson = false,
+    allowFallback = true,
   } = config;
 
   const bases = getApiBaseCandidates();
@@ -71,6 +72,7 @@ export async function apiFetch(path, options = {}, config = {}) {
       const contentType = response.headers.get("content-type") || "";
       const invalidPayload = expectJson && !contentType.includes("application/json");
       const shouldRetry =
+        allowFallback &&
         (retryStatuses.includes(response.status) || invalidPayload) &&
         index < bases.length - 1;
 
@@ -78,7 +80,7 @@ export async function apiFetch(path, options = {}, config = {}) {
     } catch (error) {
       lastError = error;
       if (options.signal?.aborted) throw error;
-      if (index === bases.length - 1) throw error;
+      if (!allowFallback || index === bases.length - 1) throw error;
     } finally {
       globalThis.clearTimeout(timeout);
       detachSignal();

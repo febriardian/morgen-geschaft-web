@@ -2,8 +2,8 @@
 
 Dokumen ini dibuat otomatis untuk membantu memantau perubahan struktur project.
 
-- Terakhir diperbarui: `2027-01-01T12:09:35.122Z`
-- Jumlah file yang dipantau: **470**
+- Terakhir diperbarui: `2027-01-01T12:29:33.327Z`
+- Jumlah file yang dipantau: **472**
 - Jumlah folder yang ditampilkan: **63**
 - Folder runtime, dependency, build, backup, log, upload, cache, serta file rahasia `.env` tidak ditampilkan.
 - Folder `frontend/photos` diringkas pada tree, tetapi seluruh file gambarnya tetap dipantau oleh snapshot.
@@ -157,6 +157,7 @@ Morgen Geschaft Project/
 │   └── firestore.rules
 ├── frontend/
 │   ├── config/
+│   │   ├── apiProxy.js
 │   │   ├── postcss.config.js
 │   │   ├── tailwind.config.js
 │   │   └── vite.config.js
@@ -427,6 +428,7 @@ Morgen Geschaft Project/
 │   │   │   ├── analytics.js
 │   │   │   ├── analytics.test.js
 │   │   │   ├── apiClient.js
+│   │   │   ├── apiClient.test.js
 │   │   │   ├── customerAuth.js
 │   │   │   ├── errorMonitoring.js
 │   │   │   ├── firebase.js

@@ -5,17 +5,28 @@ import { auth } from "../../services/firebaseAuth.js";
 import { AdminField, AdminFormDialog } from "./AdminFormDialog.jsx";
 import "./AdminAccessTab.css";
 
+function accessConnectionError() {
+  return Object.assign(new Error("Koneksi ke server terputus. Coba lagi."), { uncertain: true });
+}
+
 async function accessRequest(method = "GET", body) {
   const user = auth.currentUser;
   if (!user) throw new Error("Silakan masuk kembali.");
   const token = await user.getIdToken();
-  const response = await apiFetch("/api/admin/access", {
-    method,
-    headers: { Authorization: `Bearer ${token}`, ...(body ? { "Content-Type": "application/json" } : {}) },
-    ...(body ? { body: JSON.stringify(body) } : {}),
-  }, { timeoutMs: 45000, expectJson: true, retryStatuses: [] });
-  const data = await response.json();
+  let response;
+  try {
+    response = await apiFetch("/api/admin/access", {
+      method,
+      headers: { Authorization: `Bearer ${token}`, ...(body ? { "Content-Type": "application/json" } : {}) },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    }, { timeoutMs: 45000, expectJson: true, retryStatuses: [], allowFallback: method === "GET" });
+  } catch {
+    throw accessConnectionError();
+  }
+  const data = await response.json().catch(() => null);
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw accessConnectionError();
   if (!response.ok) throw new Error(data.error || "Akses admin belum dapat dimuat.");
+  if (method === "GET" ? !Array.isArray(data.admins) : !data.admin?.uid || !data.admin?.email) throw accessConnectionError();
   return data;
 }
 
@@ -58,6 +69,20 @@ export function AdminAccessTab() {
       setOpen(false);
       setEmail("");
     } catch (failure) {
+      // A disconnected response can follow a completed invitation. Read its
+      // status before allowing another attempt; never repeat the POST silently.
+      if (failure.uncertain) {
+        try {
+          const data = await accessRequest();
+          setAdmins(data.admins);
+          if (data.admins.some((admin) => !admin.disabled && admin.email.toLowerCase() === email.trim().toLowerCase())) {
+            setMessage("Akses sudah terdaftar. Periksa email undangan.");
+            setOpen(false);
+            setEmail("");
+            return;
+          }
+        } catch { /* Keep the original connection error and the typed email. */ }
+      }
       setInviteError(failure.message);
     } finally { setSaving(false); }
   };

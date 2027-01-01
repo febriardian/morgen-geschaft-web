@@ -79,4 +79,43 @@ describe("Admin access", () => {
     complete(response({ error: "Gagal mengirim." }, false));
     await screen.findByRole("alert");
   });
+
+  it("keeps the email and reports a connection failure when the proxy returns an empty response", async () => {
+    apiFetch.mockResolvedValueOnce(response({ admins: [manager] }))
+      .mockResolvedValueOnce({ ok: false, status: 500, json: async () => { throw new SyntaxError("Unexpected end of JSON input"); } })
+      .mockResolvedValueOnce(response({ admins: [manager] }));
+    render(<AdminAccessTab />);
+    await screen.findByText(manager.email);
+    fireEvent.click(screen.getByRole("button", { name: "Tambah akses" }));
+    fireEvent.change(screen.getByLabelText("Email admin"), { target: { value: "member@example.test" } });
+    fireEvent.click(screen.getByRole("button", { name: "Kirim undangan" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe("Koneksi ke server terputus. Coba lagi.");
+    expect(screen.getByLabelText("Email admin").value).toBe("member@example.test");
+    expect(apiFetch.mock.calls.filter((call) => call[1].method === "POST")).toHaveLength(1);
+    expect(apiFetch.mock.calls[1][2].allowFallback).toBe(false);
+  });
+
+  it("checks the current status after a lost response and avoids resending an already completed invitation", async () => {
+    const invited = { uid: "admin-2", email: "member@example.test", emailVerified: false, hasAuthenticator: false };
+    apiFetch.mockResolvedValueOnce(response({ admins: [manager] }))
+      .mockResolvedValueOnce({ ok: true, status: 201, json: async () => { throw new SyntaxError("Unexpected end of JSON input"); } })
+      .mockResolvedValueOnce(response({ admins: [manager, invited] }));
+    render(<AdminAccessTab />);
+    await screen.findByText(manager.email);
+    fireEvent.click(screen.getByRole("button", { name: "Tambah akses" }));
+    fireEvent.change(screen.getByLabelText("Email admin"), { target: { value: invited.email } });
+    fireEvent.click(screen.getByRole("button", { name: "Kirim undangan" }));
+    expect(await screen.findByRole("status")).toBeTruthy();
+    expect(screen.getByText(invited.email)).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(apiFetch.mock.calls.filter((call) => call[1].method === "POST")).toHaveLength(1);
+  });
+
+  it("rejects an empty successful list response instead of displaying a false empty list", async () => {
+    apiFetch.mockResolvedValueOnce(response({}));
+    render(<AdminAccessTab />);
+    expect((await screen.findByRole("alert")).textContent).toBe("Koneksi ke server terputus. Coba lagi.");
+    expect(screen.getByRole("button", { name: "Tambah akses" }).disabled).toBe(true);
+  });
 });
