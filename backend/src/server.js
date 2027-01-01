@@ -360,13 +360,15 @@ if (serveFrontend) {
   app.get("*", (req, res, next) => {
     if (req.path.startsWith("/api/") || req.path.startsWith("/uploads/")) return next();
     if (!req.accepts("html")) return next();
-    if (!knownFrontendPath(req.path)) {
+    const privatePage = /^\/(?:id\/akun|en\/account|(?:id|en)\/(?:checkout|admin))\/?$/.test(req.path);
+    if (!privatePage && !knownFrontendPath(req.path)) {
       return res.status(404).type("html").send("<!doctype html><html lang=\"id\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>404 — Morgen Geschäft</title></head><body><main><h1>Halaman tidak ditemukan</h1><p><a href=\"/id\">Kembali ke Morgen Geschäft</a></p></main></body></html>");
     }
     // `no-cache` allows safe browser storage/revalidation and back-forward
     // cache restoration. `no-transform` also prevents Cloudflare from injecting
     // its RUM beacon into HTML when privacy extensions would block it.
     res.setHeader("Cache-Control", "private, no-cache, must-revalidate, no-transform");
+    if (privatePage) res.setHeader("X-Robots-Tag", "noindex, nofollow");
     return res.status(200).type("html").send(localizedFrontendHtml(req.path));
   });
 }

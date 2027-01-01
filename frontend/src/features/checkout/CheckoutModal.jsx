@@ -114,7 +114,9 @@ export function CheckoutModal({
           )}
         </header>
       )}
-      <div className={pageMode ? `checkout-page-grid${step === 3 ? " is-status" : ""}` : undefined}>
+      <div
+        className={pageMode ? `checkout-page-grid${step === 2 ? " is-confirmation" : ""}${step === 3 ? " is-status" : ""}` : undefined}
+      >
         <div
           ref={dialogRef}
           role={pageMode ? "region" : "dialog"}

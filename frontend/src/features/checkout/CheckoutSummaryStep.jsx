@@ -61,24 +61,26 @@ export function CheckoutSummaryStep({
           <span>Total</span>
           <strong>{formatIDR(total)}</strong>
         </div>
-        <button
-          type="button"
-          className="checkout-pay-button"
-          disabled={isPaying}
-          onClick={payWithMidtrans}
-        >
-          {isPaying
-            ? text("Menyiapkan pembayaran...", "Preparing payment...")
-            : text("Bayar Sekarang", "Pay now")}
-        </button>
-        <button
-          type="button"
-          className="checkout-edit-shipping"
-          disabled={isPaying}
-          onClick={() => setStep(1)}
-        >
-          {text("Kembali ke pengiriman", "Back to shipping")}
-        </button>
+        <div className="checkout-payment-actions">
+          <button
+            type="button"
+            className="checkout-pay-button"
+            disabled={isPaying}
+            onClick={payWithMidtrans}
+          >
+            {isPaying
+              ? text("Menyiapkan pembayaran...", "Preparing payment...")
+              : text("Bayar Sekarang", "Pay now")}
+          </button>
+          <button
+            type="button"
+            className="checkout-edit-shipping"
+            disabled={isPaying}
+            onClick={() => setStep(1)}
+          >
+            {text("Kembali ke pengiriman", "Back to shipping")}
+          </button>
+        </div>
       </div>
     );
   }

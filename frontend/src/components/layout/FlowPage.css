@@ -92,11 +92,12 @@
 }
 .admin-login-page .mg-admin-auth-heading {
   margin-bottom: 24px;
+  text-align: center;
 }
 .admin-login-page .mg-admin-auth-logo {
   display: block;
-  width: 54px;
-  height: 54px;
+  width: 64px;
+  height: 64px;
   object-fit: contain;
   margin: 0 auto 12px;
 }

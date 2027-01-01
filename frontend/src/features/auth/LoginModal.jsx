@@ -304,7 +304,7 @@ function LoginModal({ open, onClose, onAuthenticated = onClose, loadAuth = loadA
         )}
 
         <div className="mg-admin-auth-heading">
-          <img className="mg-admin-auth-logo" src="/photos/logo 512.webp" alt="" width="54" height="54" />
+          <img className="mg-admin-auth-logo" src="/photos/logo 512.webp" alt="" width="64" height="64" />
           <h1 id="admin-login-title">{title}</h1>
           <span>
             {stage === "email-verification" && "Buka tautan verifikasi di email."}

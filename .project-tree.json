@@ -340,8 +340,8 @@
     "sha256": "d938a5d4e514ad24bb240c035b0b391a3da4722e1c0f48ff8d59f76aa8b492d4"
   },
   "backend/src/server.js": {
-    "size": 20283,
-    "sha256": "be3ce0634904ec0ed9700b94e124807a73e420e5562146f24e32d5c569b9e3e9"
+    "size": 20476,
+    "sha256": "437b2213f9ebc21046e317d770350b25786c932e20eeb1dca787a8e1f81725de"
   },
   "backend/tests/checkout.test.js": {
     "size": 5358,
@@ -908,8 +908,8 @@
     "sha256": "fd241ec64d9d3665dcc46cdcd03fd1f2f23a012f87290739b4d64f80e4648760"
   },
   "frontend/src/components/layout/FlowPage.css": {
-    "size": 3249,
-    "sha256": "07c86daed8210e559eb22484bf72752af57086d71162d45d2bed13013f6107fd"
+    "size": 3271,
+    "sha256": "c37d36d7584f24f8435a2dc4f850d22be143e3c619af92e115e81903ed2a285c"
   },
   "frontend/src/components/layout/FlowPage.jsx": {
     "size": 1283,
@@ -1041,7 +1041,7 @@
   },
   "frontend/src/features/auth/LoginModal.jsx": {
     "size": 21775,
-    "sha256": "022f5a3fadd6c2ad3fe9374cfea674b5bbf728784a1f53112affdbe038f3c6d0"
+    "sha256": "53aab10a8d99f411ac45a7af8a3523a2a71b7305fa318c8bba2b1b607968264c"
   },
   "frontend/src/features/auth/LoginModal.test.jsx": {
     "size": 3568,
@@ -1156,12 +1156,12 @@
     "sha256": "5075812fa4bbc0ee60b6faaf132edc8f9f6cab8d38cf77c5c4ae22ccaa207205"
   },
   "frontend/src/features/checkout/CheckoutModal.css": {
-    "size": 14265,
-    "sha256": "34f6ca71ababf735b7ce6be04e72b54c369642b42a344c10abd36fa59ff8402f"
+    "size": 14879,
+    "sha256": "97e64f0bb70b5b2a821e73438edf13a5c291932a8bb2e60b9ed430151b7fcd98"
   },
   "frontend/src/features/checkout/CheckoutModal.jsx": {
-    "size": 6437,
-    "sha256": "182e40615c6494395c8688af2e38252e6af487745045893908742dad7fc91af5"
+    "size": 6491,
+    "sha256": "e969d0d06e4678645cc2570449a43ffa9ef7af2a5a2a6fa89f4a49392cd8c293"
   },
   "frontend/src/features/checkout/CheckoutModal.test.jsx": {
     "size": 16037,
@@ -1192,8 +1192,8 @@
     "sha256": "c8576ebfbfdb4a91e480325d785d73d96eaa9393cba61141e4bfb04d5f4efb52"
   },
   "frontend/src/features/checkout/CheckoutSummaryStep.jsx": {
-    "size": 8937,
-    "sha256": "6a4655b9d797cb3e1160fb96db98e9cf3719a3ef9749d858e04f5382c815288f"
+    "size": 9039,
+    "sha256": "193062166d3b85ee71e10c143ddfb2ae9c392131c7de94585b501a94cd5c80e4"
   },
   "frontend/src/features/checkout/checkoutTransaction.js": {
     "size": 3377,
