@@ -37,8 +37,10 @@ export default function AdminWorkspace() {
         <div className="admin-shell-actions">
           <LanguageSwitcher />
           <button type="button" onClick={handleSignOut} disabled={signingOut}>
-            <LogOut size={16} aria-hidden="true" />
-            {signingOut ? t("Keluar...", "Signing out...") : t("Keluar", "Sign out")}
+            <span>
+              <LogOut size={12} aria-hidden="true" />
+              {signingOut ? t("Keluar...", "Signing out...") : t("Keluar", "Sign out")}
+            </span>
           </button>
         </div>
       </header>

@@ -40,6 +40,25 @@
   font: 400 18px/1.4 "Fraunces", serif;
 }
 
+.faq-help-copy {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.faq-help-row .faq-help-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  border: 2px solid #f59a1a;
+  border-radius: 50%;
+  background: #162b45;
+  color: #f59a1a;
+}
+
 .faq-help-row span {
   color: #6b6558;
   font: 400 12px/1.55 "Work Sans", sans-serif;

@@ -38,15 +38,24 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 9px 14px;
-  border: 1px solid #c9c2ad;
-  border-radius: 8px;
-  background: #fffdf8;
-  color: #162b45;
-  font: 500 12px "Work Sans", sans-serif;
+  padding: 5px 8px;
+  border: 1px solid #d8d0bf;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .55);
   cursor: pointer;
+}
+
+.admin-shell-actions > button > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #1f2e22;
+  color: #fff;
+  font: 700 10px/1.5 "JetBrains Mono", monospace;
+  letter-spacing: .06em;
+  white-space: nowrap;
 }
 
 .admin-shell-actions > button:disabled {
@@ -54,8 +63,8 @@
   opacity: .65;
 }
 
-.admin-shell-actions > button:hover {
-  border-color: #162b45;
+.admin-shell-actions > button:hover > span {
+  background: #173b5e;
 }
 
 .admin-signout-error {

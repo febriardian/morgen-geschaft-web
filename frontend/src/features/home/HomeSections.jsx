@@ -189,9 +189,14 @@ function FaqSection({ pageMode = false, onViewAll }) {
         )}
 
         <div className="faq-help-row">
-          <div>
-            <p>{locale === "en" ? "Still need an answer?" : "Belum menemukan jawaban?"}</p>
-            <span>{locale === "en" ? "Ask GESA." : "Tanyakan ke GESA."}</span>
+          <div className="faq-help-copy">
+            <span className="faq-help-icon" aria-hidden="true">
+              <MessageCircle size={22} />
+            </span>
+            <div>
+              <p>{locale === "en" ? "Still need an answer?" : "Belum menemukan jawaban?"}</p>
+              <span>{locale === "en" ? "Ask GESA." : "Tanyakan ke GESA."}</span>
+            </div>
           </div>
           <button type="button" onClick={openGesa} className="faq-help-button">
             <MessageCircle size={17} aria-hidden="true" />
