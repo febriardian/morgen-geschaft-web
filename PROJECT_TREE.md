@@ -2,8 +2,8 @@
 
 Dokumen ini dibuat otomatis untuk membantu memantau perubahan struktur project.
 
-- Terakhir diperbarui: `2027-01-01T08:42:11.194Z`
-- Jumlah file yang dipantau: **457**
+- Terakhir diperbarui: `2027-01-01T11:21:58.538Z`
+- Jumlah file yang dipantau: **462**
 - Jumlah folder yang ditampilkan: **63**
 - Folder runtime, dependency, build, backup, log, upload, cache, serta file rahasia `.env` tidak ditampilkan.
 - Folder `frontend/photos` diringkas pada tree, tetapi seluruh file gambarnya tetap dipantau oleh snapshot.
@@ -272,10 +272,15 @@ Morgen Geschaft Project/
 │   │   ├── features/
 │   │   │   ├── admin/
 │   │   │   │   ├── AdminBlogTab.jsx
+│   │   │   │   ├── AdminCouponEditor.jsx
 │   │   │   │   ├── AdminDashboardTab.jsx
+│   │   │   │   ├── AdminEditors.test.jsx
 │   │   │   │   ├── AdminFlashSalesTab.jsx
+│   │   │   │   ├── AdminFormDialog.jsx
+│   │   │   │   ├── AdminForms.css
 │   │   │   │   ├── AdminOrdersTab.jsx
 │   │   │   │   ├── AdminPanel.jsx
+│   │   │   │   ├── AdminProductEditor.jsx
 │   │   │   │   ├── AdminPushTab.jsx
 │   │   │   │   ├── AdminReturnsTab.css
 │   │   │   │   ├── AdminReturnsTab.jsx

@@ -975,25 +975,45 @@
     "size": 16282,
     "sha256": "bda676235c72501e6631bbd4bea4aba24fb72afb713c9b1cba704e3521a67563"
   },
+  "frontend/src/features/admin/AdminCouponEditor.jsx": {
+    "size": 3017,
+    "sha256": "58c40e855fc4a15aea146e94b1f8112fd97b2cad9bbc8fb7e488e7a2798665e7"
+  },
   "frontend/src/features/admin/AdminDashboardTab.jsx": {
     "size": 17559,
     "sha256": "dcfbf6c8b2d382838b47b8f2bf65693b4c24bacf51e20a520d049f006391ad97"
   },
+  "frontend/src/features/admin/AdminEditors.test.jsx": {
+    "size": 8038,
+    "sha256": "c42bceec70715ea4b2b8e8c13843f8bab7b5be1c0fd28e38a16729e9d3ee6f9d"
+  },
   "frontend/src/features/admin/AdminFlashSalesTab.jsx": {
     "size": 14912,
     "sha256": "1ac6ca50318b9ce63e124799b2061a935d737d603a8f70c6028d25b41c559cf0"
+  },
+  "frontend/src/features/admin/AdminFormDialog.jsx": {
+    "size": 1738,
+    "sha256": "3c056d97aee0c783792b523b788de0796dd37f9a45e4137936b6eef7d2af877e"
+  },
+  "frontend/src/features/admin/AdminForms.css": {
+    "size": 8760,
+    "sha256": "182df2fa6d9eb1e597dbc9fabf7a2e9162e92387a8dca4e1dbdb65e8efe5bd30"
   },
   "frontend/src/features/admin/AdminOrdersTab.jsx": {
     "size": 17632,
     "sha256": "542bcddbfdfd659ac3d131504269fd8c415510f9e6658318feead74c547e0a4e"
   },
   "frontend/src/features/admin/AdminPanel.jsx": {
-    "size": 43915,
-    "sha256": "ad3b505f0f8da5a12f793c1cb31302211148765136b75d4ed1ea563406e91bc0"
+    "size": 28632,
+    "sha256": "ac1d2a04ded3b82486733c9d72011c443fad23363792a87aa69214097244b403"
+  },
+  "frontend/src/features/admin/AdminProductEditor.jsx": {
+    "size": 5827,
+    "sha256": "3061d58caa6d8321d07c467ca47c5b988df1a5d938e255bdf0e1786594574022"
   },
   "frontend/src/features/admin/AdminPushTab.jsx": {
-    "size": 6583,
-    "sha256": "67016b95dd4082cc77e50943552dcd71d1ef7ab57bda921603eea3c3074457f1"
+    "size": 6128,
+    "sha256": "ea3a1644457b235ef8e5db3f760d94196192be04cbba3c0f304014d307b7a345"
   },
   "frontend/src/features/admin/AdminReturnsTab.css": {
     "size": 7628,
@@ -1008,8 +1028,8 @@
     "sha256": "828a2e1434407433d4fc1063b5a5ba59d07d984871ac38091db8718212d648ec"
   },
   "frontend/src/features/admin/adminShared.jsx": {
-    "size": 9902,
-    "sha256": "60280c58cdfa5cd5090d865c42af0ffdbfad18b30791995b6005cc1d965f6616"
+    "size": 9991,
+    "sha256": "42ac9174b458575ebd8170a2541d5ceb9f76523b66cba25f382834617592ab9b"
   },
   "frontend/src/features/admin/adminShared.test.jsx": {
     "size": 1708,

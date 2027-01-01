@@ -7,7 +7,9 @@ import { ProductQRModal } from "../catalog/ProductQRModal.jsx";
 import { addNotification, db } from "../../services/firebase.js";
 import { assertAdminAccess, auth } from "../../services/firebaseAuth.js";
 import { adminDateLabel, formatIDR, generateQRUrl, resolveProductImage } from "../../utils/general.js";
-import { AdminPagination, AdminImageUpload } from "./adminShared.jsx";
+import { AdminPagination } from "./adminShared.jsx";
+import { AdminProductEditor } from "./AdminProductEditor.jsx";
+import { AdminCouponEditor } from "./AdminCouponEditor.jsx";
 import { AdminDashboardTab } from "./AdminDashboardTab.jsx";
 import { AdminOrdersTab } from "./AdminOrdersTab.jsx";
 import { AdminReviewsTab } from "./AdminReviewsTab.jsx";
@@ -513,133 +515,8 @@ export function AdminPanel({ products, coupons: initialCoupons = [] }) {
         </div>
       )}
 
-      {/* Modal edit produk */}
-      {editing && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(31,46,34,0.5)", zIndex: 60 }} className="admin-modal-backdrop flex items-center justify-center p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="admin-product-editor-title" className="admin-product-editor-modal" style={{ background: "#F6F1E7", width: "420px", padding: "24px", border: "1px solid #E3DCC9", maxHeight: "90vh", overflowY: "auto" }}>
-            <h3 id="admin-product-editor-title" style={{ fontFamily: "'Fraunces', serif", fontSize: "18px" }} className="mb-3">{editing.id ? "Edit produk" : "Produk baru"}</h3>
-            {["name", "tag", "blurb"].map((f) => (
-              <input key={f} value={editing[f] || ""} onChange={(e) => setEditing({ ...editing, [f]: e.target.value })} placeholder={f === "name" ? "Nama produk" : f === "tag" ? "Label (mis. NIACINAMIDE · OILY)" : "Deskripsi singkat"} style={{ fontFamily: "'Work Sans', sans-serif", border: "1px solid #E3DCC9", background: "#fff" }} className="w-full px-3 py-2 text-sm mb-2 outline-none" />
-            ))}
-
-            <div style={{ margin: "10px 0 12px", padding: "12px", border: "1px solid #D7D0C2", borderRadius: "10px", background: "#FFFDF8" }}>
-              <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "10px", letterSpacing: ".08em", color: "#4C6354", marginBottom: "8px" }}>VERSI ENGLISH</p>
-              <input value={editing.nameEn || ""} onChange={(e) => setEditing({ ...editing, nameEn: e.target.value })} placeholder="English product name" style={{ fontFamily: "'Work Sans', sans-serif", border: "1px solid #E3DCC9", background: "#fff" }} className="w-full px-3 py-2 text-sm mb-2 outline-none" />
-              <input value={editing.tagEn || ""} onChange={(e) => setEditing({ ...editing, tagEn: e.target.value })} placeholder="English label" style={{ fontFamily: "'Work Sans', sans-serif", border: "1px solid #E3DCC9", background: "#fff" }} className="w-full px-3 py-2 text-sm mb-2 outline-none" />
-              <input value={editing.blurbEn || ""} onChange={(e) => setEditing({ ...editing, blurbEn: e.target.value })} placeholder="Short English description" style={{ fontFamily: "'Work Sans', sans-serif", border: "1px solid #E3DCC9", background: "#fff" }} className="w-full px-3 py-2 text-sm outline-none" />
-            </div>
-
-            {/* Image upload + manual path */}
-            <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "11px", color: "#6B6558", marginBottom: "4px" }}>Foto utama</p>
-            <div className="flex gap-2 mb-2">
-              <input value={editing.image || ""} onChange={(e) => setEditing({ ...editing, image: e.target.value })} placeholder="URL atau path (mis. /photos/nama.png)" style={{ fontFamily: "'Work Sans', sans-serif", border: "1px solid #E3DCC9", background: "#fff", flex: 1 }} className="px-3 py-2 text-sm outline-none" />
-              <AdminImageUpload
-                onUploaded={(url) => {
-                  setEditing((prev) => ({
-                    ...prev,
-                    image: url,
-                    images: prev.images && prev.images.length > 0 ? [url, ...prev.images.slice(1)] : [url],
-                  }));
-                }}
-              />
-            </div>
-            {editing.image && (
-              <div style={{ height: "80px", border: "1px solid #E3DCC9", marginBottom: "8px" }} className="flex items-center justify-center overflow-hidden">
-                <img src={resolveProductImage(editing)} alt="Preview" loading="lazy" style={{ maxHeight: "100%", maxWidth: "100%", objectFit: "contain" }} onError={(e) => { e.target.style.display = "none"; }} />
-              </div>
-            )}
-
-            {/* Additional images */}
-            <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "11px", color: "#6B6558", marginBottom: "4px" }}>Foto tambahan</p>
-            <div style={{ display: "flex", flexDirection: "column", gap: "4px", marginBottom: "8px" }}>
-              {(editing.images || []).map((img, idx) => (
-                <div key={idx} style={{ display: "flex", gap: "4px", alignItems: "center" }}>
-                  <img src={resolveProductImage(img)} alt="" loading="lazy" style={{ width: 32, height: 32, objectFit: "cover", border: "1px solid #E3DCC9", flexShrink: 0 }} onError={(e) => { e.target.style.display = "none"; }} />
-                  <input value={img} onChange={(e) => { const imgs = [...(editing.images || [])]; imgs[idx] = e.target.value; setEditing({ ...editing, images: imgs }); }} style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "10px", border: "1px solid #E3DCC9", background: "#fff", flex: 1, padding: "4px 6px", outline: "none" }} />
-                  <button onClick={() => { const imgs = (editing.images || []).filter((_, i) => i !== idx); setEditing({ ...editing, images: imgs }); }} style={{ background: "none", border: "none", cursor: "pointer", color: "#C97B5E", fontSize: "14px", padding: "0 4px" }}>×</button>
-                </div>
-              ))}
-              <AdminImageUpload
-                onUploaded={(url) => setEditing((prev) => ({ ...prev, images: [...(prev.images || []), url] }))}
-                label="+ Upload foto"
-              />
-            </div>
-
-            <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "11px", color: "#6B6558", marginBottom: "4px" }}>Bahan aktif (koma dipisah)</p>
-            <input value={(editing.ingredients || []).join(", ")} onChange={(e) => setEditing({ ...editing, ingredients: e.target.value.split(",").map(s => s.trim()).filter(Boolean) })} placeholder="Salicylic Acid, Niacinamide, Glycerin" style={{ fontFamily: "'Work Sans', sans-serif", border: "1px solid #E3DCC9", background: "#fff" }} className="w-full px-3 py-2 text-sm mb-2 outline-none" />
-            <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "11px", color: "#6B6558", marginBottom: "4px" }}>Active ingredients — English (comma-separated)</p>
-            <input value={(editing.ingredientsEn || []).join(", ")} onChange={(e) => setEditing({ ...editing, ingredientsEn: e.target.value.split(",").map(s => s.trim()).filter(Boolean) })} placeholder="Salicylic Acid, Niacinamide, Glycerin" style={{ fontFamily: "'Work Sans', sans-serif", border: "1px solid #E3DCC9", background: "#fff" }} className="w-full px-3 py-2 text-sm mb-2 outline-none" />
-            <div style={{ margin: "10px 0", padding: "12px", border: "1px solid #D7D0C2", borderRadius: "10px", background: "#FFFDF8" }}>
-              <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "10px", letterSpacing: ".08em", color: "#4C6354", marginBottom: "8px" }}>KEPERCAYAAN & KEPATUHAN PRODUK</p>
-              <div className="flex gap-2 mb-2">
-                <input value={editing.bpomNumber || ""} onChange={(e) => setEditing({ ...editing, bpomNumber: e.target.value })} placeholder="Nomor BPOM" className="w-1/2 px-3 py-2 text-sm outline-none" style={{ border: "1px solid #E3DCC9", background: "#fff" }} />
-                <input value={editing.netContent || ""} onChange={(e) => setEditing({ ...editing, netContent: e.target.value })} placeholder="Isi bersih, mis. 100 ml" className="w-1/2 px-3 py-2 text-sm outline-none" style={{ border: "1px solid #E3DCC9", background: "#fff" }} />
-              </div>
-              <div className="flex gap-2 mb-2">
-                <input value={editing.batchInfo || ""} onChange={(e) => setEditing({ ...editing, batchInfo: e.target.value })} placeholder="Info batch" className="w-1/2 px-3 py-2 text-sm outline-none" style={{ border: "1px solid #E3DCC9", background: "#fff" }} />
-                <input value={editing.expiryInfo || ""} onChange={(e) => setEditing({ ...editing, expiryInfo: e.target.value })} placeholder="Info kedaluwarsa" className="w-1/2 px-3 py-2 text-sm outline-none" style={{ border: "1px solid #E3DCC9", background: "#fff" }} />
-              </div>
-              <textarea value={editing.warnings || ""} onChange={(e) => setEditing({ ...editing, warnings: e.target.value })} placeholder="Peringatan pemakaian dan penyimpanan" rows={2} className="w-full px-3 py-2 text-sm mb-2 outline-none" style={{ border: "1px solid #E3DCC9", background: "#fff", resize: "vertical" }} />
-              <textarea value={editing.warningsEn || ""} onChange={(e) => setEditing({ ...editing, warningsEn: e.target.value })} placeholder="Usage and storage warning — English" rows={2} className="w-full px-3 py-2 text-sm outline-none" style={{ border: "1px solid #E3DCC9", background: "#fff", resize: "vertical" }} />
-            </div>
-            <div className="flex gap-2 mb-2">
-              <input type="number" value={editing.price} onChange={(e) => setEditing({ ...editing, price: Number(e.target.value) })} placeholder="Harga" style={{ fontFamily: "'Work Sans', sans-serif", border: "1px solid #E3DCC9", background: "#fff" }} className="w-1/2 px-3 py-2 text-sm outline-none" />
-              <input type="number" value={editing.stock} onChange={(e) => setEditing({ ...editing, stock: Number(e.target.value) })} placeholder="Stok" style={{ fontFamily: "'Work Sans', sans-serif", border: "1px solid #E3DCC9", background: "#fff" }} className="w-1/2 px-3 py-2 text-sm outline-none" />
-            </div>
-            <div className="flex gap-2 mb-3">
-              <select value={editing.category || "facewash"} onChange={(e) => setEditing({ ...editing, category: e.target.value })} style={{ fontFamily: "'Work Sans', sans-serif", border: "1px solid #E3DCC9", background: "#fff", padding: "8px 10px", fontSize: "13px", outline: "none", appearance: "none", cursor: "pointer", flex: 1 }}>
-                {CATEGORIES.filter(c => c.id !== "semua").map(c => (<option key={c.id} value={c.id}>{c.label}</option>))}
-              </select>
-              <input type="number" value={editing.originalPrice || ""} onChange={(e) => setEditing({ ...editing, originalPrice: Number(e.target.value) || 0 })} placeholder="Harga asli (bundle)" style={{ fontFamily: "'Work Sans', sans-serif", border: "1px solid #E3DCC9", background: "#fff", flex: 1, padding: "8px 10px", fontSize: "13px", outline: "none" }} />
-            </div>
-            <div className="flex gap-2">
-              <button onClick={() => save(editing)} disabled={saving} style={{ background: saving ? "#4C6354" : "#1F2E22", color: "#F6F1E7", fontFamily: "'Work Sans', sans-serif", fontWeight: 600, opacity: saving ? 0.7 : 1 }} className="flex-1 py-2 text-sm">{saving ? "Menyimpan..." : "Simpan"}</button>
-              <button onClick={() => setEditing(null)} style={{ border: "1px solid #E3DCC9", fontFamily: "'Work Sans', sans-serif" }} className="flex-1 py-2 text-sm">Batal</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Modal edit kupon */}
-      {editingCoupon && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(31,46,34,0.5)", zIndex: 60 }} className="admin-modal-backdrop flex items-center justify-center p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="admin-coupon-editor-title" className="admin-coupon-editor-modal" style={{ background: "#F6F1E7", width: "380px", padding: "24px", border: "1px solid #E3DCC9" }}>
-            <h3 id="admin-coupon-editor-title" style={{ fontFamily: "'Fraunces', serif", fontSize: "18px" }} className="mb-3">{editingCoupon.code ? "Edit kupon" : "Kupon baru"}</h3>
-            <input value={editingCoupon.code} onChange={(e) => setEditingCoupon({ ...editingCoupon, code: e.target.value.toUpperCase() })} placeholder="Kode kupon" style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "13px", border: "1px solid #E3DCC9", background: "#fff" }} className="w-full px-3 py-2 mb-2 outline-none" />
-            <input value={editingCoupon.label} onChange={(e) => setEditingCoupon({ ...editingCoupon, label: e.target.value })} placeholder="Label (mis. 20% OFF)" style={{ fontFamily: "'Work Sans', sans-serif", border: "1px solid #E3DCC9", background: "#fff" }} className="w-full px-3 py-2 text-sm mb-2 outline-none" />
-            <input value={editingCoupon.desc} onChange={(e) => setEditingCoupon({ ...editingCoupon, desc: e.target.value })} placeholder="Deskripsi" style={{ fontFamily: "'Work Sans', sans-serif", border: "1px solid #E3DCC9", background: "#fff" }} className="w-full px-3 py-2 text-sm mb-2 outline-none" />
-            <div className="flex gap-2 mb-2">
-              <select value={editingCoupon.type} onChange={(e) => setEditingCoupon({ ...editingCoupon, type: e.target.value })} style={{ fontFamily: "'Work Sans', sans-serif", border: "1px solid #E3DCC9", background: "#fff", padding: "8px 10px", fontSize: "13px", outline: "none", appearance: "none", cursor: "pointer" }} className="w-1/2">
-                <option value="percent">Persen (%)</option><option value="fixed">Nominal (Rp)</option>
-              </select>
-              <input type="number" value={editingCoupon.value} onChange={(e) => setEditingCoupon({ ...editingCoupon, value: Number(e.target.value) })} placeholder="Nilai" style={{ fontFamily: "'Work Sans', sans-serif", border: "1px solid #E3DCC9", background: "#fff" }} className="w-1/2 px-3 py-2 text-sm outline-none" />
-            </div>
-            <input type="number" value={editingCoupon.minOrder} onChange={(e) => setEditingCoupon({ ...editingCoupon, minOrder: Number(e.target.value) })} placeholder="Min. order (0 = tanpa min.)" style={{ fontFamily: "'Work Sans', sans-serif", border: "1px solid #E3DCC9", background: "#fff" }} className="w-full px-3 py-2 text-sm mb-2 outline-none" />
-            <div className="admin-coupon-options">
-              <div>
-                <label style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "11px", color: "#6B6558", display: "block", marginBottom: "4px" }}>Kedaluwarsa (opsional)</label>
-                <input type="date" value={editingCoupon.expiresAt ? (editingCoupon.expiresAt.length > 10 ? editingCoupon.expiresAt.slice(0, 10) : editingCoupon.expiresAt) : ""} onChange={(e) => setEditingCoupon({ ...editingCoupon, expiresAt: e.target.value ? new Date(e.target.value).toISOString() : null })} style={{ fontFamily: "'Work Sans', sans-serif", border: "1px solid #E3DCC9", background: "#fff", width: "100%", padding: "8px 10px", fontSize: "13px", outline: "none" }} />
-              </div>
-              <label>
-                <input type="checkbox" checked={editingCoupon.singleUse === true} onChange={(e) => setEditingCoupon({ ...editingCoupon, singleUse: e.target.checked })} />
-                1× per pelanggan
-              </label>
-              <label>
-                <input type="checkbox" checked={editingCoupon.active !== false} onChange={(e) => setEditingCoupon({ ...editingCoupon, active: e.target.checked })} />
-                Kupon aktif
-              </label>
-              <label>
-                <input type="checkbox" checked={editingCoupon.isPublic !== false} onChange={(e) => setEditingCoupon({ ...editingCoupon, isPublic: e.target.checked })} />
-                Tampilkan di bagian promo publik
-              </label>
-            </div>
-            <div className="flex gap-2">
-              <button onClick={() => saveCoupon(editingCoupon)} disabled={savingCoupon} style={{ background: savingCoupon ? "#4C6354" : "#1F2E22", color: "#F6F1E7", fontFamily: "'Work Sans', sans-serif", fontWeight: 600 }} className="flex-1 py-2 text-sm">{savingCoupon ? "Menyimpan..." : "Simpan"}</button>
-              <button onClick={() => setEditingCoupon(null)} style={{ border: "1px solid #E3DCC9", fontFamily: "'Work Sans', sans-serif" }} className="flex-1 py-2 text-sm">Batal</button>
-            </div>
-          </div>
-        </div>
-      )}
+      {editing && <AdminProductEditor product={editing} onChange={setEditing} saving={saving} onSave={save} onClose={() => setEditing(null)} />}
+      {editingCoupon && <AdminCouponEditor coupon={editingCoupon} onChange={setEditingCoupon} saving={savingCoupon} onSave={saveCoupon} onClose={() => setEditingCoupon(null)} />}
     </div>
   );
 }
