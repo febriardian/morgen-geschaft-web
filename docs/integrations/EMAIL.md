@@ -58,11 +58,12 @@ menjadi Proxied.
 
 1. Pastikan SMTP berstatus `OK` di Kesehatan Sistem.
 2. Gunakan akun/alamat uji untuk memeriksa jenis email yang berubah, misalnya
-   OTP atau invoice. Pengujian yang mengirim email/membuat transaksi nyata
+   OTP atau invoice melalui transaksi sandbox/kecil. Pengujian yang mengirim email/membuat transaksi nyata
    dijalankan secara sengaja pada lingkungan yang sesuai.
 3. Pastikan invoice masuk dan alamat pengirim memakai domain yang benar.
 4. Uji notifikasi admin.
 5. Periksa bahwa email tidak gagal karena SPF, DKIM, atau DMARC.
+6. Tinjau folder spam dan status bounce pada provider.
 
 Jika health SMTP gagal, periksa host, port, user, SMTP key, alamat pengirim, dan
 log backend. Jangan mengubah kode sebelum kredensial dan DNS diverifikasi.

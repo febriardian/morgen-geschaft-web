@@ -27,15 +27,15 @@ opsi VPS; keduanya tidak dipakai untuk menjalankan production Rumahweb.
 
 ## Konfigurasi cPanel yang aktif
 
-| Pengaturan               | Nilai                                     |
-| ------------------------ | ----------------------------------------- |
-| Application root         | `morgen-app`                              |
-| Path server              | `/home/morq2932/morgen-app`               |
-| Application URL          | `morgengeschaft.com`                      |
-| Application startup file | `app_wrapper.cjs`                         |
-| Port aplikasi            | `8080` melalui environment cPanel         |
-| Frontend production      | `/home/morq2932/morgen-app/public`        |
-| Node.js                  | Versi aktif yang kompatibel dengan `>=18` |
+| Pengaturan               | Nilai                                                      |
+| ------------------------ | ---------------------------------------------------------- |
+| Application root         | `morgen-app`                                               |
+| Path server              | `/home/morq2932/morgen-app`                                |
+| Application URL          | `morgengeschaft.com`                                       |
+| Application startup file | `app_wrapper.cjs`                                          |
+| Port aplikasi            | `8080` melalui environment cPanel                          |
+| Frontend production      | `/home/morq2932/morgen-app/public`                         |
+| Node.js                  | Node.js 22 atau lebih baru; periksa versi aktif di hosting |
 
 Jangan mengganti application root menjadi `backend` dan jangan mengganti
 startup file menjadi `app.js`. `app_wrapper.cjs` diperlukan agar
@@ -70,6 +70,22 @@ folder tambahan `/home/morq2932/morgen-app/backend`.
 
 `storage/uploads` adalah fallback saat Cloudinary gagal. Jangan menghapus folder
 tersebut ketika deploy atau rollback.
+
+### Struktur application root
+
+Contoh struktur server:
+
+    <application-root>/
+    ├── app.js
+    ├── package.json
+    ├── package-lock.json
+    ├── src/
+    ├── public/
+    └── storage/uploads/
+
+Gunakan lokasi aktif pada tabel pemetaan di atas. Environment minimum mengikuti
+[konfigurasi production](#environment-production); prasyarat runtime project
+dan daftar variabel ada di [CONFIGURATION.md](../CONFIGURATION.md).
 
 ## Environment production
 
@@ -238,7 +254,8 @@ baru dianggap teruji penuh setelah satu upload admin menghasilkan URL
 5. Jalankan `npm run verify:production`.
 
 Jangan menghapus environment cPanel, `app_wrapper.cjs`, atau
-`storage/uploads` saat rollback.
+`storage/uploads` saat rollback. Jangan mengubah data order secara manual
+untuk menyamakan kondisi dengan kode lama.
 
 ## Masalah umum
 

@@ -50,6 +50,11 @@ handler backend; Admin SDK tidak mengikuti rules client.
 | Layanan backend      | [`services`](../backend/src/services) menangani pembayaran, pengiriman, reward, email, media, dan integrasi                                                                                                |
 | Akses dan pembatasan | [`auth.js`](../backend/src/middleware/auth.js), [`rateLimiter.js`](../backend/src/middleware/rateLimiter.js), serta [`firestore.rules`](../firebase/firestore.rules)                                       |
 
+`App` menghubungkan state dari [`useStorefront.js`](../frontend/src/useStorefront.js)
+ke [`StorefrontView.jsx`](../frontend/src/components/layout/StorefrontView.jsx).
+Penyajian build frontend di Express berada di
+[`serveFrontend.js`](../backend/src/config/serveFrontend.js), dipasang dari `server.js`.
+
 Checkout frontend dipisahkan menjadi komponen tahap dan hook pelanggan,
 pengiriman, diskon, serta pembayaran. Referensi perilakunya berada di
 [desain sistem](SYSTEM_DESIGN.md).

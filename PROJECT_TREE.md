@@ -2,9 +2,9 @@
 
 Dokumen ini dibuat otomatis untuk membantu memantau perubahan struktur project.
 
-- Terakhir diperbarui: `2027-01-01T12:48:18.910Z`
-- Jumlah file yang dipantau: **472**
-- Jumlah folder yang ditampilkan: **63**
+- Terakhir diperbarui: `2027-01-01T22:59:03.096Z`
+- Jumlah file yang dipantau: **544**
+- Jumlah folder yang ditampilkan: **65**
 - Folder runtime, dependency, build, backup, log, upload, cache, serta file rahasia `.env` tidak ditampilkan.
 - Folder `frontend/photos` diringkas pada tree, tetapi seluruh file gambarnya tetap dipantau oleh snapshot.
 
@@ -57,7 +57,8 @@ Morgen Geschaft Project/
 │   ├── src/
 │   │   ├── config/
 │   │   │   ├── contentSecurityPolicy.js
-│   │   │   └── firebaseAdmin.js
+│   │   │   ├── firebaseAdmin.js
+│   │   │   └── serveFrontend.js
 │   │   ├── middleware/
 │   │   │   ├── auth.js
 │   │   │   ├── rateLimiter.js
@@ -65,30 +66,40 @@ Morgen Geschaft Project/
 │   │   ├── routes/
 │   │   │   ├── admin.js
 │   │   │   ├── adminAccess.js
+│   │   │   ├── adminReturns.js
 │   │   │   ├── analytics.js
 │   │   │   ├── biteshipWebhook.js
 │   │   │   ├── chat.js
 │   │   │   ├── checkout.js
+│   │   │   ├── checkoutPricing.js
 │   │   │   ├── customerAccount.js
 │   │   │   ├── customerAuth.js
+│   │   │   ├── customerReturns.js
 │   │   │   ├── featureFlags.js
 │   │   │   ├── flashSales.js
 │   │   │   ├── health.js
 │   │   │   ├── orders.js
+│   │   │   ├── paymentNotifications.js
 │   │   │   ├── products.js
 │   │   │   ├── promotions.js
 │   │   │   ├── publicContent.js
+│   │   │   ├── returnRouteHelpers.js
 │   │   │   ├── returns.js
 │   │   │   ├── seo.js
+│   │   │   ├── seoPages.js
 │   │   │   └── shipping.js
 │   │   ├── services/
 │   │   │   ├── email/
 │   │   │   │   ├── invoiceEmail.js
-│   │   │   │   └── invoicePdf.js
+│   │   │   │   ├── invoiceLayout.js
+│   │   │   │   ├── invoicePdf.js
+│   │   │   │   └── invoiceSupport.js
 │   │   │   ├── abandonedCart.js
 │   │   │   ├── adminAccess.js
 │   │   │   ├── biteshipWebhook.js
 │   │   │   ├── biteshipWebhookUtils.js
+│   │   │   ├── checkoutCleanup.js
+│   │   │   ├── checkoutStock.js
 │   │   │   ├── email.js
 │   │   │   ├── featureFlags.js
 │   │   │   ├── flashSales.js
@@ -125,6 +136,7 @@ Morgen Geschaft Project/
 │   │   ├── contentSecurityPolicy.test.js
 │   │   ├── customer-security.test.js
 │   │   ├── flashSales.test.js
+│   │   ├── invoicePdf.test.js
 │   │   ├── publicContent.test.js
 │   │   ├── regression.test.js
 │   │   ├── returns.test.js
@@ -140,18 +152,25 @@ Morgen Geschaft Project/
 │   └── package.json
 ├── docs/
 │   ├── frontend/
+│   │   ├── DESIGN_SYSTEM.md
 │   │   └── SEO.md
 │   ├── infrastructure/
 │   │   ├── LOCAL_SETUP.md
 │   │   ├── RUMAHWEB_DEPLOY.md
+│   │   ├── SEBELUM_DEPLOY.md
+│   │   ├── SESUDAH_DEPLOY.md
 │   │   └── SETUP.md
-│   ├── CODE_STRUCTURE_AUDIT.md
-│   ├── EMAIL.md
-│   ├── GESA.md
+│   ├── integrations/
+│   │   ├── EMAIL.md
+│   │   └── GESA.md
+│   ├── API_REFERENCE.md
+│   ├── ARCHITECTURE.md
+│   ├── CONFIGURATION.md
+│   ├── DEVELOPMENT.md
+│   ├── PROJECT_GUIDE.md
 │   ├── README.md
-│   ├── ROADMAP.md
-│   ├── SEBELUM_DEPLOY.md
-│   └── SESUDAH_DEPLOY.md
+│   ├── SYSTEM_DESIGN.md
+│   └── USAGE.md
 ├── firebase/
 │   ├── firestore.indexes.json
 │   └── firestore.rules
@@ -253,6 +272,8 @@ Morgen Geschaft Project/
 │   │   └── generate-favicons.js
 │   ├── src/
 │   │   ├── components/
+│   │   │   ├── cart/
+│   │   │   │   └── CartToasts.jsx
 │   │   │   ├── layout/
 │   │   │   │   ├── DesktopNav.jsx
 │   │   │   │   ├── FlowPage.css
@@ -261,6 +282,8 @@ Morgen Geschaft Project/
 │   │   │   │   ├── NotificationPanel.jsx
 │   │   │   │   ├── StandaloneStoreFooter.jsx
 │   │   │   │   ├── StoreFooter.jsx
+│   │   │   │   ├── StorefrontDialogs.jsx
+│   │   │   │   ├── StorefrontView.jsx
 │   │   │   │   ├── StoreHeader.jsx
 │   │   │   │   └── StoreNavigation.test.jsx
 │   │   │   └── shared/
@@ -288,9 +311,13 @@ Morgen Geschaft Project/
 │   │   │   │   ├── AdminForms.css
 │   │   │   │   ├── AdminOrdersTab.jsx
 │   │   │   │   ├── AdminPanel.jsx
+│   │   │   │   ├── AdminPanelView.jsx
 │   │   │   │   ├── AdminProductEditor.jsx
+│   │   │   │   ├── AdminProductList.jsx
 │   │   │   │   ├── AdminPushTab.jsx
 │   │   │   │   ├── AdminQRDialog.jsx
+│   │   │   │   ├── AdminReturnControls.jsx
+│   │   │   │   ├── AdminReturnDetail.jsx
 │   │   │   │   ├── AdminReturnsTab.css
 │   │   │   │   ├── AdminReturnsTab.jsx
 │   │   │   │   ├── AdminReviewsTab.jsx
@@ -300,21 +327,38 @@ Morgen Geschaft Project/
 │   │   │   │   ├── AdminStockNotifyTab.jsx
 │   │   │   │   ├── adminUtils.js
 │   │   │   │   ├── AdminWorkspace.css
-│   │   │   │   └── AdminWorkspace.jsx
+│   │   │   │   ├── AdminWorkspace.jsx
+│   │   │   │   ├── useAdminCoupons.js
+│   │   │   │   └── useAdminProductActions.js
 │   │   │   ├── auth/
 │   │   │   │   ├── AuthSessionProvider.jsx
 │   │   │   │   ├── AuthSessionProvider.test.jsx
 │   │   │   │   ├── CustomerAccountModal.css
 │   │   │   │   ├── CustomerAccountModal.jsx
+│   │   │   │   ├── CustomerAccountModal.sections.css
+│   │   │   │   ├── CustomerAccountModal.shell.css
+│   │   │   │   ├── CustomerAccountModal.sign-in.css
 │   │   │   │   ├── CustomerAccountModal.test.jsx
+│   │   │   │   ├── CustomerAccountModal.workspace-details.css
+│   │   │   │   ├── CustomerAccountModal.workspace.css
+│   │   │   │   ├── CustomerAddressesTab.jsx
+│   │   │   │   ├── CustomerBalances.jsx
+│   │   │   │   ├── CustomerLoginForm.jsx
+│   │   │   │   ├── CustomerOrderCard.jsx
+│   │   │   │   ├── CustomerOrdersTab.jsx
+│   │   │   │   ├── CustomerRewardsTab.jsx
+│   │   │   │   ├── CustomerSummaryTab.jsx
 │   │   │   │   ├── LoginModal.jsx
-│   │   │   │   └── LoginModal.test.jsx
+│   │   │   │   ├── LoginModal.test.jsx
+│   │   │   │   └── useCustomerAccount.js
 │   │   │   ├── blog/
 │   │   │   │   ├── ArticleList.css
 │   │   │   │   ├── ArticleListCard.jsx
 │   │   │   │   ├── Blog.jsx
+│   │   │   │   ├── BlogDetailPage.jsx
 │   │   │   │   ├── BlogEditorialCard.jsx
-│   │   │   │   └── BlogEditorialCard.test.jsx
+│   │   │   │   ├── BlogEditorialCard.test.jsx
+│   │   │   │   └── RelatedBlogPosts.jsx
 │   │   │   ├── cart/
 │   │   │   │   └── Cart.jsx
 │   │   │   ├── catalog/
@@ -325,7 +369,9 @@ Morgen Geschaft Project/
 │   │   │   │   ├── CatalogFilters.jsx
 │   │   │   │   ├── ProductCard.jsx
 │   │   │   │   ├── ProductDetailPage.css
+│   │   │   │   ├── ProductDetailPage.details.css
 │   │   │   │   ├── ProductDetailPage.jsx
+│   │   │   │   ├── ProductDetailPage.overview.css
 │   │   │   │   ├── ProductDetailPage.test.jsx
 │   │   │   │   ├── productDetails.js
 │   │   │   │   ├── ProductQRModal.jsx
@@ -342,6 +388,8 @@ Morgen Geschaft Project/
 │   │   │   │   ├── CheckoutEntryState.jsx
 │   │   │   │   ├── CheckoutModal.css
 │   │   │   │   ├── CheckoutModal.jsx
+│   │   │   │   ├── CheckoutModal.page.css
+│   │   │   │   ├── CheckoutModal.shipping.css
 │   │   │   │   ├── CheckoutModal.test.jsx
 │   │   │   │   ├── CheckoutOrderSummary.jsx
 │   │   │   │   ├── CheckoutPaymentReceipt.jsx
@@ -358,7 +406,10 @@ Morgen Geschaft Project/
 │   │   │   │   ├── useCheckoutShipping.js
 │   │   │   │   └── useCheckoutShipping.test.js
 │   │   │   ├── flashSale/
+│   │   │   │   ├── FlashSale.admin.css
 │   │   │   │   ├── FlashSale.css
+│   │   │   │   ├── FlashSale.editor.css
+│   │   │   │   ├── FlashSale.storefront.css
 │   │   │   │   ├── FlashSaleBanner.jsx
 │   │   │   │   ├── FlashSaleBanner.test.jsx
 │   │   │   │   ├── flashSaleUtils.js
@@ -366,32 +417,52 @@ Morgen Geschaft Project/
 │   │   │   ├── home/
 │   │   │   │   ├── FaqPageView.css
 │   │   │   │   ├── FaqPageView.jsx
+│   │   │   │   ├── FaqSection.jsx
 │   │   │   │   ├── FaqSection.test.jsx
+│   │   │   │   ├── HeroSection.jsx
 │   │   │   │   ├── HeroSection.restore.test.jsx
 │   │   │   │   ├── HomeContent.jsx
 │   │   │   │   ├── HomeSections.jsx
 │   │   │   │   ├── MarketplaceBanner.css
 │   │   │   │   ├── MarketplaceBanner.jsx
-│   │   │   │   └── MarketplaceBanner.test.jsx
+│   │   │   │   ├── MarketplaceBanner.test.jsx
+│   │   │   │   └── PushSubscriptionBanner.jsx
 │   │   │   ├── orders/
+│   │   │   │   ├── ReturnRequestForm.jsx
+│   │   │   │   ├── returnRequestHelpers.js
 │   │   │   │   ├── ReturnRequestPanel.css
+│   │   │   │   ├── ReturnRequestPanel.form.css
 │   │   │   │   ├── ReturnRequestPanel.jsx
+│   │   │   │   ├── ReturnRequestPanel.status.css
 │   │   │   │   ├── ReturnRequestPanel.test.jsx
+│   │   │   │   ├── ReturnRequestStatus.jsx
 │   │   │   │   ├── returnUtils.js
 │   │   │   │   ├── returnUtils.test.js
-│   │   │   │   └── TrackOrderSection.jsx
+│   │   │   │   ├── TrackedOrderDetails.jsx
+│   │   │   │   ├── TrackedOrderHeader.jsx
+│   │   │   │   ├── TrackedOrderItems.jsx
+│   │   │   │   ├── TrackedPayment.jsx
+│   │   │   │   ├── TrackedShipment.jsx
+│   │   │   │   ├── TrackOrderSection.jsx
+│   │   │   │   └── useOrderTracking.js
 │   │   │   ├── reviews/
 │   │   │   │   ├── ReviewForm.jsx
+│   │   │   │   ├── reviewPresentation.js
+│   │   │   │   ├── ReviewResults.jsx
 │   │   │   │   ├── Reviews.css
+│   │   │   │   ├── Reviews.form.css
 │   │   │   │   ├── Reviews.jsx
-│   │   │   │   └── Reviews.test.jsx
+│   │   │   │   ├── Reviews.results.css
+│   │   │   │   ├── Reviews.test.jsx
+│   │   │   │   └── StarRating.jsx
 │   │   │   └── skinQuiz/
-│   │   │       ├── SkinQuizBanner.jsx
 │   │   │       ├── skinQuizData.js
 │   │   │       ├── skinQuizEngine.js
 │   │   │       ├── skinQuizEngine.test.js
 │   │   │       ├── SkinQuizPage.css
 │   │   │       ├── SkinQuizPage.jsx
+│   │   │       ├── SkinQuizPage.questions.css
+│   │   │       ├── SkinQuizPage.results.css
 │   │   │       └── SkinQuizPage.test.jsx
 │   │   ├── hooks/
 │   │   │   ├── useAuth.js
@@ -408,7 +479,8 @@ Morgen Geschaft Project/
 │   │   │   ├── useStorefrontDialogs.jsx
 │   │   │   ├── useStorefrontDialogs.test.jsx
 │   │   │   ├── useStorefrontEffects.js
-│   │   │   └── useStorefrontNavigation.js
+│   │   │   ├── useStorefrontNavigation.js
+│   │   │   └── useStorefrontPageScroll.js
 │   │   ├── i18n/
 │   │   │   ├── translations/
 │   │   │   │   ├── ui.en.js
@@ -423,7 +495,9 @@ Morgen Geschaft Project/
 │   │   ├── pages/
 │   │   │   ├── InstallPage.css
 │   │   │   ├── InstallPage.test.jsx
-│   │   │   └── StaticPages.jsx
+│   │   │   ├── PrivacyPage.jsx
+│   │   │   ├── StaticPages.jsx
+│   │   │   └── TermsPage.jsx
 │   │   ├── services/
 │   │   │   ├── analytics.js
 │   │   │   ├── analytics.test.js
@@ -459,8 +533,11 @@ Morgen Geschaft Project/
 │   │   │   └── referral.test.js
 │   │   ├── App.jsx
 │   │   ├── GesaChat.jsx
+│   │   ├── index.base.css
 │   │   ├── index.css
-│   │   └── main.jsx
+│   │   ├── index.responsive.css
+│   │   ├── main.jsx
+│   │   └── useStorefront.js
 │   ├── .env.example
 │   ├── .gitignore
 │   ├── index.html
@@ -488,15 +565,14 @@ Morgen Geschaft Project/
 │       └── sync-backup-to-external.ps1
 ├── scripts/
 │   ├── tests/
+│   │   ├── code-length.test.mjs
 │   │   └── pdk-artifacts.test.mjs
 │   ├── audit-sensitive-files.mjs
-│   ├── cleanup-project-structure.mjs
+│   ├── check-file-length.mjs
 │   ├── create-public-update.ps1
 │   ├── generate-project-tree.mjs
 │   ├── prepare-rumahweb-deploy.mjs
-│   ├── remove-cloudinary-config.ps1
 │   ├── remove-sensitive-backups.mjs
-│   ├── reset-local-dev.ps1
 │   ├── reset-local-frontend.ps1
 │   ├── restart-pm2-backend.ps1
 │   ├── scan-production-log.mjs
@@ -514,8 +590,6 @@ Morgen Geschaft Project/
 ├── .prettierrc.json
 ├── .project-tree.json
 ├── AGENTS.md
-├── CHANGELOG.md
-├── CODE_OF_CONDUCT.md
 ├── eslint.config.mjs
 ├── firebase.json
 ├── LICENSE

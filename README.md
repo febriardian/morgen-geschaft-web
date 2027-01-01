@@ -54,7 +54,7 @@ npm run dev:full
 Jika backend sudah dikelola PM2, jalankan frontend saja dengan
 `npm run dev:frontend`. Jangan jalankan backend kedua pada port yang sama.
 Detailnya ada di [setup lokal](docs/infrastructure/LOCAL_SETUP.md) dan
-[referensi environment](docs/PROJECT_GUIDE.md#8-konfigurasi-environment).
+[referensi environment](docs/CONFIGURATION.md#konfigurasi-environment).
 
 ## Perintah utama
 
@@ -80,7 +80,10 @@ Mulai dari [indeks dokumentasi](docs/README.md).
 | [Arsitektur](docs/ARCHITECTURE.md)          | Modul, akses data, integrasi, dan deployment       |
 | [Desain sistem](docs/SYSTEM_DESIGN.md)      | OTP, checkout, pembayaran, reward, dan akses admin |
 | [Desain UI](docs/frontend/DESIGN_SYSTEM.md) | Warna, tipografi, radius, form, dan interaksi      |
-| [Panduan teknis](docs/PROJECT_GUIDE.md)     | Fitur, environment, model data, dan API            |
+| [Panduan project](docs/PROJECT_GUIDE.md)    | Gambaran project, cakupan, dan fitur               |
+| [Panduan penggunaan](docs/USAGE.md)         | Belanja, akun pelanggan, panel admin, dan APK      |
+| [Konfigurasi](docs/CONFIGURATION.md)        | Environment, Firebase, akun admin, dan layanan     |
+| [Referensi API](docs/API_REFERENCE.md)      | Endpoint, payload, model data, dan aturan akses    |
 | [Pengembangan](docs/DEVELOPMENT.md)         | Setup, test, build, artefak, dan Git               |
 | [Struktur project](PROJECT_TREE.md)         | Inventaris yang dihasilkan dari workspace          |
 

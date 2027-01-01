@@ -6,12 +6,15 @@ Indeks panduan teknis project. Ringkasan dan cara mulai ada di
 
 ## Arsitektur dan pengembangan
 
-| Dokumen                              | Isi                                                                        |
-| ------------------------------------ | -------------------------------------------------------------------------- |
-| [ARCHITECTURE.md](ARCHITECTURE.md)   | Batas modul, akses data, layanan, dan deployment                           |
-| [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md) | Alur OTP, checkout, pembayaran, reward, dan akses admin                    |
-| [PROJECT_GUIDE.md](PROJECT_GUIDE.md) | Fitur, penggunaan, environment, model data, API, dan keamanan implementasi |
-| [DEVELOPMENT.md](DEVELOPMENT.md)     | Setup, test, build, artefak PDK, dan workflow Git                          |
+| Dokumen                              | Isi                                                       |
+| ------------------------------------ | --------------------------------------------------------- |
+| [ARCHITECTURE.md](ARCHITECTURE.md)   | Batas modul, akses data, layanan, dan deployment          |
+| [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md) | Alur OTP, checkout, pembayaran, reward, dan akses admin   |
+| [PROJECT_GUIDE.md](PROJECT_GUIDE.md) | Gambaran project, cakupan, fitur, dan struktur repository |
+| [USAGE.md](USAGE.md)                 | Penggunaan pelanggan, panel admin, dan distribusi APK     |
+| [CONFIGURATION.md](CONFIGURATION.md) | Prasyarat, environment, Firebase/admin, dan layanan       |
+| [API_REFERENCE.md](API_REFERENCE.md) | Model data, endpoint, contoh payload, dan keamanan        |
+| [DEVELOPMENT.md](DEVELOPMENT.md)     | Setup, test, build, artefak PDK, dan workflow Git         |
 
 ## Frontend
 

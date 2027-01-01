@@ -57,6 +57,22 @@ FRONTEND_URL=http://127.0.0.1:8080,http://localhost:8080,http://localhost:5173
 `NODE_ENV` dapat tetap mengikuti konfigurasi PM2, karena HTTPS dikendalikan
 secara terpisah oleh `ENFORCE_HTTPS`.
 
+Untuk backend watch pada port 3002, contoh konfigurasi development satu proses:
+
+```env
+NODE_ENV=development
+PORT=3002
+ENFORCE_HTTPS=false
+TRUST_PROXY=loopback
+FRONTEND_URL=http://localhost:5173
+RATE_LIMIT_STORE=memory
+SERVE_FRONTEND=false
+```
+
+Gunakan contoh ini untuk backend development yang dijalankan melalui
+`npm run dev:backend` atau `npm run dev:full`. Referensi variabel
+lengkap ada di [konfigurasi environment](../CONFIGURATION.md#konfigurasi-environment).
+
 ## Health lokal
 
 ```powershell

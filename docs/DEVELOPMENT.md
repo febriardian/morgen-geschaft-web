@@ -14,7 +14,19 @@ Copy-Item backend/.env.example backend/.env
 Salin template hanya pada setup awal; jangan menimpa environment yang sudah
 diisi. Template mencantumkan nama konfigurasi; secret nyata tetap di environment
 lokal atau hosting. Referensi variabel ada di
-[panduan environment](PROJECT_GUIDE.md#8-konfigurasi-environment).
+[panduan environment](CONFIGURATION.md#konfigurasi-environment).
+
+Untuk Linux/macOS, salin template pada setup awal dengan:
+
+```sh
+cp frontend/.env.example frontend/.env.local
+cp backend/.env.example backend/.env
+```
+
+Prasyarat, konfigurasi layanan, serta Firebase/admin ada di
+[CONFIGURATION.md](CONFIGURATION.md). Perintah di bawah dijalankan dari root
+repository; jika backend memakai PM2, jalankan frontend saja sesuai
+[setup lokal](infrastructure/LOCAL_SETUP.md#menjalankan-backend).
 
 | Perintah                  | Kegunaan                                               |
 | ------------------------- | ------------------------------------------------------ |
@@ -35,10 +47,16 @@ karena template HTML dibaca saat startup.
 
 ```powershell
 npm run lint
+npm run check:lines
 npm test -w frontend
 npm test -w backend
 npm run build
 ```
+
+File kode dan stylesheet buatan project dibatasi maksimal 500 baris, termasuk komentar dan baris kosong. Pecah berdasarkan tanggung jawab, pertahankan ekspor publik dan urutan aturan CSS. `npm run check:lines` memeriksa source yang tracked maupun belum tracked; dependency, hasil build, dokumentasi, dan runtime PDK terkelola dikecualikan. CI menjalankan pemeriksaan yang sama.
+
+Vitest memakai dua worker untuk membatasi beban memori dan I/O. Timeout tes
+tetap mengikuti konfigurasi yang ada.
 
 Pilih pemeriksaan sesuai risiko. Contoh tes frontend terarah:
 
@@ -68,6 +86,99 @@ Tes mock tidak membuktikan pengiriman SMTP, pembayaran, atau webhook nyata.
 Catat perintah dan hasil yang benar-benar dijalankan; jangan memakai angka tes
 dari laporan lama sebagai hasil versi saat ini. Jangan hentikan proses tes lalu
 menyatakan suite lulus jika runner belum selesai dengan exit code yang jelas.
+
+Format dan audit dependency production:
+
+```powershell
+npm run format:check
+npm audit --omit=dev --audit-level=critical
+```
+
+### Cakupan pengujian
+
+Backend mencakup antara lain:
+
+- pricing, kupon, dan total;
+- webhook Midtrans;
+- idempotency dan item normalization;
+- upload dan Cloudinary;
+- CSP;
+- loyalty/referral;
+- flash sale;
+- public blog filter;
+- return eligibility/workflow;
+- token order;
+- admin claim/MFA;
+- shipping quote dan webhook;
+- SMTP.
+
+Frontend mencakup antara lain:
+
+- locale dan route;
+- notification baseline;
+- kuis tipe kulit;
+- analytics;
+- Firebase auth;
+- return panel;
+- flash sale UI;
+- hero;
+- payment storage;
+- referral/loyalty;
+- public content.
+
+### CI
+
+GitHub Actions menjalankan:
+
+- lint;
+- batas 500 baris kode dan stylesheet;
+- npm audit critical untuk dependency production;
+- backend tests;
+- frontend tests;
+- frontend production build dengan Firebase dummy.
+
+CI tidak menggantikan test integrasi dengan Midtrans, Biteship, SMTP, Firebase,
+atau browser production.
+
+### Smoke test production
+
+    npm run verify:production
+
+Panduan verifikasi setelah rilis ada di
+[checklist production](infrastructure/SESUDAH_DEPLOY.md). Pemeriksaan manual minimum:
+
+- /id dan /en;
+- /api/health;
+- katalog dan detail produk;
+- login admin;
+- health admin;
+- checkout sandbox/transaksi kecil;
+- callback Midtrans;
+- ongkir/tracking;
+- email invoice;
+- upload gambar;
+- lacak order;
+- retur;
+- APK URL.
+
+## Build dan hosting
+
+    npm run build
+
+Hasil berada pada frontend/dist.
+
+Build hosting yang menyalin hasil ke backend/public:
+
+    npm run build:hosting
+
+Membuat ZIP public pada Windows:
+
+    npm run zip:public
+
+Jangan commit dist, backend/public, source map, atau ZIP deployment.
+
+Pemetaan application root, wrapper Passenger, jenis deployment, CDN, dan rollback
+ada di [runbook Rumahweb](infrastructure/RUMAHWEB_DEPLOY.md).
 
 ## Artefak dan cleanup PDK
 
@@ -108,8 +219,54 @@ Perbarui dokumen terdekat saat mengubah perilaku:
 - Batas modul/deployment: [arsitektur](ARCHITECTURE.md).
 - Alur bisnis dan konsistensi: [desain sistem](SYSTEM_DESIGN.md).
 - Pola UI: [panduan desain](frontend/DESIGN_SYSTEM.md).
-- Endpoint, data, dan environment: [panduan teknis](PROJECT_GUIDE.md).
+- Endpoint, data, dan aturan akses: [referensi API](API_REFERENCE.md).
+- Environment dan akun admin: [konfigurasi](CONFIGURATION.md).
+- Cara penggunaan pelanggan/admin: [panduan penggunaan](USAGE.md).
+- Cakupan dan fitur: [panduan project](PROJECT_GUIDE.md).
 
 Jangan commit `.env`, service account, output build, log, upload, backup, atau
 hasil tes. Riwayat yang masih berguna disimpan di Git; dokumen aktif harus
 menjelaskan perilaku saat ini dan menautkan sumber implementasinya.
+
+## Source yang di-push ke GitHub
+
+File dan folder yang masuk repository:
+
+| Masuk GitHub                             | Tidak masuk GitHub                       |
+| ---------------------------------------- | ---------------------------------------- |
+| README.md, LICENSE, docs                 | File .env dan secret                     |
+| assets                                   | node_modules                             |
+| frontend source dan public assets        | frontend/dist                            |
+| backend source, tests, dan package files | backend/public                           |
+| firebase rules dan indexes               | storage runtime dan upload pelanggan     |
+| scripts dan infra operasional            | log dan backup                           |
+| .github workflows                        | ZIP deployment, APK, dan AAB             |
+| konfigurasi root dan lockfile            | service-account JSON dan data production |
+
+Gunakan .gitignore sebagai perlindungan pertama, kemudian periksa git status
+sebelum setiap commit. File yang pernah terlanjur masuk riwayat Git tidak hilang
+hanya karena ditambahkan ke .gitignore; hapus dari riwayat dan rotasi secret
+yang pernah terpublikasi.
+
+## Troubleshooting
+
+| Gejala                            | Kemungkinan                                        | Tindakan                                                                |
+| --------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------- |
+| Firebase config error saat build  | .env.local belum lengkap                           | Isi VITE_FIREBASE_*                                                     |
+| Frontend lama tetap tampil        | index.html atau assets lama, cache/service worker  | Pastikan hasil dist terbaru di-upload dan buka Incognito                |
+| URL APK tidak ditemukan di bundle | Source belum tertimpa atau build dari folder salah | Cari URL pada source, build ulang, lalu cari pada dist/assets           |
+| API 500 setelah update            | Env/dependency/source tidak lengkap                | Periksa log dan health; install hanya jika package berubah              |
+| Too many redirects                | TLS/proxy/ENFORCE_HTTPS tidak selaras              | Gunakan TLS strict dan TRUST_PROXY yang benar                           |
+| Admin login ditolak               | Claim, verified email, atau MFA belum valid        | Jalankan admin:mfa doctor dan refresh token                             |
+| OTP tidak masuk                   | SMTP/DNS/rate limit                                | Periksa admin health dan log provider                                   |
+| Ongkir tidak tampil               | Biteship key, origin, area, atau quote             | Periksa settings/shipping dan backend log                               |
+| Callback tidak mengubah order     | URL, signature, cache/challenge                    | Periksa dashboard provider dan pengecualian CDN                         |
+| Cloudinary ready tetapi URL lokal | Upload Cloudinary gagal lalu fallback              | Periksa tiga env dan log                                                |
+| Notifikasi push tidak muncul      | Izin browser atau VAPID                            | Periksa permission, subscription, dan HTTPS                             |
+| NPROC hosting penuh               | Instance Passenger/thread atau proses akun         | Hentikan app, tutup terminal, lalu minta provider memeriksa proses akun |
+| Lint gagal saat build bersamaan   | File sementara Vite berubah                        | Jalankan lint dan build berurutan                                       |
+| Chunk size warning                | Bundle besar                                       | Tambah code splitting/manual chunks; bukan build failure                |
+
+Untuk masalah setelah rilis, gunakan
+[troubleshooting production](infrastructure/SESUDAH_DEPLOY.md#7-troubleshooting)
+dan [masalah hosting Rumahweb](infrastructure/RUMAHWEB_DEPLOY.md#masalah-umum).

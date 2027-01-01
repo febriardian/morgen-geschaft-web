@@ -152,7 +152,7 @@ Undangan memberikan seluruh akses admin yang tersedia saat ini. Belum ada
 pembagian izin per menu atau peran owner/operator. Registry `admins` membantu
 daftar akun; custom claim Firebase tetap menentukan otorisasi. Pencabutan
 claim dan sesi dilakukan melalui prosedur admin yang terdokumentasi di
-[panduan utama](PROJECT_GUIDE.md#9-firebase-dan-akun-admin).
+[konfigurasi akun admin](CONFIGURATION.md#firebase-dan-akun-admin).
 
 Operasi undangan melibatkan email dan Firebase secara terpisah. Jika respons
 terputus, client memuat ulang daftar untuk mengetahui hasil sebelum pengguna

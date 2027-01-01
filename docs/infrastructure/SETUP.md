@@ -86,6 +86,24 @@ GET https://morgengeschaft.com/api/admin/health
 Health admin memeriksa Firestore, Midtrans, Biteship, Gemini, SMTP, Redis,
 Sentry, dan Cloudinary.
 
+Status configured/ready tidak selalu membuktikan alur bisnis end-to-end;
+tetap lakukan transaksi dan upload uji sesuai
+[checklist setelah rilis](SESUDAH_DEPLOY.md).
+
+### Monitoring layanan
+
+- Gunakan uptime monitor pada /api/health.
+- Pantau Sentry.
+- Pantau log backend setelah rilis.
+- Pantau transaksi pertama setelah perubahan checkout.
+- Jalankan:
+
+      npm run monitor:storefront
+      npm run logs:audit
+
+Pemulihan data dan cakupan export ada di [backup](#backup). Setelah perubahan
+SMTP/DNS, ikuti [pemeriksaan email](../integrations/EMAIL.md#pengujian-sesudah-perubahan).
+
 ### Akses admin
 
 Admin yang sudah masuk dengan email terverifikasi dan Authenticator dapat membuka
