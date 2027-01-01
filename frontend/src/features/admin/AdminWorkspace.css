@@ -1,4 +1,6 @@
 .admin-workspace-page {
+  --admin-action: #173b5e;
+  --admin-action-hover: #102d49;
   min-height: 100dvh;
   background: #f6f1e7;
   color: #162b45;
@@ -41,7 +43,7 @@
   padding: 5px 8px;
   border: 1px solid #d8d0bf;
   border-radius: 999px;
-  background: rgba(255, 255, 255, .55);
+  background: transparent;
   cursor: pointer;
 }
 
@@ -51,8 +53,8 @@
   gap: 6px;
   padding: 3px 7px;
   border-radius: 999px;
-  background: #1f2e22;
-  color: #fff;
+  background: transparent;
+  color: #162b45;
   font: 700 10px/1.5 "JetBrains Mono", monospace;
   letter-spacing: .06em;
   white-space: nowrap;
@@ -63,9 +65,45 @@
   opacity: .65;
 }
 
-.admin-shell-actions > button:hover > span {
-  background: #173b5e;
+.admin-shell-actions > button:hover {
+  border-color: #173b5e;
 }
+
+.admin-workspace-page button.primary,
+.admin-workspace-page .admin-return-actions button.primary,
+.admin-workspace-page .admin-custom-range button,
+.admin-workspace-page .admin-inline-field button,
+.admin-workspace-page .admin-product-view-tabs button.active,
+.admin-workspace-page .admin-filter-row button.active,
+.admin-workspace-page .admin-pagination button.active {
+  border-color: var(--admin-action);
+  background: var(--admin-action);
+  color: #fffdf8;
+}
+
+.admin-workspace-page button.primary:hover,
+.admin-workspace-page .admin-return-actions button.primary:hover {
+  background: var(--admin-action-hover);
+}
+
+.admin-workspace-page button.primary,
+.admin-workspace-page button.secondary {
+  border-radius: 12px;
+}
+
+.admin-workspace-page .admin-promo-content-empty { min-height: 0; }
+.admin-promo-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 230px;
+  padding: 28px 18px;
+  color: #817b70;
+  text-align: center;
+}
+.admin-promo-empty p { margin: 0; color: #162b45; font-size: 15px; }
 
 .admin-signout-error {
   max-width: 1280px;

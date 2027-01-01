@@ -7,7 +7,6 @@ import {
   ChevronUp,
   ExternalLink,
   FileCheck2,
-  RefreshCw,
   ShieldAlert,
   Truck,
 } from "lucide-react";
@@ -185,12 +184,6 @@ function AdminReturnsTab() {
 
   return (
     <div className="admin-returns-root">
-      <div className="admin-returns-head">
-        <button type="button" className="admin-returns-refresh" onClick={loadRequests}>
-          <RefreshCw size={13} /> Perbarui
-        </button>
-      </div>
-
       <div className="admin-returns-kpis">
         <div className="admin-return-kpi">
           <small>Total pengajuan</small>

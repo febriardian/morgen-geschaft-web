@@ -216,7 +216,7 @@ export function AdminImageUpload({ onUploaded, label = "Upload" }) {
     <div className="admin-image-upload" style={{ display: "inline-flex", flexDirection: "column", gap: "2px" }}>
       <label style={{
         display: "inline-flex", alignItems: "center", gap: "4px",
-        background: uploading ? "#C9C2AD" : "#4C6354", color: "#F6F1E7",
+        background: uploading ? "#C9C2AD" : "var(--admin-action, #173B5E)", color: "#F6F1E7",
         fontFamily: "'Work Sans', sans-serif", fontSize: "11px", fontWeight: 600,
         padding: "6px 10px", cursor: uploading ? "not-allowed" : "pointer",
         flexShrink: 0, whiteSpace: "nowrap",

@@ -3,10 +3,11 @@ import { ShoppingBag, Plus, Lock, Pencil, Trash2, ExternalLink, Star, Bell, Tag,
 import { collection, deleteDoc, doc, setDoc, onSnapshot } from "firebase/firestore";
 import { CATEGORIES } from "../../config/constants.js";
 import { PRODUCTS_SEED } from "../../config/seedData.js";
-import { ProductQRModal } from "../catalog/ProductQRModal.jsx";
+import { AdminQRDialog } from "./AdminQRDialog.jsx";
+import { useLocale } from "../../i18n/LocaleContext.jsx";
 import { addNotification, db } from "../../services/firebase.js";
 import { assertAdminAccess, auth } from "../../services/firebaseAuth.js";
-import { adminDateLabel, formatIDR, generateQRUrl, resolveProductImage } from "../../utils/general.js";
+import { adminDateLabel, formatIDR, toSlug, resolveProductImage } from "../../utils/general.js";
 import { AdminPagination } from "./adminShared.jsx";
 import { AdminProductEditor } from "./AdminProductEditor.jsx";
 import { AdminCouponEditor } from "./AdminCouponEditor.jsx";
@@ -22,6 +23,7 @@ import { AdminFlashSalesTab } from "./AdminFlashSalesTab.jsx";
 
 
 export function AdminPanel({ products, coupons: initialCoupons = [] }) {
+  const { route } = useLocale();
   const [editing, setEditing] = useState(null);
   const [saving, setSaving] = useState(false);
   const [adminTab, setAdminTab] = useState("dashboard");
@@ -358,7 +360,7 @@ export function AdminPanel({ products, coupons: initialCoupons = [] }) {
             </div>
           </header>
 
-          <section className="admin-content-card">
+          <section className={`admin-content-card ${adminTab === "promo" && adminCoupons.length === 0 ? "admin-promo-content-empty" : ""}`}>
             {adminTab === "dashboard" && <AdminDashboardTab products={activeAdminProducts} onNavigate={navigateAdmin} />}
             {adminTab === "pesanan" && <AdminOrdersTab preset={adminOrderPreset} />}
             {adminTab === "retur" && <AdminReturnsTab />}
@@ -369,9 +371,14 @@ export function AdminPanel({ products, coupons: initialCoupons = [] }) {
             {adminTab === "notifikasi" && <AdminPushTab />}
             {adminTab === "stok-notify" && <AdminStockNotifyTab />}
 
-            {adminTab === "promo" && (
+            {adminTab === "promo" && (adminCoupons.length === 0 ? (
+              <div className="admin-promo-empty" role="status">
+                <Tag size={27} strokeWidth={1.4} aria-hidden="true" />
+                <p>Belum ada kupon</p>
+                <button type="button" className="admin-form-secondary" onClick={() => setEditingCoupon(blankCoupon)}><Plus size={15} aria-hidden="true" />Tambah kupon</button>
+              </div>
+            ) : (
               <div className="admin-list-card">
-                {adminCoupons.length === 0 && <p className="admin-muted">Belum ada kupon.</p>}
                 {adminCoupons.map((coupon) => (
                   <div key={coupon.code} className="admin-generic-row">
                     <span>
@@ -386,7 +393,7 @@ export function AdminPanel({ products, coupons: initialCoupons = [] }) {
                   </div>
                 ))}
               </div>
-            )}
+            ))}
 
             {adminTab === "produk" && (
               <div>
@@ -480,40 +487,8 @@ export function AdminPanel({ products, coupons: initialCoupons = [] }) {
         </main>
       </div>
 
-      {/* QR Code Modal */}
-      {qrProduct && <ProductQRModal product={qrProduct} siteUrl={siteUrl} onClose={() => setQrProduct(null)} />}
-
-      {/* Site QR Modal */}
-      {showSiteQR && (
-        <div className="admin-modal-backdrop admin-qr-backdrop" onClick={() => setShowSiteQR(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px" }}>
-          <div role="dialog" aria-modal="true" aria-labelledby="admin-site-qr-title" className="admin-compact-modal" onClick={(e) => e.stopPropagation()} style={{ background: "#fff", maxWidth: "380px", width: "100%", padding: "28px", textAlign: "center", fontFamily: "'Work Sans', sans-serif" }}>
-            <img src="/photos/logo-512.webp" alt="Logo" style={{ width: 40, height: 40, margin: "0 auto 8px" }} />
-            <h3 id="admin-site-qr-title" style={{ fontFamily: "'Fraunces', serif", fontSize: "20px", color: "#162B45", marginBottom: "4px" }}>Morgen Geschäft</h3>
-            <p style={{ fontSize: "11px", color: "#A39E8E", marginBottom: "16px" }}>{siteUrl}</p>
-            <img src={generateQRUrl(siteUrl, 300)} alt="QR Code Website" loading="lazy" style={{ width: "200px", height: "200px", margin: "0 auto 16px", border: "1px solid #E3DCC9" }} />
-            <div style={{ display: "flex", gap: "8px", justifyContent: "center" }}>
-              <button onClick={async () => {
-                try {
-                  const res = await fetch(generateQRUrl(siteUrl, 400));
-                  const blob = await res.blob();
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement("a");
-                  a.href = url; a.download = "QR-Morgen-Geschaft-Website.png"; a.click();
-                  URL.revokeObjectURL(url);
-                } catch { alert("Gagal download. Klik kanan gambar → Save Image."); }
-              }} style={{ background: "#1F2E22", color: "#F6F1E7", fontFamily: "'Work Sans', sans-serif", fontWeight: 600, fontSize: "13px", padding: "8px 20px", border: "none", cursor: "pointer" }}>
-                Download PNG
-              </button>
-              <button onClick={() => navigator.clipboard.writeText(siteUrl)} style={{ border: "1px solid #E3DCC9", background: "#fff", fontFamily: "'Work Sans', sans-serif", fontSize: "13px", padding: "8px 20px", cursor: "pointer", color: "#6B6558" }}>
-                Copy URL
-              </button>
-              <button onClick={() => setShowSiteQR(false)} style={{ border: "1px solid #E3DCC9", background: "#fff", fontFamily: "'Work Sans', sans-serif", fontSize: "13px", padding: "8px 20px", cursor: "pointer", color: "#6B6558" }}>
-                Tutup
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {qrProduct && <AdminQRDialog title={qrProduct.name} url={`${siteUrl}${route("product", { id: `${toSlug(qrProduct.name)}-${qrProduct.id}` })}`} filename={`QR-${qrProduct.name.replace(/[^a-zA-Z0-9]/g, "-")}.png`} onClose={() => setQrProduct(null)} />}
+      {showSiteQR && <AdminQRDialog title="QR Website" url={siteUrl} filename="QR-Morgen-Geschaft-Website.png" onClose={() => setShowSiteQR(false)} />}
 
       {editing && <AdminProductEditor product={editing} onChange={setEditing} saving={saving} onSave={save} onClose={() => setEditing(null)} />}
       {editingCoupon && <AdminCouponEditor coupon={editingCoupon} onChange={setEditingCoupon} saving={savingCoupon} onSave={saveCoupon} onClose={() => setEditingCoupon(null)} />}

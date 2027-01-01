@@ -25,6 +25,22 @@
 }
 
 .admin-coupon-form { max-width: 600px; }
+.admin-article-form { max-width: 850px; }
+.admin-article-form .admin-form-actions { flex-wrap: wrap; }
+.admin-article-preview-toggle { margin-right: auto; }
+.admin-article-cover { width: 100%; max-height: 200px; object-fit: cover; border-radius: 12px; }
+.admin-article-preview { min-width: 0; overflow-wrap: anywhere; }
+.admin-article-meta { margin: 0 0 16px; color: #817b70; font-size: 12px; }
+.admin-article-preview h1 { margin: 0 0 20px; font: 400 32px/1.2 "Fraunces", serif; }
+.admin-article-preview > img { width: 100%; max-height: 320px; object-fit: cover; border-radius: 12px; margin-bottom: 20px; }
+.admin-article-excerpt { margin: 0 0 18px; color: #6b6558; line-height: 1.7; }
+.admin-qr-form { max-width: 510px; }
+.admin-qr-form .admin-form-actions { justify-content: center; flex-wrap: wrap; }
+.admin-qr-content { display: grid; justify-items: center; gap: 18px; text-align: center; }
+.admin-qr-content p { margin: 0; color: #6b6558; font-size: 12px; overflow-wrap: anywhere; }
+.admin-qr-logo { width: 50px; height: 50px; object-fit: contain; }
+.admin-qr-code { width: 240px; max-width: 100%; height: auto; aspect-ratio: 1; padding: 8px; border: 1px solid #e3dcc9; border-radius: 12px; background: #fff; }
+.admin-qr-placeholder { display: grid; place-items: center; color: #817b70; font-size: 12px; }
 .admin-form-dialog:focus { outline: none; }
 
 .admin-form-head {
@@ -155,16 +171,16 @@
   min-height: 44px;
   min-width: 105px;
   padding: 11px 20px;
-  border: 1px solid #1f2e22;
+  border: 1px solid var(--admin-action, #173b5e);
   border-radius: 12px;
-  background: #1f2e22;
+  background: var(--admin-action, #173b5e);
   color: #fffdf8;
   font: 600 13px/1.5 "Work Sans", sans-serif;
   cursor: pointer;
 }
 
 .admin-form-secondary { border-color: #d8d0bf; background: #fffdf8; color: #162b45; }
-.admin-form-primary:hover { background: #344e39; }
+.admin-form-primary:hover { background: var(--admin-action-hover, #102d49); }
 .admin-form-secondary:hover, .admin-form-close:hover { background: #f3eee4; }
 .admin-form-backdrop button:disabled, .admin-push button:disabled { opacity: .55; cursor: not-allowed; }
 
@@ -177,7 +193,7 @@
   padding: 9px 0;
   cursor: pointer;
 }
-.admin-form-options input { flex: 0 0 18px; width: 18px; height: 18px; accent-color: #1f2e22; }
+.admin-form-options input { flex: 0 0 18px; width: 18px; height: 18px; accent-color: var(--admin-action, #173b5e); }
 .admin-form-details { padding: 15px 17px; border: 1px solid #e3dcc9; border-radius: 14px; background: #faf7f0; }
 .admin-form-details summary { cursor: pointer; font-weight: 500; }
 .admin-form-details summary span { margin-left: 10px; color: #817b70; font-size: 11px; font-weight: 400; }
@@ -203,7 +219,7 @@
 .admin-push-compose { display: grid; gap: 18px; min-width: 0; }
 .admin-push-languages { display: inline-flex; justify-self: start; gap: 4px; padding: 4px; border: 1px solid #ded7c9; border-radius: 12px; background: #f6f1e7; }
 .admin-push-languages button { min-height: 36px; padding: 7px 13px; border: 0; border-radius: 8px; color: #6b6558; background: transparent; font: 500 12px "Work Sans", sans-serif; cursor: pointer; }
-.admin-push-languages button[aria-pressed="true"] { background: #1f2e22; color: #fffdf8; }
+.admin-push-languages button[aria-pressed="true"] { background: var(--admin-action, #173b5e); color: #fffdf8; }
 .admin-push-languages small { margin-left: 6px; font-size: 10px; }
 .admin-push-compose .admin-form-primary { justify-self: start; }
 .admin-push-preview { min-width: 0; padding: 22px; border: 1px solid #e3dcc9; border-radius: 16px; background: #f1ece2; }
@@ -230,6 +246,10 @@
   .admin-form-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .admin-form-actions { padding-left: 18px; padding-right: 18px; }
   .admin-form-actions button { flex: 1; min-width: 0; }
+  .admin-article-form .admin-form-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .admin-article-form .admin-article-preview-toggle { grid-column: 1 / -1; width: 100%; }
+  .admin-qr-form .admin-form-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .admin-qr-form .admin-form-actions > button:last-child { grid-column: 1 / -1; }
   .admin-product-photo-row { flex-wrap: wrap; }
   .admin-product-photo-row > .admin-form-field { flex-basis: 100%; }
   .admin-push-languages button { padding-right: 10px; padding-left: 10px; }

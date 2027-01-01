@@ -2,24 +2,6 @@
   display: grid;
   gap: 14px;
 }
-.admin-returns-head {
-  display: flex;
-  justify-content: flex-end;
-}
-.admin-returns-refresh {
-  min-height: 36px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 11px;
-  border: 1px solid #dcd4c5;
-  border-radius: 9px;
-  background: #fffdf8;
-  color: #173b5e;
-  font-size: 10px;
-  font-weight: 700;
-  cursor: pointer;
-}
 .admin-returns-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -67,7 +67,7 @@ export function AdminShippingTab() {
               fontFamily: "'Work Sans', sans-serif", fontSize: "13px", fontWeight: 600,
               padding: "10px 20px", cursor: saving ? "not-allowed" : "pointer",
               border: activeCity === key ? "2px solid #1F2E22" : "1px solid #E3DCC9",
-              background: activeCity === key ? "#1F2E22" : "#fff",
+              background: activeCity === key ? "var(--admin-action, #173B5E)" : "#fff",
               color: activeCity === key ? "#F6F1E7" : "#162B45",
             }}
           >

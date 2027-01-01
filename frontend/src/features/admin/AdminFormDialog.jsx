@@ -2,7 +2,7 @@ import { X } from "lucide-react";
 import { useModalAccessibility } from "../../hooks/useModalAccessibility.js";
 import "./AdminForms.css";
 
-export function AdminFormDialog({ title, titleId, className = "", saving, onClose, onSubmit, children }) {
+export function AdminFormDialog({ title, titleId, className = "", saving, onClose, onSubmit, actions, children }) {
   const dialogRef = useModalAccessibility({ open: true, onClose, canClose: !saving });
 
   return (
@@ -15,7 +15,7 @@ export function AdminFormDialog({ title, titleId, className = "", saving, onClos
         aria-busy={saving}
         tabIndex={-1}
         className={`admin-form-dialog ${className}`}
-        onSubmit={(event) => { event.preventDefault(); if (!saving) onSubmit(); }}
+        onSubmit={(event) => { event.preventDefault(); if (!saving) onSubmit?.(event); }}
       >
         <header className="admin-form-head">
           <h3 id={titleId}>{title}</h3>
@@ -27,8 +27,10 @@ export function AdminFormDialog({ title, titleId, className = "", saving, onClos
           <fieldset disabled={saving} className="admin-form-fields">{children}</fieldset>
         </div>
         <footer className="admin-form-actions">
-          <button type="button" className="admin-form-secondary" onClick={onClose} disabled={saving}>Batal</button>
-          <button type="submit" className="admin-form-primary" disabled={saving}>{saving ? "Menyimpan..." : "Simpan"}</button>
+          {actions ?? <>
+            <button type="button" className="admin-form-secondary" onClick={onClose} disabled={saving}>Batal</button>
+            <button type="submit" className="admin-form-primary" disabled={saving}>{saving ? "Menyimpan..." : "Simpan"}</button>
+          </>}
         </footer>
       </form>
     </div>

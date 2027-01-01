@@ -4,10 +4,12 @@ import { collection, deleteDoc, doc, orderBy, query, setDoc, onSnapshot } from "
 import { BLOG_CATEGORY_OPTIONS } from "../../config/constants.js";
 import { addNotification, db } from "../../services/firebase.js";
 import { assertAdminAccess } from "../../services/firebaseAuth.js";
-import { blogAdminStatus, getBlogCategoryMeta, getBlogCategoryValue, getBlogCover, isBlogPublic, renderBlogContent, toDateTimeLocal } from "../../utils/blog.jsx";
+import { blogAdminStatus, getBlogCategoryMeta, getBlogCategoryValue, isBlogPublic } from "../../utils/blog.jsx";
 import { adminDate, adminDateLabel, toSlug } from "../../utils/general.js";
-import { AdminPagination, AdminImageUpload } from "./adminShared.jsx";
+import { AdminPagination } from "./adminShared.jsx";
 
+
+import { AdminArticleEditor, AdminArticlePreview } from "./AdminArticleEditor.jsx";
 
 export function AdminBlogTab() {
   const [posts, setPosts] = useState([]);
@@ -191,94 +193,8 @@ export function AdminBlogTab() {
       </div>
       <AdminPagination page={page} totalPages={totalPages} onChange={setPage} totalItems={filtered.length} label="artikel" />
 
-      {editing && (
-        <div className="admin-modal-backdrop" onClick={() => !saving && setEditing(null)}>
-          <div className="admin-blog-editor-modal" onClick={(event) => event.stopPropagation()}>
-            <div className="admin-modal-title-row">
-              <div>
-                <h3>{editing.id && posts.find((post) => post.id === editing.id) ? "Edit artikel" : "Artikel baru"}</h3>
-              </div>
-              <button onClick={() => setEditing(null)} aria-label="Tutup">×</button>
-            </div>
-
-            <input value={editing.title || ""} onChange={(event) => setEditing({ ...editing, title: event.target.value })} placeholder="Judul artikel" />
-            <input value={editing.excerpt || ""} onChange={(event) => setEditing({ ...editing, excerpt: event.target.value })} placeholder="Ringkasan singkat" />
-
-            <div className="admin-blog-editor-grid">
-              <div>
-                <label>Kategori artikel</label>
-                <select value={getBlogCategoryValue(editing)} onChange={(event) => setEditing({ ...editing, category: event.target.value })}>
-                  {BLOG_CATEGORY_OPTIONS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-                </select>
-              </div>
-              <div>
-                <label>Status</label>
-                <select value={editing.status || "draft"} onChange={(event) => setEditing({ ...editing, status: event.target.value })}>
-                  <option value="draft">Draft</option>
-                  <option value="published">Terbit / terjadwal</option>
-                </select>
-              </div>
-            </div>
-
-            <label>Cover artikel</label>
-            <div className="admin-cover-field">
-              <input value={editing.coverImage || ""} onChange={(event) => setEditing({ ...editing, coverImage: event.target.value })} placeholder="URL/path cover (opsional)" />
-              <AdminImageUpload onUploaded={(url) => setEditing((current) => ({ ...current, coverImage: url }))} label="Upload cover" />
-            </div>
-            {editing.coverImage && <img className="admin-cover-preview" src={editing.coverImage} alt="Preview cover artikel" loading="lazy" />}
-
-            <textarea value={editing.content || ""} onChange={(event) => setEditing({ ...editing, content: event.target.value })} placeholder="Isi artikel. Format: **bold**, *italic*, [teks](url), ![alt](url-gambar), # Heading, ## Sub-heading" rows={11} />
-
-            <div style={{ margin: "16px 0 10px", padding: "14px", border: "1px solid #D7D0C2", borderRadius: "10px", background: "#FFFDF8" }}>
-              <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "10px", letterSpacing: ".08em", color: "#4C6354", marginBottom: "10px" }}>VERSI ENGLISH</p>
-              <input value={editing.titleEn || ""} onChange={(event) => setEditing({ ...editing, titleEn: event.target.value })} placeholder="English article title" />
-              <input value={editing.excerptEn || ""} onChange={(event) => setEditing({ ...editing, excerptEn: event.target.value })} placeholder="Short English summary" />
-              <textarea value={editing.contentEn || ""} onChange={(event) => setEditing({ ...editing, contentEn: event.target.value })} placeholder="English article content. The same formatting rules apply." rows={9} />
-              <input value={editing.readTimeEn || ""} onChange={(event) => setEditing({ ...editing, readTimeEn: event.target.value })} placeholder="3 min read" />
-              <small style={{ display: "block", color: "#8B8578", lineHeight: 1.5 }}>Kolom EN kosong memakai versi Indonesia.</small>
-            </div>
-
-            <div className="admin-blog-editor-grid three">
-              <div>
-                <label>Tanggal artikel</label>
-                <input value={editing.date || ""} onChange={(event) => setEditing({ ...editing, date: event.target.value })} type="date" />
-              </div>
-              <div>
-                <label>Waktu baca</label>
-                <input value={editing.readTime || ""} onChange={(event) => setEditing({ ...editing, readTime: event.target.value })} placeholder="3 menit" />
-              </div>
-              <div>
-                <label>Waktu terbit</label>
-                <input value={toDateTimeLocal(editing.publishedAt)} onChange={(event) => setEditing({ ...editing, publishedAt: event.target.value })} type="datetime-local" />
-              </div>
-            </div>
-
-            <input value={Array.isArray(editing.tags) ? editing.tags.join(", ") : (editing.tags || "")} onChange={(event) => setEditing({ ...editing, tags: event.target.value })} placeholder="Tags (pisah koma, mis: skincare, pemula)" />
-
-            <div className="admin-blog-editor-actions">
-              <button className="secondary" onClick={() => setPreviewPost({ ...editing })}>Preview</button>
-              <button className="secondary" disabled={saving} onClick={() => save(editing, "draft")}>{saving ? "Menyimpan..." : "Simpan Draft"}</button>
-              <button className="primary" disabled={saving} onClick={() => save(editing, "published")}>{saving ? "Menyimpan..." : (adminDate(editing.publishedAt)?.getTime() > Date.now() ? "Jadwalkan" : "Terbitkan")}</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {previewPost && (
-        <div className="admin-modal-backdrop admin-preview-backdrop" onClick={() => setPreviewPost(null)}>
-          <article className="admin-blog-preview" onClick={(event) => event.stopPropagation()}>
-            <div className="admin-modal-title-row">
-              <h3>Pratinjau artikel</h3>
-              <button onClick={() => setPreviewPost(null)} aria-label="Tutup preview">×</button>
-            </div>
-            <p className="admin-blog-preview-meta">{getBlogCategoryMeta(previewPost).cardLabel} · {previewPost.date || "Tanpa tanggal"} · {previewPost.readTime || "3 menit"}</p>
-            <h1>{previewPost.title || "Judul artikel"}</h1>
-            {getBlogCover(previewPost) && <img src={getBlogCover(previewPost)} alt={previewPost.title || "Cover artikel"} loading="lazy" />}
-            {previewPost.excerpt && <p className="admin-blog-preview-excerpt">{previewPost.excerpt}</p>}
-            <div className="admin-blog-preview-content">{renderBlogContent(previewPost.content || "Isi artikel belum ditulis.")}</div>
-          </article>
-        </div>
-      )}
+      {editing && <AdminArticleEditor post={editing} onChange={setEditing} saving={saving} onSave={save} onClose={() => setEditing(null)} />}
+      {previewPost && <AdminArticlePreview post={previewPost} onClose={() => setPreviewPost(null)} />}
     </div>
   );
 }
