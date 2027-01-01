@@ -14,6 +14,8 @@ export default [
       "backend/public/**",
       "**/.rate-limiter-state.json",
       "**/*.min.js",
+      ".pdk/**",
+      ".pdk-artifacts/**",
     ],
   },
   {

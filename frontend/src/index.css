@@ -2,6 +2,38 @@
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
 
+/* Site-wide display casing, including lazy pages and modal content.
+ * Keep the original strings intact for translation, copying, and submission. */
+body,
+body :where(*) {
+  text-transform: capitalize !important;
+}
+
+/* Values and technical identifiers must retain their exact visible casing. */
+body
+  :is(
+    input,
+    textarea,
+    select,
+    option,
+    pre,
+    code,
+    kbd,
+    samp,
+    [contenteditable="true"],
+    [data-preserve-case],
+    a[href^="mailto:"],
+    a[href^="tel:"]
+  ),
+body :is(pre, code, kbd, samp, [contenteditable="true"], [data-preserve-case]) * {
+  text-transform: none !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  text-transform: capitalize !important;
+}
+
 /* Shared structure for standalone catalog, reviews, article, and FAQ pages. */
 .standalone-page-hero {
   border-bottom: 1px solid #e3dcc9;

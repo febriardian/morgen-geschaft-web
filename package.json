@@ -46,7 +46,11 @@
     "format:check": "prettier --check \"**/*.{js,jsx,json,md,css}\"",
     "test": "npm test -w backend && npm test -w frontend",
     "test:backend": "npm test -w backend",
-    "test:frontend": "npm test -w frontend"
+    "test:frontend": "npm test -w frontend",
+    "test:pdk": "node scripts/test.mjs pdk",
+    "test:e2e": "node scripts/test.mjs browser",
+    "artifacts:plan": "node .pdk/artifacts.mjs cleanup --dry-run",
+    "artifacts:clean": "node .pdk/artifacts.mjs cleanup --apply"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

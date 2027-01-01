@@ -167,6 +167,16 @@ export function LocaleProvider({ children }) {
     setOrCreateLink("alternate", { hreflang: "x-default", href: `${origin}${idPath}` });
   }, [locale, location.pathname]);
 
+  useEffect(() => {
+    const privateRoute = ["account", "checkout", "admin"].includes(parseLocalizedPath(location.pathname).key);
+    if (!privateRoute) return undefined;
+    const robots = document.createElement("meta");
+    robots.name = "robots";
+    robots.content = "noindex, nofollow";
+    document.head.appendChild(robots);
+    return () => robots.remove();
+  }, [location.pathname]);
+
   const route = useCallback((key, params = {}) => routePath(locale, key, params), [locale]);
 
   const changeLocale = useCallback((nextLocale) => {

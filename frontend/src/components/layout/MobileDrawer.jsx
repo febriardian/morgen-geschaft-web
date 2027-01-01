@@ -1,9 +1,10 @@
-import { X, ChevronRight, Star, Bell, Sparkles } from "lucide-react";
-import { useLocation } from "react-router-dom";
+import { X, ChevronRight, Star, Bell } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { CATEGORIES, BLOG_CATEGORY_OPTIONS } from "../../config/constants.js";
 import { LanguageSwitcher } from "../shared/LanguageSwitcher.jsx";
 import { useLocale } from "../../i18n/LocaleContext.jsx";
 import { parseLocalizedPath } from "../../i18n/locale.js";
+import { captureReturnContext } from "../../utils/navigation.js";
 
 export function MobileDrawer({
   showMobileMenu,
@@ -22,6 +23,7 @@ export function MobileDrawer({
   pushState,
 }) {
   const location = useLocation();
+  const navigate = useNavigate();
   const { route, t } = useLocale();
   const routeInfo = parseLocalizedPath(location.pathname);
   const isFaqPage = routeInfo.key === "faq";
@@ -325,12 +327,19 @@ export function MobileDrawer({
             mobileActiveGroup={mobileActiveGroup}
           >
             <MobileMenuItem
-              label="Kuis Tipe Kulit"
+              label={t("Kuis Tipe Kulit", "Skin Type Quiz")}
               isActive={routeInfo.key === "skinQuiz"}
-              icon={<Sparkles size={14} aria-hidden="true" />}
               onClick={() => {
                 setShowMobileMenu(false);
                 openSkinQuizPage();
+              }}
+            />
+            <MobileMenuItem
+              label={t("Unduh APK", "Download APK")}
+              isActive={routeInfo.key === "install"}
+              onClick={() => {
+                setShowMobileMenu(false);
+                navigate(route("install"), { state: captureReturnContext(location) });
               }}
             />
             {[

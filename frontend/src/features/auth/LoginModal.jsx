@@ -17,7 +17,7 @@ const EMPTY_AUTH_STATE = {
   qrDataUrl: "",
 };
 
-function LoginModal({ open, onClose }) {
+function LoginModal({ open, onClose, onAuthenticated = onClose }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [totpCode, setTotpCode] = useState("");
@@ -98,7 +98,7 @@ function LoginModal({ open, onClose }) {
     if (!requiresMfa || status.hasSecondFactor) {
       setPassword("");
       clearTransientState();
-      onClose();
+      onAuthenticated();
       return;
     }
 

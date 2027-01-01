@@ -1,9 +1,8 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useId } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { ShoppingBag, Plus, ChevronRight, Check, ExternalLink, Search, MessageCircle, RotateCcw } from "lucide-react";
-import { ShopeeIcon, TelegramIcon, TikTokIcon } from "../../components/shared/Media.jsx";
-import { StandalonePageHero, StandaloneSectionHeader } from "../../components/shared/Transitions.jsx";
-import { FAQ_ITEMS, HERO_SLIDES, MARKETPLACE_LINKS } from "../../config/constants.js";
+import { ShoppingBag, Plus, ChevronRight, Check, MessageCircle } from "lucide-react";
+import { FaqPageView } from "./FaqPageView.jsx";
+import { FAQ_ITEMS, HERO_SLIDES } from "../../config/constants.js";
 import { formatIDR } from "../../utils/general.js";
 import { captureReturnContext } from "../../utils/navigation.js";
 import { useLocale } from "../../i18n/LocaleContext.jsx";
@@ -14,13 +13,17 @@ import { getHeroVariant, trackHeroImpression } from "../../services/heroExperime
 
 
 function FaqItem({ item, isOpen, onToggle }) {
+  const answerId = useId();
   return (
     <div
       className={`premium-faq-item ${isOpen ? "is-open" : ""}`}
       style={{ borderBottom: "1px solid #E3DCC9" }}
     >
       <button
+        type="button"
+        id={`${answerId}-question`}
         onClick={onToggle}
+        aria-controls={answerId}
         aria-expanded={isOpen}
         style={{
           width: "100%",
@@ -51,16 +54,18 @@ function FaqItem({ item, isOpen, onToggle }) {
 
       <div
         className="premium-faq-answer-wrap"
-        aria-hidden={!isOpen}
+        id={answerId}
+        role="region"
+        aria-labelledby={`${answerId}-question`}
+        hidden={!isOpen}
         style={{
-          maxHeight: isOpen ? "180px" : "0px",
+          maxHeight: isOpen ? "none" : "0px",
           opacity: isOpen ? 1 : 0,
           transform: isOpen ? "translateY(0)" : "translateY(-6px)",
           overflow: "hidden",
         }}
       >
         <p
-          role="region"
           style={{
             fontFamily: "'Work Sans', sans-serif",
             fontSize: "14px",
@@ -110,123 +115,67 @@ function FaqSection({ pageMode = false, onViewAll }) {
     window.dispatchEvent(new CustomEvent("mg:open-gesa-chat"));
   };
 
+  const questions = visibleFaq.map((item) => (
+    <FaqItem
+      key={item.q}
+      item={item}
+      isOpen={openQuestion === item.q}
+      onToggle={() => setOpenQuestion(openQuestion === item.q ? "" : item.q)}
+    />
+  ));
+
+  if (pageMode) {
+    return (
+      <FaqPageView
+        items={faqItems}
+        categories={categories}
+        activeCategory={activeCategory}
+        onCategoryChange={(category) => {
+          setActiveCategory(category);
+          setOpenQuestion("");
+        }}
+        query={searchQuery}
+        onQueryChange={setSearchQuery}
+        count={filteredFaq.length}
+        onReset={resetFaq}
+        onContact={openGesa}
+      >
+        {questions}
+      </FaqPageView>
+    );
+  }
+
   return (
     <section
       id="faq"
-      className={pageMode ? "faq-page-section" : "faq-home-section"}
+      className="faq-home-section"
       style={{ borderBottom: "1px solid #E3DCC9", background: "#F6F1E7" }}
     >
-      {pageMode && (
-        <StandalonePageHero
-          eyebrow="PUSAT BANTUAN"
-          title="Temukan jawaban yang kamu butuhkan."
-          description="Informasi tentang pesanan, pembayaran, pengiriman, pengembalian, dan produk tersedia dalam satu tempat."
-        />
-      )}
-
       <div
-        className={pageMode ? "standalone-content-shell faq-section-inner" : "faq-section-inner"}
+        className="faq-section-inner"
         style={{
-          maxWidth: pageMode ? "1120px" : "960px",
+          maxWidth: "960px",
           margin: "0 auto",
-          padding: pageMode ? undefined : "42px 32px 48px",
+          padding: "42px 32px 48px",
         }}
       >
-        {pageMode ? (
-          <StandaloneSectionHeader
-            title="Pertanyaan yang sering diajukan"
-            meta={`${filteredFaq.length} pertanyaan`}
-          />
-        ) : (
-          <div style={{ maxWidth: "680px", marginBottom: "22px" }}>
-            <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "11px", color: "#F59A1A", letterSpacing: "0.08em", marginBottom: "8px" }}>
-              FAQ
-            </p>
-            <h1
-              style={{
-                fontFamily: "'Fraunces', serif",
-                fontSize: "clamp(24px, 3vw, 32px)",
-                lineHeight: 1.08,
-                color: "#162B45",
-                marginBottom: "10px",
-              }}
-            >
-              Temukan jawaban yang kamu butuhkan
-            </h1>
-            <p style={{ fontSize: "14px", color: "#6B6558", lineHeight: 1.7 }}>
-              Lima pertanyaan yang paling sering ditanyakan pelanggan. Pertanyaan lainnya tersedia di halaman FAQ lengkap.
-            </p>
-          </div>
-        )}
-
-        {pageMode && (
-          <>
-            <div className="faq-search-wrap" style={{ position: "relative", marginBottom: "14px" }}>
-              <Search size={17} color="#8F897B" style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }} />
-              <input
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="Cari pertanyaan, misalnya ongkir atau pembayaran..."
-                aria-label="Cari pertanyaan umum"
-                style={{ width: "100%", height: "48px", border: normalizedQuery ? "1.5px solid #162B45" : "1px solid #DCD4C4", borderRadius: "10px", background: "#FFFDF8", padding: "0 42px", color: "#162B45", fontFamily: "'Work Sans', sans-serif", fontSize: "13px", outline: "none", boxShadow: normalizedQuery ? "0 0 0 3px rgba(22,43,69,.08)" : "none" }}
-              />
-              {searchQuery && (
-                <button type="button" onClick={() => setSearchQuery("")} aria-label="Hapus pencarian" style={{ position: "absolute", right: 9, top: "50%", transform: "translateY(-50%)", width: 30, height: 30, border: "none", background: "transparent", color: "#6B6558", cursor: "pointer", display: "grid", placeItems: "center" }}>
-                  ×
-                </button>
-              )}
-            </div>
-
-            <div className="faq-category-row" style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "22px" }}>
-              {categories.map((category) => {
-                const active = activeCategory === category;
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    onClick={() => {
-                      setActiveCategory(category);
-                      setOpenQuestion("");
-                    }}
-                    style={{ border: active ? "1.5px solid #162B45" : "1px solid #E3DCC9", background: active ? "#162B45" : "#FFFDF8", color: active ? "#FFF8ED" : "#5E594F", borderRadius: "9px", padding: "8px 12px", fontFamily: "'Work Sans', sans-serif", fontSize: "12px", fontWeight: active ? 600 : 500, cursor: "pointer" }}
-                  >
-                    {category}
-                  </button>
-                );
-              })}
-            </div>
-
-            {(normalizedQuery || activeCategory !== "Semua") && (
-              <div className="faq-results-meta" style={{ display: "flex", justifyContent: "flex-end", marginBottom: "6px" }}>
-                <button type="button" onClick={resetFaq} style={{ border: "none", background: "transparent", color: "#C26F52", fontFamily: "'Work Sans', sans-serif", fontSize: "12px", fontWeight: 600, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "5px", padding: "4px 0" }}>
-                  <RotateCcw size={13} /> Reset filter
-                </button>
-              </div>
-            )}
-          </>
-        )}
-
-        <div className="faq-list">
-          {visibleFaq.length > 0 ? visibleFaq.map((item) => (
-            <FaqItem
-              key={item.q}
-              item={item}
-              isOpen={openQuestion === item.q}
-              onToggle={() => setOpenQuestion(openQuestion === item.q ? "" : item.q)}
-            />
-          )) : (
-            <div style={{ textAlign: "center", padding: "42px 20px", borderTop: "1px solid #E3DCC9" }}>
-              <Search size={28} color="#C9C2AD" style={{ margin: "0 auto 10px" }} />
-              <p style={{ fontFamily: "'Fraunces', serif", fontSize: "17px", color: "#7B766A", marginBottom: "5px" }}>Jawaban belum ditemukan</p>
-              <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "12px", color: "#A39E8E", marginBottom: "14px" }}>Coba kata kunci lain atau tampilkan seluruh kategori.</p>
-              <button type="button" onClick={resetFaq} style={{ border: "1px solid #162B45", background: "#162B45", color: "#FFF8ED", borderRadius: "9px", padding: "9px 15px", fontFamily: "'Work Sans', sans-serif", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
-                Tampilkan semua FAQ
-              </button>
-            </div>
-          )}
+        <div style={{ maxWidth: "680px", marginBottom: "22px" }}>
+          <h2
+            style={{
+              fontFamily: "'Fraunces', serif",
+              fontSize: "clamp(24px, 3vw, 32px)",
+              lineHeight: 1.08,
+              color: "#162B45",
+              marginBottom: "10px",
+            }}
+          >
+            Pertanyaan umum
+          </h2>
         </div>
 
-        {!pageMode && faqItems.length > 5 && (
+        <div className="faq-list">{questions}</div>
+
+        {faqItems.length > 5 && (
           <div style={{ display: "flex", justifyContent: "center", marginTop: "22px" }}>
             <button
               type="button"
@@ -242,7 +191,7 @@ function FaqSection({ pageMode = false, onViewAll }) {
         <div
           className="faq-contact-card faq-contact-card-premium"
           style={{
-            marginTop: pageMode ? "34px" : "28px",
+            marginTop: "28px",
             border: "1px solid rgba(245,154,26,.52)",
             background: "linear-gradient(118deg, #FFF8ED 0%, #F6F1E7 72%, rgba(245,154,26,.16) 100%)",
             borderRadius: "16px",
@@ -261,7 +210,7 @@ function FaqSection({ pageMode = false, onViewAll }) {
             </div>
             <div>
               <p style={{ fontFamily: "'Fraunces', serif", fontSize: "18px", color: "#162B45", marginBottom: "3px" }}>Belum menemukan jawaban?</p>
-              <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "12px", color: "#6B6558", lineHeight: 1.55 }}>Tanyakan langsung kepada GESA untuk bantuan yang lebih spesifik.</p>
+              <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "12px", color: "#6B6558", lineHeight: 1.55 }}>Tanyakan ke GESA.</p>
             </div>
           </div>
           <button type="button" onClick={openGesa} className="premium-primary-btn faq-contact-button" style={{ border: "1px solid #F59A1A", background: "#162B45", color: "#FFF8ED", borderRadius: "10px", padding: "11px 18px", fontFamily: "'Work Sans', sans-serif", fontSize: "12px", fontWeight: 650, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "7px", flexShrink: 0, boxShadow: "0 8px 18px rgba(22,43,69,.16)" }}>
@@ -272,119 +221,6 @@ function FaqSection({ pageMode = false, onViewAll }) {
     </section>
   );
 }
-
-
-function MarketplaceBanner() {
-  const platforms = [
-    {
-      name: "Shopee",
-      icon: <ShopeeIcon size={24} />,
-      href: MARKETPLACE_LINKS.shopee,
-      label: "Belanja di Shopee",
-      eyebrow: "COD & promo toko",
-      desc: "Cek voucher, COD, dan pilihan pengiriman langsung dari halaman toko.",
-      accent: "#F59A1A",
-      tint: "rgba(245,154,26,.10)",
-    },
-    {
-      name: "TikTok Shop",
-      icon: <TikTokIcon size={24} />,
-      href: MARKETPLACE_LINKS.tiktok,
-      label: "Tonton & Beli",
-      eyebrow: "Review singkat",
-      desc: "Lihat konten produk, review, dan update pilihan skincare yang sedang tersedia.",
-      accent: "#162B45",
-      tint: "rgba(22,43,69,.08)",
-    },
-    {
-      name: "Bot Telegram",
-      icon: <TelegramIcon size={24} />,
-      href: MARKETPLACE_LINKS.telegram,
-      label: "Pesan via Bot",
-      eyebrow: "Order otomatis",
-      desc: "Pesan lebih cepat lewat bot untuk cek katalog dan mulai pembelian.",
-      accent: "#4C6354",
-      tint: "rgba(76,99,84,.11)",
-    },
-  ];
-
-  return (
-    <section style={{ borderBottom: "1px solid #E3DCC9", background: "#F6F1E7" }}>
-      <style>{`
-        .marketplace-card-premium:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(22,43,69,.09);border-color:rgba(245,154,26,.42)!important}
-        @media(max-width:900px){.marketplace-premium-layout{grid-template-columns:1fr!important}.marketplace-grid{grid-template-columns:1fr!important}}
-      `}</style>
-      <div className="marketplace-section-inner" style={{ maxWidth: "1120px", margin: "0 auto", padding: "52px 32px" }}>
-        <div className="marketplace-premium-layout" style={{ display: "grid", gridTemplateColumns: "minmax(240px, .75fr) 1.25fr", gap: "28px", alignItems: "start" }}>
-          <div>
-            <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "11px", color: "#F59A1A", letterSpacing: "0.12em", marginBottom: "10px" }}>
-              OFFICIAL CHANNELS
-            </p>
-            <h2 style={{ fontFamily: "'Fraunces', serif", fontSize: "clamp(24px, 3vw, 34px)", color: "#162B45", lineHeight: 1.08, marginBottom: "12px" }}>
-              Belanja di marketplace favoritmu
-            </h2>
-            <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "14px", color: "#6B6558", lineHeight: 1.7, maxWidth: "340px" }}>
-              Pilih channel yang paling nyaman untuk belanja, cek promo, atau pesan cepat dari Morgen Geschäft.
-            </p>
-          </div>
-
-          <div className="marketplace-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "14px" }}>
-            {platforms.map((p) => (
-              <a
-                key={p.name}
-                href={p.href}
-                target="_blank"
-                rel="noreferrer"
-                className="marketplace-card-premium"
-                style={{
-                  minHeight: "210px",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "space-between",
-                  gap: "18px",
-                  padding: "22px",
-                  background: "rgba(255,253,248,.78)",
-                  border: "1px solid #E3DCC9",
-                  textDecoration: "none",
-                  position: "relative",
-                  overflow: "hidden",
-                  transition: "transform .22s ease, box-shadow .22s ease, border-color .22s ease",
-                  cursor: "pointer",
-                }}
-              >
-                <span style={{ position: "absolute", inset: "auto -36px -48px auto", width: "128px", height: "128px", borderRadius: "50%", background: p.tint }} />
-                <span style={{ position: "absolute", top: 0, left: 0, right: 0, height: "2px", background: p.accent, opacity: .75 }} />
-
-                <div style={{ position: "relative", zIndex: 1 }}>
-                  <div style={{ width: "44px", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", background: p.tint, border: "1px solid rgba(227,220,201,.9)", marginBottom: "18px" }}>
-                    {p.icon}
-                  </div>
-                  <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "10px", color: p.accent, letterSpacing: ".08em", marginBottom: "8px" }}>
-                    {p.eyebrow}
-                  </p>
-                  <h3 style={{ fontFamily: "'Fraunces', serif", fontSize: "19px", color: "#162B45", marginBottom: "8px", lineHeight: 1.25 }}>
-                    {p.name}
-                  </h3>
-                  <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "13px", color: "#6B6558", lineHeight: 1.6 }}>
-                    {p.desc}
-                  </p>
-                </div>
-
-                <div style={{ position: "relative", zIndex: 1, display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", paddingTop: "14px", borderTop: "1px solid rgba(227,220,201,.78)" }}>
-                  <span style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "13px", fontWeight: 600, color: "#1F2E22" }}>
-                    {p.label}
-                  </span>
-                  <ExternalLink size={14} color={p.accent} style={{ flexShrink: 0 }} />
-                </div>
-              </a>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 
 
 function HeroSection({ onCatalogClick, experimentEnabled = true }) {
@@ -503,7 +339,7 @@ function HeroSection({ onCatalogClick, experimentEnabled = true }) {
             }}
           >
             {heroVariant === "B"
-              ? (locale === "en" ? "Find Your Routine" : "Temukan Rutinitasmu")
+              ? (locale === "en" ? "Choose Products" : "Pilih Produk")
               : (locale === "en" ? "View Catalog" : "Lihat Katalog")}
             <ChevronRight size={16} />
           </button>
@@ -671,33 +507,12 @@ function InstallAppBanner() {
           </div>
 
           <div className="install-strip-text">
-            <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "10px", color: "#F59A1A", letterSpacing: ".1em", marginBottom: "5px" }}>
-              APP EXPERIENCE
-            </p>
             <h3 style={{ fontFamily: "'Fraunces', serif", fontSize: "clamp(18px, 2vw, 23px)", color: "#162B45", marginBottom: "5px" }}>
-              Download Morgen Geschäft
+              Morgen Geschäft untuk Android
             </h3>
             <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "13px", color: "#6B6558", lineHeight: 1.6, maxWidth: "520px" }}>
-              Unduh aplikasi Android untuk mengakses katalog, pesanan, dan akun Morgen Geschäft dengan lebih praktis.
+              Buka katalog dan cek pesanan dari ponselmu.
             </p>
-            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "10px" }}>
-              {["Cepat dibuka", "Ringan", "Gratis"].map((item) => (
-                <span
-                  key={item}
-                  style={{
-                    fontFamily: "'JetBrains Mono', monospace",
-                    fontSize: "10px",
-                    color: "#173B5E",
-                    border: "1px solid rgba(23,59,94,.16)",
-                    background: "rgba(255,255,255,.55)",
-                    padding: "5px 8px",
-                    borderRadius: "8px",
-                  }}
-                >
-                  {item}
-                </span>
-              ))}
-            </div>
           </div>
         </div>
 
@@ -719,7 +534,7 @@ function InstallAppBanner() {
             flexShrink: 0,
           }}
         >
-          <ShoppingBag size={14} /> Download APK <ChevronRight size={15} />
+          <ShoppingBag size={14} /> Unduh APK <ChevronRight size={15} />
         </button>
       </div>
     </section>
@@ -781,8 +596,8 @@ function PushSubscriptionBanner() {
       else setState("error");
 
       setMessage(error.message || t(
-        "Notifikasi belum dapat diaktifkan. Pastikan backend sedang berjalan.",
-        "Notifications could not be enabled. Make sure the backend is running."
+        "Notifikasi belum bisa diaktifkan. Coba lagi nanti.",
+        "Could not enable notifications. Try again later."
       ));
     }
   };
@@ -827,12 +642,12 @@ function PushSubscriptionBanner() {
                 ? t("Notifikasi diblokir oleh browser", "Notifications are blocked by the browser")
                 : state === "error"
                   ? t("Notifikasi belum berhasil diaktifkan", "Notifications could not be enabled")
-                  : t("Mau dapat info promo & produk baru?", "Want promotion and new-product updates?")}
+                  : t("Kabar promo dan produk baru", "Promotions and new products")}
             </p>
             <p role="status" style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "12px", color: state === "error" || state === "denied" ? "#8A4D1C" : "#6B6558", margin: "3px 0 0", lineHeight: 1.5 }}>
               {message || (state === "denied"
                 ? t("Izinkan notifikasi melalui pengaturan situs di browser.", "Allow notifications from the browser site settings.")
-                : t("Kami jarang mengirim, hanya informasi yang penting.", "We send rarely and only when it matters."))}
+                : t("Terima notifikasi di browser ini.", "Receive notifications in this browser."))}
             </p>
           </div>
         </div>
@@ -876,4 +691,6 @@ function PushSubscriptionBanner() {
   );
 }
 
-export { FaqItem, FaqSection, MarketplaceBanner, HeroSection, PromoCard, InstallAppBanner, PushSubscriptionBanner };
+export { FaqItem, FaqSection, HeroSection, PromoCard, InstallAppBanner, PushSubscriptionBanner };
+
+export { MarketplaceBanner } from "./MarketplaceBanner.jsx";

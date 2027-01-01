@@ -4,13 +4,13 @@
 
 import { useLocale } from "../../i18n/LocaleContext.jsx";
 import { formatLocalizedDate, localizedBlogCategoryLabel } from "../../i18n/locale.js";
-import { getBlogCategoryMeta, getBlogCategoryValue, getBlogCover } from "../../utils/blog.jsx";
+import { getBlogCategoryMeta, getBlogCategoryValue, getArticleCover } from "../../utils/blog.jsx";
 
 export function BlogEditorialCard({ post, index = 0, onClick }) {
   const { locale } = useLocale();
   const meta = getBlogCategoryMeta(post);
   const mark = String(index + 1).padStart(2, "0");
-  const coverImage = getBlogCover(post);
+  const coverImage = getArticleCover(post);
 
   return (
     <button

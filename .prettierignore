@@ -4,3 +4,5 @@
 backend/public/**
 package-lock.json
 .project-tree.json
+.pdk/**
+.pdk-artifacts/**

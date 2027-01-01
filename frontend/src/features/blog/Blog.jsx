@@ -3,20 +3,28 @@ import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { Leaf, ChevronRight, Check, Share2, FileText } from "lucide-react";
 import { StandaloneStoreFooter } from "../../components/layout/StandaloneStoreFooter.jsx";
 import { BlogDetailSkeleton, BlogGridSkeleton } from "../../components/shared/Skeletons.jsx";
-import { PageRouteTransition, SimpleBackHeader, StandalonePageHero, StandaloneSectionHeader } from "../../components/shared/Transitions.jsx";
+import { PageRouteTransition, SimpleBackHeader } from "../../components/shared/Transitions.jsx";
 import { LanguageSwitcher } from "../../components/shared/LanguageSwitcher.jsx";
 import { BLOG_CATEGORY_OPTIONS } from "../../config/constants.js";
 import { BLOG_POSTS } from "../../config/seedData.js";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
 import { usePageRouteTransition } from "../../hooks/usePageRouteTransition.js";
 import { fetchPublicBlogs, sortBlogs } from "../../services/publicContent.js";
-import { getBlogCategoryMeta, getBlogCategoryValue, getBlogCover, isBlogPublic, renderBlogContent } from "../../utils/blog.jsx";
+import {
+  getBlogCategoryValue,
+  getArticleCover,
+  isBlogPublic,
+  renderBlogContent,
+} from "../../utils/blog.jsx";
 import { toSlug } from "../../utils/general.js";
 import { useLocale } from "../../i18n/LocaleContext.jsx";
-import { formatLocalizedDate, localizeRecord, localizedBlogCategoryLabel, parseLocalizedPath } from "../../i18n/locale.js";
-import { BlogEditorialCard } from "./BlogEditorialCard.jsx";
-
-
+import {
+  formatLocalizedDate,
+  localizeRecord,
+  localizedBlogCategoryLabel,
+  parseLocalizedPath,
+} from "../../i18n/locale.js";
+import { ArticleListCard } from "./ArticleListCard.jsx";
 
 // ---------- Halaman Semua Blog (URL /blog) ----------
 
@@ -24,9 +32,15 @@ export function BlogListPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { locale, route, t } = useLocale();
-  const { routeTransition, navigateWithRouteTransition } = usePageRouteTransition(location, navigate);
+  const { routeTransition, navigateWithRouteTransition } = usePageRouteTransition(
+    location,
+    navigate
+  );
   const [rawPosts, setRawPosts] = useState(BLOG_POSTS);
-  const posts = useMemo(() => rawPosts.map((post) => localizeRecord(post, locale, "blog")), [rawPosts, locale]);
+  const posts = useMemo(
+    () => rawPosts.map((post) => localizeRecord(post, locale, "blog")),
+    [rawPosts, locale]
+  );
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const PER_PAGE = 6;
@@ -40,13 +54,12 @@ export function BlogListPage() {
   };
 
   const changeBlogCategory = (categoryValue) => {
-    const destination = categoryValue === "semua" ? route("blog") : route("blogCategory", { categoryId: categoryValue });
+    const destination =
+      categoryValue === "semua"
+        ? route("blog")
+        : route("blogCategory", { categoryId: categoryValue });
     if (destination === location.pathname) return;
-    navigateWithRouteTransition(
-      destination,
-      { state: listNavigationState },
-      "Menyiapkan artikel"
-    );
+    navigateWithRouteTransition(destination, { state: listNavigationState }, "Menyiapkan artikel");
   };
 
   const openBlogPostFromList = (post) => {
@@ -92,7 +105,8 @@ export function BlogListPage() {
   }, [location.key, loading]);
 
   const routeInfo = parseLocalizedPath(location.pathname);
-  const requestedCategory = routeInfo.key === "blogCategory" ? routeInfo.params.categoryId : "semua";
+  const requestedCategory =
+    routeInfo.key === "blogCategory" ? routeInfo.params.categoryId : "semua";
   const activeBlogCategory =
     requestedCategory === "semua" ||
     BLOG_CATEGORY_OPTIONS.some((item) => item.value === requestedCategory)
@@ -101,7 +115,9 @@ export function BlogListPage() {
 
   usePageMeta(
     locale === "en" ? "Articles" : "Artikel",
-    locale === "en" ? "Skincare tips and guides from Morgen Geschäft." : "Tips & panduan skincare dari Morgen Geschäft",
+    locale === "en"
+      ? "Skincare tips and guides from Morgen Geschäft."
+      : "Tips & panduan skincare dari Morgen Geschäft",
     null
   );
 
@@ -133,91 +149,87 @@ export function BlogListPage() {
 
   const totalPages = Math.ceil(filteredPosts.length / PER_PAGE);
   const paged = filteredPosts.slice((page - 1) * PER_PAGE, page * PER_PAGE);
-  const activeCategoryLabel = activeBlogCategory === "semua"
-    ? (locale === "en" ? "Latest articles" : "Artikel terbaru")
-    : (localizedBlogCategoryLabel(activeBlogCategory, locale) || BLOG_CATEGORY_OPTIONS.find((category) => category.value === activeBlogCategory)?.label || (locale === "en" ? "Articles" : "Artikel"));
 
   return (
-    <div style={{ fontFamily: "'Work Sans', sans-serif", background: "#F6F1E7", minHeight: "100vh" }}>
+    <div
+      className="article-page-layout"
+      style={{ fontFamily: "'Work Sans', sans-serif", background: "#F6F1E7", minHeight: "100vh" }}
+    >
       <PageRouteTransition visible={routeTransition.visible} label={routeTransition.label} />
       {/* Header */}
       <SimpleBackHeader onBack={handleBackFromBlogList} />
 
-      <StandalonePageHero
-        eyebrow={t("ARTIKEL", "ARTICLES")}
-        title={t("Tips dan panduan skincare.", "Skincare tips and guides.")}
-        description={t(
-          "Temukan informasi tentang bahan aktif, urutan pemakaian, dan rutinitas perawatan kulit yang lebih mudah dipahami.",
-          "Find clear information about active ingredients, application order, and skincare routines that are easier to understand."
-        )}
-      />
+      <main className="article-page-shell">
+        <header className="article-page-heading">
+          <h1>{t("Artikel", "Articles")}</h1>
+          <p role="status">
+            {filteredPosts.length} {t("Artikel", "Articles")}
+          </p>
+        </header>
 
-      <div className="standalone-content-shell blog-list-content">
-        <StandaloneSectionHeader
-          title={activeCategoryLabel}
-          meta={`${filteredPosts.length} artikel`}
-        />
-
-        <div style={{ marginBottom: "32px" }}>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+        <nav
+          className="article-categories"
+          aria-label={t("Kategori Artikel", "Article Categories")}
+        >
+          <button
+            type="button"
+            aria-pressed={activeBlogCategory === "semua"}
+            onClick={() => changeBlogCategory("semua")}
+          >
+            {t("Semua", "All")}
+          </button>
+          {BLOG_CATEGORY_OPTIONS.map((category) => (
             <button
+              key={category.value}
               type="button"
-              onClick={() => changeBlogCategory("semua")}
-              style={{
-                border: "1px solid #E3DCC9",
-                borderRadius: "9px",
-                background: activeBlogCategory === "semua" ? "#1F2E22" : "#fff",
-                color: activeBlogCategory === "semua" ? "#F6F1E7" : "#162B45",
-                padding: "8px 13px",
-                fontFamily: "'Work Sans', sans-serif",
-                fontSize: "12px",
-                fontWeight: 600,
-                cursor: "pointer",
-              }}
+              aria-pressed={activeBlogCategory === category.value}
+              onClick={() => changeBlogCategory(category.value)}
             >
-              Semua
+              {localizedBlogCategoryLabel(category.value, locale) || category.label}
             </button>
-
-            {BLOG_CATEGORY_OPTIONS.map((category) => (
-              <button
-                key={category.value}
-                type="button"
-                onClick={() => changeBlogCategory(category.value)}
-                style={{
-                  border: "1px solid #E3DCC9",
-                  borderRadius: "9px",
-                  background: activeBlogCategory === category.value ? "#1F2E22" : "#fff",
-                  color: activeBlogCategory === category.value ? "#F6F1E7" : "#162B45",
-                  padding: "8px 13px",
-                  fontFamily: "'Work Sans', sans-serif",
-                  fontSize: "12px",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
-              >
-                {category.label}
-              </button>
-            ))}
-          </div>
-        </div>
+          ))}
+        </nav>
 
         {loading ? (
           <BlogGridSkeleton count={6} />
         ) : (
           <>
             {filteredPosts.length === 0 ? (
-              <div style={{ border: "1px solid #E3DCC9", borderRadius: "12px", background: "#fff", padding: "42px 24px", textAlign: "center" }}>
-                <FileText size={30} color="#C9C2AD" strokeWidth={1.4} style={{ margin: "0 auto 10px" }} />
-                <p style={{ fontFamily: "'Fraunces', serif", fontSize: "18px", color: "#162B45", marginBottom: "5px" }}>Belum ada artikel di kategori ini</p>
-                <p style={{ fontSize: "13px", color: "#A39E8E" }}>Pilih kategori lain untuk melihat artikel yang tersedia.</p>
+              <div
+                style={{
+                  border: "1px solid #E3DCC9",
+                  borderRadius: "12px",
+                  background: "#fff",
+                  padding: "42px 24px",
+                  textAlign: "center",
+                }}
+              >
+                <FileText
+                  size={30}
+                  color="#C9C2AD"
+                  strokeWidth={1.4}
+                  style={{ margin: "0 auto 10px" }}
+                />
+                <p
+                  style={{
+                    fontFamily: "'Fraunces', serif",
+                    fontSize: "18px",
+                    color: "#162B45",
+                    marginBottom: "5px",
+                  }}
+                >
+                  {t("Belum Ada Artikel", "No Articles Yet")}
+                </p>
+                <p style={{ fontSize: "13px", color: "#A39E8E" }}>
+                  {t("Pilih Kategori Lain.", "Choose Another Category.")}
+                </p>
               </div>
             ) : (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "20px" }}>
-                {paged.map((post, index) => (
-                  <BlogEditorialCard
+              <div className="article-list-grid">
+                {paged.map((post) => (
+                  <ArticleListCard
                     key={post.id}
                     post={post}
-                    index={(page - 1) * PER_PAGE + index}
                     onClick={() => openBlogPostFromList(post)}
                   />
                 ))}
@@ -226,16 +238,27 @@ export function BlogListPage() {
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div style={{ display: "flex", justifyContent: "center", gap: "8px", marginTop: "32px" }}>
+              <div
+                style={{ display: "flex", justifyContent: "center", gap: "8px", marginTop: "32px" }}
+              >
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
                   <button
                     key={p}
-                    onClick={() => { setPage(p); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                    onClick={() => {
+                      setPage(p);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
                     style={{
-                      width: 36, height: 36, border: "1px solid #E3DCC9",
+                      width: 36,
+                      height: 36,
+                      border: "1px solid #E3DCC9",
                       background: p === page ? "#1F2E22" : "#fff",
                       color: p === page ? "#F6F1E7" : "#162B45",
-                      fontFamily: "'Work Sans', sans-serif", fontSize: "13px", fontWeight: 600, cursor: "pointer", borderRadius: "9px",
+                      fontFamily: "'Work Sans', sans-serif",
+                      fontSize: "13px",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                      borderRadius: "9px",
                     }}
                   >
                     {p}
@@ -243,17 +266,14 @@ export function BlogListPage() {
                 ))}
               </div>
             )}
-
           </>
         )}
-      </div>
+      </main>
 
       <StandaloneStoreFooter />
     </div>
   );
 }
-
-
 
 // ---------- Halaman Detail Blog (URL /blog/:blogId) ----------
 
@@ -453,32 +473,9 @@ export function BlogDetailPage() {
             {post.title}
           </h1>
 
-          {(() => {
-            const heroMeta = getBlogCategoryMeta(post);
-            const heroIndex = Math.max(0, allBlogPosts.findIndex((item) => item.id === post.id));
-            const heroMark = String(heroIndex + 1).padStart(2, "0");
-
-            const coverImage = getBlogCover(post);
-            return coverImage ? (
-              <div className="blog-detail-visual" style={{ height: "300px", border: "1px solid #E3DCC9", marginBottom: "32px", overflow: "hidden", background: "#fff" }}>
-                <img src={coverImage} alt={post.title} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-              </div>
-            ) : (
-              <div className="blog-detail-visual" style={{ height: "280px", border: "1px solid #E3DCC9", marginBottom: "32px", overflow: "hidden", background: heroMeta.bg, position: "relative", padding: "28px" }}>
-                <div style={{ position: "absolute", inset: "auto -48px -70px auto", width: "220px", height: "220px", borderRadius: "50%", border: `34px solid ${heroMeta.ring}` }} />
-                <div style={{ position: "absolute", top: "24px", right: "28px", fontFamily: "'Fraunces', serif", fontSize: "78px", lineHeight: 1, color: "rgba(22,43,69,.10)" }}>
-                  {heroMark}
-                </div>
-                <div style={{ position: "relative", zIndex: 1, height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-                  <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "11px", color: "#173B5E", letterSpacing: ".12em" }}>{heroMeta.cardLabel}</p>
-                  <div>
-                    <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "10px", color: "#F59A1A", letterSpacing: ".12em", marginBottom: "10px" }}>MORGEN JOURNAL</p>
-                    <h2 className="blog-detail-visual-title" style={{ fontFamily: "'Fraunces', serif", fontSize: "clamp(26px, 4vw, 42px)", color: "#162B45", lineHeight: 1.05, maxWidth: "560px" }}>{post.title}</h2>
-                  </div>
-                </div>
-              </div>
-            );
-          })()}
+          <div className="blog-detail-visual" style={{ height: "300px", border: "1px solid #E3DCC9", borderRadius: "14px", marginBottom: "32px", overflow: "hidden", background: "#fff" }}>
+            <img src={getArticleCover(post)} alt={post.title} decoding="async" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          </div>
 
           <div style={{ fontSize: "15px", color: "#162B45", lineHeight: 1.85 }}>
             {renderBlogContent(post.content)}
@@ -515,17 +512,10 @@ export function BlogDetailPage() {
                 <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "10px", color: "#F59A1A", letterSpacing: ".12em", marginBottom: "7px" }}>BACA JUGA</p>
                 <h2 style={{ fontFamily: "'Fraunces', serif", fontSize: "22px", color: "#162B45", lineHeight: 1.2 }}>Artikel lainnya</h2>
               </div>
-              <button onClick={goBackToBlog} style={{ background: "transparent", border: "none", color: "#4C6354", fontFamily: "'Work Sans', sans-serif", fontSize: "12px", fontWeight: 600, cursor: "pointer", padding: 0 }}>
-                Semua artikel →
-              </button>
             </div>
 
             <div className="blog-related-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "14px" }}>
-              {relatedPosts.map((item, index) => {
-                const visual = getBlogCategoryMeta(item);
-                const itemPosition = Math.max(0, allBlogPosts.findIndex((postItem) => postItem.id === item.id));
-                const relatedMark = String(itemPosition + 1).padStart(2, "0");
-
+              {relatedPosts.map((item) => {
                 return (
                   <button
                     key={item.id}
@@ -551,16 +541,9 @@ export function BlogDetailPage() {
                       lineHeight: 0,
                     }}
                   >
-                    {getBlogCover(item) ? (
-                      <div style={{ width: "100%", height: "110px", flex: "0 0 110px", overflow: "hidden", background: "#F6F1E7", display: "block", margin: 0, padding: 0, lineHeight: 0 }}>
-                        <img src={getBlogCover(item)} alt={item.title} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", margin: 0, padding: 0 }} />
-                      </div>
-                    ) : (
-                      <div style={{ width: "100%", height: "110px", flex: "0 0 110px", background: visual.bg, position: "relative", overflow: "hidden", padding: "16px", margin: 0, display: "block", lineHeight: 1.2 }}>
-                        <span style={{ position: "absolute", right: "16px", top: "12px", fontFamily: "'Fraunces', serif", fontSize: "42px", color: "rgba(22,43,69,.12)" }}>{relatedMark}</span>
-                        <span style={{ position: "relative", zIndex: 1, fontFamily: "'JetBrains Mono', monospace", fontSize: "9px", color: "#173B5E", letterSpacing: ".1em" }}>{visual.cardLabel}</span>
-                      </div>
-                    )}
+                    <div style={{ width: "100%", height: "110px", flex: "0 0 110px", overflow: "hidden", background: "#F6F1E7", display: "block", margin: 0, padding: 0, lineHeight: 0 }}>
+                      <img src={getArticleCover(item)} alt={item.title} loading="lazy" decoding="async" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", margin: 0, padding: 0 }} />
+                    </div>
                     <div style={{ width: "100%", padding: "16px", margin: 0, display: "block", lineHeight: 1.4, fontSize: "initial" }}>
                       <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "10px", color: "#A39E8E", marginBottom: "8px" }}>{formatLocalizedDate(item.date, locale)} · {item.readTime}</p>
                       <h3 style={{ fontFamily: "'Fraunces', serif", fontSize: "16px", color: "#162B45", lineHeight: 1.3, marginBottom: "8px" }}>{item.title}</h3>

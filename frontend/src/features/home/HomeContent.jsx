@@ -1,6 +1,4 @@
-// HomeContent.jsx
-// Extracted from App.jsx — all home page sections (hero, about, catalog,
-// reviews, promo, track order, FAQ, blog, footer).
+// Storefront sections, from product discovery to shopping support.
 
 import { Bell } from "lucide-react";
 import { SectionErrorBoundary } from "../../components/shared/ErrorBoundaries.jsx";
@@ -10,16 +8,15 @@ import { CatalogSection } from "../catalog/Catalog.jsx";
 import {
   FaqSection,
   HeroSection,
-  InstallAppBanner,
   MarketplaceBanner,
   PromoCard,
   PushSubscriptionBanner,
 } from "./HomeSections.jsx";
 import { TrackOrderSection } from "../orders/TrackOrderSection.jsx";
 import { TestimoniSection } from "../reviews/Reviews.jsx";
-import { SkinQuizBanner } from "../skinQuiz/SkinQuizBanner.jsx";
 import { FlashSaleBanner } from "../flashSale/FlashSaleBanner.jsx";
 import { StoreFooter } from "../../components/layout/StoreFooter.jsx";
+import { useLocale } from "../../i18n/LocaleContext.jsx";
 
 export function HomeContent({
   locale,
@@ -47,7 +44,6 @@ export function HomeContent({
   openCatalogCategory,
   openReviewsPage,
   openFaqPage,
-  openSkinQuizPage,
   openBlogCategory,
   openBlogPost,
   scrollToSection,
@@ -56,23 +52,10 @@ export function HomeContent({
 }) {
   return (
     <>
-      {/* Hero with slideshow */}
       <SectionErrorBoundary name="Hero">
         <HeroSection onCatalogClick={() => scrollToSection("katalog")} experimentEnabled={featureFlags?.heroExperiment !== false} />
       </SectionErrorBoundary>
 
-      {/* Marketplace Banner */}
-      <SectionErrorBoundary name="Marketplace">
-        <MarketplaceBanner />
-      </SectionErrorBoundary>
-
-      {/* Install App Banner */}
-      <InstallAppBanner />
-
-      {/* Tentang Kami */}
-      <AboutSection />
-
-      {/* Flash sale hanya tampil ketika jadwal aktif menurut waktu server. */}
       {featureFlags?.flashSale !== false && (
         <FlashSaleBanner
           sale={flashSale}
@@ -82,12 +65,6 @@ export function HomeContent({
         />
       )}
 
-      {/* Kuis tipe kulit */}
-      <SectionErrorBoundary name="Kuis Tipe Kulit">
-        <SkinQuizBanner onStart={openSkinQuizPage} />
-      </SectionErrorBoundary>
-
-      {/* Produk pilihan di beranda */}
       <CatalogSection
         products={products}
         productsLoading={productsLoading}
@@ -104,7 +81,12 @@ export function HomeContent({
         onBack={closeCatalogPage}
       />
 
-      {/* Tiga ulasan terbaru di beranda */}
+      <PromoSection
+        coupons={coupons}
+        pushState={pushState}
+        handlePushSubscribe={handlePushSubscribe}
+      />
+
       <SectionErrorBoundary name="Testimoni">
         <TestimoniSection
           products={products}
@@ -113,14 +95,18 @@ export function HomeContent({
         />
       </SectionErrorBoundary>
 
-      {/* Promo Section */}
-      <PromoSection
-        coupons={coupons}
-        pushState={pushState}
-        handlePushSubscribe={handlePushSubscribe}
+      <AboutSection />
+
+      <SectionErrorBoundary name="Marketplace">
+        <MarketplaceBanner />
+      </SectionErrorBoundary>
+
+      <BlogPreviewSection
+        blogPosts={blogPosts}
+        openBlogCategory={openBlogCategory}
+        openBlogPost={openBlogPost}
       />
 
-      {/* Lacak Pesanan */}
       <TrackOrderSection
         products={products}
         onReorder={(items = []) => {
@@ -146,20 +132,10 @@ export function HomeContent({
         onBrowseCatalog={() => navigate(route("catalog"))}
       />
 
-      {/* FAQ */}
       <FaqSection onViewAll={openFaqPage} />
 
-      {/* Blog / Artikel */}
-      <BlogPreviewSection
-        blogPosts={blogPosts}
-        openBlogCategory={openBlogCategory}
-        openBlogPost={openBlogPost}
-      />
-
-      {/* Push notification opt-in */}
       <PushSubscriptionBanner />
 
-      {/* Footer */}
       <StoreFooter locale={locale} route={route} navigate={navigate} location={location} />
     </>
   );
@@ -170,6 +146,8 @@ export function HomeContent({
 // ============================================================================
 
 function AboutSection() {
+  const { t } = useLocale();
+
   return (
     <section id="tentang" style={{ borderBottom: "1px solid #E3DCC9" }}>
       <div
@@ -185,17 +163,6 @@ function AboutSection() {
         }}
       >
         <div>
-          <p
-            style={{
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: "11px",
-              color: "#F59A1A",
-              letterSpacing: "0.08em",
-            }}
-            className="mb-3"
-          >
-            TENTANG KAMI
-          </p>
           <h2
             style={{
               fontFamily: "'Fraunces', serif",
@@ -205,23 +172,24 @@ function AboutSection() {
             }}
             className="mb-4"
           >
-            Skincare Original yang Lebih Mudah Dipilih.
+            {t("Tentang kami", "About us")}
           </h2>
           <p
             className="tentang-body-text"
             style={{ fontSize: "15px", color: "#6B6558", lineHeight: 1.75 }}
           >
-            Morgen Geschäft hadir untuk membantu kamu menemukan produk skincare original dengan
-            informasi yang jelas, mulai dari manfaat, bahan aktif, sampai harga. Kami ingin proses
-            memilih skincare terasa lebih mudah, aman, dan tidak membingungkan.
+            {t(
+              "Morgen Geschäft menyediakan skincare untuk wajah dan tubuh, lengkap dengan informasi kandungan dan cara pakai.",
+              "Morgen Geschäft offers skincare for face and body, with ingredient details and directions for use."
+            )}
           </p>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
           {[
-            { num: "9+", label: "Pilihan produk" },
-            { num: "Original", label: "Produk resmi" },
-            { num: "Rp26rb", label: "Harga mulai dari" },
-            { num: "Info jelas", label: "Bahan aktif & manfaat" },
+            { num: "Wajah", label: "Face wash & sunscreen" },
+            { num: "Tubuh", label: "Body wash" },
+            { num: "Serum", label: "Perawatan wajah" },
+            { num: "Bundle", label: "Paket produk" },
           ].map((item, index) => (
             <AboutStatCard key={item.label} item={item} index={index} />
           ))}
@@ -274,19 +242,8 @@ function PromoSection({ coupons, pushState, handlePushSubscribe }) {
         style={{ maxWidth: "1280px", margin: "0 auto", padding: "36px 32px" }}
       >
         <div style={{ marginBottom: "24px" }}>
-          <p
-            style={{
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: "11px",
-              color: "#F59A1A",
-              letterSpacing: "0.08em",
-              marginBottom: "4px",
-            }}
-          >
-            PROMO
-          </p>
           <h2 style={{ fontFamily: "'Fraunces', serif", fontSize: "28px", color: "#162B45" }}>
-            Promo yang sedang berlangsung
+            Promo
           </h2>
         </div>
         <div
@@ -316,7 +273,7 @@ function PromoSection({ coupons, pushState, handlePushSubscribe }) {
                   marginBottom: "6px",
                 }}
               >
-                Jangan lewatkan promo berikutnya
+                Belum ada promo aktif
               </p>
               <p
                 style={{
@@ -328,8 +285,7 @@ function PromoSection({ coupons, pushState, handlePushSubscribe }) {
                   lineHeight: 1.6,
                 }}
               >
-                Aktifkan notifikasi untuk mendapat kabar saat kode promo dan penawaran baru
-                tersedia.
+                Terima kabar promo lewat notifikasi.
               </p>
               <PushNotifButton pushState={pushState} handlePushSubscribe={handlePushSubscribe} />
             </div>
@@ -359,7 +315,7 @@ function PromoSection({ coupons, pushState, handlePushSubscribe }) {
                     marginBottom: "5px",
                   }}
                 >
-                  Dapatkan promo berikutnya
+                  Info promo baru
                 </p>
                 <p
                   style={{
@@ -371,7 +327,7 @@ function PromoSection({ coupons, pushState, handlePushSubscribe }) {
                     marginBottom: "14px",
                   }}
                 >
-                  Aktifkan notifikasi untuk mendapat kode dan penawaran terbaru.
+                  Terima kabar saat kupon tersedia.
                 </p>
                 <PushNotifButton
                   pushState={pushState}
@@ -405,19 +361,8 @@ function BlogPreviewSection({ blogPosts, openBlogCategory, openBlogPost }) {
           }}
         >
           <div>
-            <p
-              style={{
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: "11px",
-                color: "#F59A1A",
-                letterSpacing: "0.08em",
-                marginBottom: "4px",
-              }}
-            >
-              ARTIKEL
-            </p>
             <h2 style={{ fontFamily: "'Fraunces', serif", fontSize: "28px", color: "#162B45" }}>
-              Tips & panduan skincare
+              Artikel
             </h2>
           </div>
           {blogPosts.length > 3 && (

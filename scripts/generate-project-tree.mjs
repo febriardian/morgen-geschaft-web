@@ -18,9 +18,11 @@ const IGNORED_DIRS = new Set([
   "coverage",
   ".idea",
   ".vscode",
+  ".pdk-artifacts",
 ]);
 
 const IGNORED_RUNTIME_PATHS = [
+  /^\.pdk\/local\.json$/,
   /^backups(?:\/|$)/,
   /^storage(?:\/|$)/,
   /^backend\/logs(?:\/|$)/,

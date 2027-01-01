@@ -33,6 +33,7 @@ import {
 } from "../../utils/referral.js";
 import { useLocale } from "../../i18n/LocaleContext.jsx";
 import { useModalAccessibility } from "../../hooks/useModalAccessibility.js";
+import "./CustomerAccountModal.css";
 
 const EMPTY_ADDRESS = Object.freeze({
   label: "",
@@ -90,7 +91,12 @@ export default function CustomerAccountModal({
   const [addressForm, setAddressForm] = useState(EMPTY_ADDRESS);
   const [savingAddress, setSavingAddress] = useState(false);
   const firstRef = useRef(null);
+  const otpRef = useRef(null);
   const dialogRef = useModalAccessibility({ open, onClose, initialFocusRef: firstRef });
+
+  useEffect(() => {
+    if (open && challenge) otpRef.current?.focus();
+  }, [open, challenge]);
 
   useEffect(() => {
     if (!open) return;
@@ -168,8 +174,8 @@ export default function CustomerAccountModal({
       setCode("");
       setResendSeconds(60);
       setMessage(t(
-        `Kode 6 digit dikirim ke ${maskEmail(normalizedEmail)}. Berlaku 10 menit.`,
-        `A 6-digit code was sent to ${maskEmail(normalizedEmail)}. It is valid for 10 minutes.`
+        `Kode Dikirim Ke ${maskEmail(normalizedEmail)}.`,
+        `Code Sent To ${maskEmail(normalizedEmail)}.`
       ));
     } catch (sendError) {
       setError(localError(sendError.message));
@@ -388,48 +394,91 @@ export default function CustomerAccountModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="customer-account-title"
-        className="customer-account-dialog"
+        className={"customer-account-dialog" + (!profile ? " is-auth" : "")}
       >
         <header className="customer-account-header">
           <div className="customer-account-brand">
-            <div className="customer-account-brand-icon"><UserRound size={20} /></div>
+            {profile && <div className="customer-account-brand-icon"><UserRound size={20} /></div>}
             <div>
-              <h2 id="customer-account-title">{profile ? t("Akun saya", "My account") : t("Masuk atau daftar", "Sign in or register")}</h2>
-              <p>{profile ? profile.email : t("Satu email untuk riwayat, alamat, dan reward", "One email for orders, addresses, and rewards")}</p>
+              <h2 id="customer-account-title">{profile ? t("Akun saya", "My account") : challenge ? t("Cek Emailmu", "Check Your Email") : t("Masuk / Daftar", "Sign In / Register")}</h2>
+              <p>{profile ? profile.email : challenge ? t("Masukkan Kode 6 Digit Dari Email.", "Enter The 6-Digit Code From Your Email.") : t("Gunakan Kode Dari Email Untuk Masuk.", "Sign In With A Code Sent To Your Email.")}</p>
             </div>
           </div>
           <button ref={profile ? firstRef : undefined} type="button" className="customer-icon-button" onClick={onClose} aria-label={t("Tutup akun", "Close account")}><X size={18} /></button>
         </header>
 
         {!profile ? (
-          <div className="customer-login">
-            <div className="customer-login-intro">
-              <div className="customer-login-intro-icon"><Mail size={21} /></div>
-              <div>
-                <strong>{t("Tanpa password, tetap aman", "Passwordless and secure")}</strong>
-                <p>{t("Email baru otomatis dibuatkan akun. Email lama langsung masuk ke akun yang sama setelah kode diverifikasi.", "A new email creates an account automatically. An existing email signs in to the same account after verification.")}</p>
-              </div>
-            </div>
-
-            <label className="customer-field" htmlFor="customer-email">
+          <form
+            className="customer-login"
+            noValidate
+            aria-busy={loading}
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!loading) void (challenge ? verifyCode() : sendCode());
+            }}
+          >
+            <label className="customer-field customer-email-field" htmlFor="customer-email">
               <span>Email</span>
-              <input ref={firstRef} id="customer-email" className="customer-input" type="email" autoComplete="email" value={email} disabled={Boolean(challenge)} onChange={(event) => setEmail(event.target.value)} placeholder="nama@email.com" />
+              <span className="customer-email-control">
+                <Mail size={18} aria-hidden="true" />
+                <input
+                  ref={firstRef}
+                  id="customer-email"
+                  className="customer-input"
+                  type="email"
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  value={email}
+                  disabled={Boolean(challenge) || loading}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="nama@email.com"
+                  aria-invalid={!challenge && Boolean(error)}
+                  aria-describedby={!challenge && error ? "customer-auth-error" : undefined}
+                />
+              </span>
             </label>
 
             {!challenge && featureFlags?.referral !== false && (
               <div className="customer-referral-box">
                 <div className="customer-referral-heading">
-                  <strong>{initialReferralCode ? t("Undangan referral ditemukan", "Referral invite found") : t("Punya kode referral?", "Have a referral code?")}</strong>
-                  <button type="button" className="customer-text-button" onClick={() => { setShowReferralInput((current) => !current); setError(""); }}>
-                    {showReferralInput ? t("Tutup", "Hide") : t("Masukkan kode", "Enter code")}
+                  <button
+                    type="button"
+                    className="customer-text-button customer-referral-toggle"
+                    aria-expanded={showReferralInput}
+                    aria-controls="customer-referral-fields"
+                    disabled={loading}
+                    onClick={() => {
+                      setShowReferralInput((current) => !current);
+                      setError("");
+                    }}
+                  >
+                    <span>
+                      {initialReferralCode
+                        ? t("Kode Undangan", "Invite Code")
+                        : t("Punya Kode Referral?", "Have A Referral Code?")}
+                    </span>
+                    <ChevronRight size={15} aria-hidden="true" />
                   </button>
                 </div>
                 {showReferralInput && (
-                  <input className="customer-input" value={referralCode} onChange={(event) => setReferralCode(normalizeReferralCode(event.target.value))} maxLength={10} autoCapitalize="characters" aria-label={t("Kode referral teman", "Friend's referral code")} placeholder="MG4EF1CF80" style={{ marginTop: 9, fontFamily: "'JetBrains Mono',monospace", letterSpacing: 1.2 }} />
+                  <div id="customer-referral-fields">
+                    <input
+                      className="customer-input customer-referral-input"
+                      value={referralCode}
+                      disabled={loading}
+                      onChange={(event) => setReferralCode(normalizeReferralCode(event.target.value))}
+                      maxLength={10}
+                      autoCapitalize="characters"
+                      aria-label={t("Kode referral teman", "Friend's referral code")}
+                      aria-describedby="customer-referral-hint"
+                      placeholder="MG4EF1CF80"
+                    />
+                    <small id="customer-referral-hint">
+                      {t("Opsional, Untuk Akun Baru.", "Optional, For New Accounts.")}
+                    </small>
+                  </div>
                 )}
-                <small>{initialReferralCode
-                  ? t("Kode dari tautan sudah terisi otomatis. Kamu masih bisa memeriksanya sebelum meminta OTP.", "The code from the link was filled automatically. You can review it before requesting an OTP.")
-                  : t("Opsional dan hanya dapat diterapkan saat akun baru pertama kali dibuat.", "Optional and available only when a new account is created for the first time.")}</small>
               </div>
             )}
 
@@ -437,25 +486,73 @@ export default function CustomerAccountModal({
               <>
                 <label className="customer-field" htmlFor="customer-otp">
                   <span>{t("Kode verifikasi", "Verification code")}</span>
-                  <input id="customer-otp" className="customer-input customer-otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))} placeholder="000000" aria-describedby="customer-otp-message" />
+                  <input
+                    ref={otpRef}
+                    id="customer-otp"
+                    className="customer-input customer-otp"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    value={code}
+                    disabled={loading}
+                    onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
+                    placeholder="000000"
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={
+                      error ? "customer-auth-error" : message ? "customer-otp-message" : undefined
+                    }
+                  />
                 </label>
                 <div className="customer-otp-actions">
-                  <span><Clock3 size={12} style={{ display: "inline", verticalAlign: -2, marginRight: 4 }} />{t("Berlaku 10 menit", "Valid for 10 minutes")}</span>
-                  <button type="button" className="customer-text-button" disabled={resendSeconds > 0 || loading} onClick={sendCode} style={{ opacity: resendSeconds > 0 ? .55 : 1 }}>
-                    {resendSeconds > 0 ? t(`Kirim ulang ${resendSeconds}d`, `Resend in ${resendSeconds}s`) : t("Kirim ulang kode", "Resend code")}
+                  <span>
+                    <Clock3 size={12} style={{ display: "inline", verticalAlign: -2, marginRight: 4 }} />
+                    {t("Berlaku 10 menit", "Valid for 10 minutes")}
+                  </span>
+                  <button
+                    type="button"
+                    className="customer-text-button"
+                    disabled={resendSeconds > 0 || loading}
+                    onClick={sendCode}
+                    style={{ opacity: resendSeconds > 0 ? 0.55 : 1 }}
+                  >
+                    {resendSeconds > 0
+                      ? t(`Kirim ulang ${resendSeconds}d`, `Resend in ${resendSeconds}s`)
+                      : t("Kirim ulang kode", "Resend code")}
                   </button>
                 </div>
               </>
             )}
 
-            {message && <p id="customer-otp-message" role="status" className="customer-feedback success">{message}</p>}
-            {error && <p role="alert" className="customer-feedback error">{error}</p>}
+            {message && (
+              <p id="customer-otp-message" role="status" className="customer-feedback success">
+                {message}
+              </p>
+            )}
+            {error && (
+              <p id="customer-auth-error" role="alert" className="customer-feedback error">
+                {error}
+              </p>
+            )}
 
-            <button type="button" disabled={loading} onClick={challenge ? verifyCode : sendCode} className="customer-primary-button">
-              {loading ? t("Memproses...", "Processing...") : challenge ? t("Verifikasi dan masuk", "Verify and sign in") : t("Kirim kode OTP", "Send OTP code")}
+            <button type="submit" disabled={loading} className="customer-primary-button">
+              {loading
+                ? t("Memproses...", "Processing...")
+                : challenge
+                  ? t("Verifikasi Dan Masuk", "Verify And Sign In")
+                  : t("Kirim Kode", "Send Code")}
+              {!loading && <ChevronRight size={17} aria-hidden="true" />}
             </button>
-            {challenge && <button type="button" onClick={resetEmail} className="customer-link-button">{t("Gunakan email lain", "Use another email")}</button>}
-          </div>
+            {challenge && (
+              <button
+                type="button"
+                disabled={loading}
+                onClick={resetEmail}
+                className="customer-link-button"
+              >
+                {t("Gunakan Email Lain", "Use Another Email")}
+              </button>
+            )}
+          </form>
         ) : (
           <>
             <div className="customer-profile-strip">

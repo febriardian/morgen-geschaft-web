@@ -1,4 +1,4 @@
-import { ArrowRight, Clock3, Zap } from "lucide-react";
+import { ArrowRight, Zap } from "lucide-react";
 import { useLocale } from "../../i18n/LocaleContext.jsx";
 import { countdownParts } from "./flashSaleUtils.js";
 import "./FlashSale.css";
@@ -31,13 +31,7 @@ export function FlashSaleBanner({ sale, remainingMs = 0, products = [], onBrowse
             <Zap size={23} />
           </span>
           <div>
-            <span className="flash-sale-eyebrow">
-              <Clock3 size={12} aria-hidden="true" />
-              {t("FLASH SALE SEDANG BERLANGSUNG", "FLASH SALE IS LIVE")}
-            </span>
-            <h2 id="flash-sale-home-title">
-              {title || t("Harga spesial terbatas", "Limited special prices")}
-            </h2>
+            <h2 id="flash-sale-home-title">{title || t("Flash sale", "Flash sale")}</h2>
             <p>
               {t(
                 `Diskon ${sale.discountPercent}% untuk ${sale.productIds?.length || 0} produk pilihan.`,

@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { ShoppingBag, Leaf, ChevronRight, ExternalLink, Bell, Package } from "lucide-react";
+import { Leaf, ChevronRight, Download, ShoppingBag, Heart, Search } from "lucide-react";
 import { SimpleBackHeader } from "../components/shared/Transitions.jsx";
 import { usePageMeta } from "../hooks/usePageMeta.js";
 import { returnToCapturedContext } from "../utils/navigation.js";
 import { useLocale } from "../i18n/LocaleContext.jsx";
 import { LanguageSwitcher } from "../components/shared/LanguageSwitcher.jsx";
+import "./InstallPage.css";
 
 // ---------- Main app ----------
 
@@ -494,294 +495,93 @@ const ANDROID_APK_URL = "/download/morgen-geschaft-v1.0.0.apk";
 export function InstallPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { locale, route } = useLocale();
+  const { t, route } = useLocale();
   usePageMeta(
-    locale === "en" ? "Download Android App" : "Download Aplikasi Android",
-    locale === "en"
-      ? "Download the official Morgen Geschäft Android APK."
-      : "Download APK Android resmi Morgen Geschäft."
+    t("Aplikasi Android", "Android App"),
+    t("Unduh APK Android Morgen Gesch\u00e4ft.", "Download the Morgen Gesch\u00e4ft Android APK.")
   );
-
-  const handleDownloadApk = () => {
-    window.location.assign(ANDROID_APK_URL);
-  };
 
   const handleBackFromInstall = () => {
     returnToCapturedContext(navigate, location.state, "install-app");
   };
 
   return (
-    <div
-      style={{ fontFamily: "'Work Sans', sans-serif", background: "#F6F1E7", minHeight: "100vh" }}
-    >
-      <link
-        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&display=swap"
-        rel="stylesheet"
-      />
-      <style>{`
-        .install-page-card{border-radius:18px;overflow:hidden}
-        .install-page-preview{border-radius:16px;overflow:hidden}
-        .install-page-badge{border-radius:8px}
-        .install-page-action-btn{border-radius:10px}
-        .install-page-feature{border-radius:12px}
-        .install-page-brand-logo{border-radius:14px}
-        @media(max-width:900px){
-          .install-page-card{display:block!important;max-width:520px!important;margin:0 auto!important;padding:26px!important;text-align:center!important}
-          .install-page-copy{width:100%!important;margin-bottom:22px!important;text-align:center!important}
-          .install-page-card h1{max-width:100%!important;margin-left:auto!important;margin-right:auto!important}
-          .install-page-card p{max-width:100%!important;margin-left:auto!important;margin-right:auto!important}
-          .install-page-badges{justify-content:center!important}
-          .install-page-actions{display:flex!important;flex-direction:column!important;gap:10px!important;width:100%!important}
-          .install-page-actions button{width:100%!important;justify-content:center!important}
-          .install-page-preview{width:100%!important;text-align:left!important;box-shadow:0 14px 34px rgba(22,43,69,.055)!important}
-        }
-        @media(max-width:480px){
-          .install-page-card{padding:22px!important;border-radius:16px!important}
-          .install-page-card h1{font-size:32px!important;line-height:1.08!important}
-          .install-page-preview{border-radius:14px!important;padding:14px!important}
-          .install-page-feature{border-radius:11px!important}
-        }
-      `}</style>
-
-      {/* Header */}
+    <div className="install-page">
       <SimpleBackHeader onBack={handleBackFromInstall} />
-
-      {/* Content */}
-      <div style={{ maxWidth: "900px", margin: "0 auto", padding: "42px 24px 56px" }}>
-        <div
-          style={{
-            background: "linear-gradient(135deg, #FFF8ED 0%, #F6F1E7 52%, #EEF2E8 100%)",
-            border: "1px solid rgba(245,154,26,.22)",
-            boxShadow: "0 22px 70px rgba(22,43,69,.07)",
-            padding: "clamp(24px, 4vw, 42px)",
-            display: "grid",
-            gridTemplateColumns: "minmax(0, 1.05fr) minmax(220px, .75fr)",
-            gap: "28px",
-            alignItems: "center",
-          }}
-          className="install-premium-card install-page-card"
-        >
-          <div className="install-page-copy" style={{ textAlign: "left" }}>
-            <p
-              style={{
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: "10px",
-                color: "#F59A1A",
-                letterSpacing: ".12em",
-                marginBottom: "10px",
-              }}
-            >
-              APP EXPERIENCE
-            </p>
-            <h1
-              style={{
-                fontFamily: "'Fraunces', serif",
-                fontSize: "clamp(30px, 4vw, 44px)",
-                color: "#162B45",
-                lineHeight: 1.08,
-                marginBottom: "14px",
-              }}
-            >
-              Download Morgen Geschäft
-            </h1>
-            <p
-              style={{
-                fontSize: "15px",
-                color: "#6B6558",
-                lineHeight: 1.75,
-                maxWidth: "540px",
-                marginBottom: "24px",
-              }}
-            >
-              Download aplikasi Android Morgen Geschäft, lalu buka file APK yang selesai diunduh
-              untuk melanjutkan pemasangan di HP.
-            </p>
-
-            <div
-              className="install-page-badges"
-              style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginBottom: "26px" }}
-            >
-              {["Cepat dibuka", "Ringan", "Gratis", "Praktis"].map((item) => (
-                <span
-                  key={item}
-                  className="install-page-badge"
-                  style={{
-                    fontFamily: "'JetBrains Mono', monospace",
-                    fontSize: "10px",
-                    color: "#173B5E",
-                    border: "1px solid rgba(23,59,94,.14)",
-                    background: "rgba(255,255,255,.58)",
-                    padding: "6px 9px",
-                    borderRadius: "8px",
-                  }}
-                >
-                  {item}
-                </span>
-              ))}
-            </div>
-
-            <div
-              className="install-page-actions"
-              style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}
-            >
-              <button
-                className="premium-primary-btn install-page-action-btn"
-                onClick={handleDownloadApk}
-                style={{
-                  background: "#1F2E22",
-                  color: "#F6F1E7",
-                  fontFamily: "'Work Sans', sans-serif",
-                  fontSize: "14px",
-                  fontWeight: 600,
-                  padding: "13px 24px",
-                  border: "none",
-                  borderRadius: "10px",
-                  cursor: "pointer",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "8px",
-                }}
-              >
-                <ShoppingBag size={16} /> Download APK Android
-              </button>
-
-              <button
-                className="install-page-action-btn"
-                onClick={() =>
-                  navigate(route("home"), {
-                    state: { restoreSection: "katalog", returnTransition: "home" },
-                  })
-                }
-                style={{
-                  background: "rgba(255,255,255,.48)",
-                  color: "#162B45",
-                  fontFamily: "'Work Sans', sans-serif",
-                  fontSize: "13px",
-                  fontWeight: 600,
-                  padding: "12px 20px",
-                  border: "1px solid #D7D0BF",
-                  borderRadius: "10px",
-                  cursor: "pointer",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "6px",
-                }}
-              >
-                Langsung Belanja <ChevronRight size={14} />
-              </button>
-            </div>
+      <main className="install-page-layout">
+        <section className="install-page-copy" aria-labelledby="install-title">
+          <div className="install-app-identity">
+            <img src="/photos/logo-512.webp" alt="" width="56" height="56" />
+            <span>
+              Android <span aria-hidden="true">/</span> v1.0.0
+            </span>
           </div>
-
-          <div
-            className="install-page-preview"
-            style={{
-              background: "rgba(255,255,255,.55)",
-              border: "1px solid rgba(227,220,201,.9)",
-              padding: "18px",
-              borderRadius: "16px",
-              boxShadow: "0 18px 48px rgba(22,43,69,.07)",
-            }}
-          >
-            <div
-              style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "18px" }}
+          <h1 id="install-title">
+            Morgen Geschäft<span>{t("Untuk Android", "For Android")}</span>
+          </h1>
+          <p>
+            {t(
+              "Buka Katalog Dan Cek Pesanan Dari Ponselmu.",
+              "Browse Products And Check Orders On Your Phone."
+            )}
+          </p>
+          <div className="install-page-actions">
+            <a className="install-download-link" href={ANDROID_APK_URL}>
+              <Download size={18} aria-hidden="true" />
+              {t("Unduh APK", "Download APK")}
+            </a>
+            <button
+              type="button"
+              className="install-catalog-link"
+              onClick={() =>
+                navigate(route("home"), {
+                  state: { restoreSection: "katalog", returnTransition: "home" },
+                })
+              }
             >
-              <img
-                className="install-page-brand-logo"
-                src="/photos/logo-512.webp"
-                alt="Logo"
-                style={{
-                  width: "52px",
-                  height: "52px",
-                  borderRadius: "14px",
-                  boxShadow: "0 10px 24px rgba(22,43,69,.08)",
-                }}
-              />
-              <div>
-                <p
-                  style={{
-                    fontFamily: "'Fraunces', serif",
-                    fontSize: "18px",
-                    color: "#162B45",
-                    marginBottom: "2px",
-                  }}
-                >
-                  Morgen Geschäft
-                </p>
-                <p style={{ fontSize: "12px", color: "#6B6558" }}>Belanja skincare lebih praktis</p>
+              {t("Buka Katalog", "Browse Catalog")}
+              <ChevronRight size={16} aria-hidden="true" />
+            </button>
+          </div>
+          <section className="install-steps" aria-labelledby="install-steps-title">
+            <h2 id="install-steps-title">{t("Cara Pasang", "How To Install")}</h2>
+            <ol>
+              <li>{t("Unduh File APK.", "Download The APK File.")}</li>
+              <li>{t("Buka File Di Folder Unduhan.", "Open It In Your Downloads Folder.")}</li>
+              <li>
+                {t("Ikuti Petunjuk Pemasangan Android.", "Follow The Android Installation Steps.")}
+              </li>
+            </ol>
+          </section>
+        </section>
+
+        <div className="install-device-stage" aria-hidden="true">
+          <div className="install-device">
+            <div className="install-device-speaker" />
+            <div className="install-device-screen">
+              <div className="install-device-brand">
+                <img src="/photos/logo-512.webp" alt="" width="32" height="32" />
+                <span>Morgen Geschäft</span>
+              </div>
+              <div className="install-device-heading">
+                <span>{t("Katalog", "Catalog")}</span>
+                <Search size={16} />
+              </div>
+              <div className="install-device-products">
+                <img src="/hero/product-6-640.webp" alt="" decoding="async" />
+                <img src="/hero/product-55-640.webp" alt="" decoding="async" />
+                <img src="/hero/product-80-640.webp" alt="" decoding="async" />
+              </div>
+              <div className="install-device-nav">
+                <ShoppingBag size={18} />
+                <span>{t("Katalog", "Catalog")}</span>
+                <Heart size={18} />
               </div>
             </div>
-
-            <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "10px" }}>
-              {[
-                {
-                  icon: <ExternalLink size={17} />,
-                  title: "Akses cepat",
-                  desc: "Buka toko dari layar utama.",
-                },
-                {
-                  icon: <Bell size={17} />,
-                  title: "Info penting",
-                  desc: "Promo dan update produk seperlunya.",
-                },
-                {
-                  icon: <Package size={17} />,
-                  title: "Pesanan mudah",
-                  desc: "Lebih cepat kembali cek katalog dan pesanan.",
-                },
-              ].map((f) => (
-                <div
-                  key={f.title}
-                  className="premium-install-feature install-page-feature"
-                  style={{
-                    display: "flex",
-                    gap: "12px",
-                    alignItems: "flex-start",
-                    background: "rgba(246,241,231,.78)",
-                    border: "1px solid #E3DCC9",
-                    borderRadius: "12px",
-                    padding: "13px",
-                  }}
-                >
-                  <span
-                    className="premium-install-icon"
-                    style={{
-                      width: "34px",
-                      height: "34px",
-                      borderRadius: "12px",
-                      background:
-                        "linear-gradient(135deg, rgba(245,154,26,.16), rgba(23,59,94,.08))",
-                      border: "1px solid rgba(245,154,26,.22)",
-                      color: "#F59A1A",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      flexShrink: 0,
-                      boxShadow: "0 8px 20px rgba(22,43,69,.055)",
-                    }}
-                  >
-                    {f.icon}
-                  </span>
-                  <div>
-                    <p
-                      style={{
-                        fontSize: "13px",
-                        fontWeight: 600,
-                        color: "#162B45",
-                        marginBottom: "2px",
-                      }}
-                    >
-                      {f.title}
-                    </p>
-                    <p style={{ fontSize: "12px", color: "#6B6558", lineHeight: 1.5 }}>{f.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <div className="install-device-handle" />
           </div>
         </div>
-      </div>
-
+      </main>
     </div>
   );
 }

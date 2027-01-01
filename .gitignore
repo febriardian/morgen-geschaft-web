@@ -2,14 +2,26 @@
 **/node_modules/
 **/dist/
 **/.vite/
-coverage/
+**/coverage/
+**/playwright-report/
+**/test-results/
+**/.firebase/
 
 # Local environment and secrets
 **/.env
 **/.env.*
 !**/.env.example
+**/*service-account*.json
+**/*serviceAccount*.json
+**/credentials.json
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Runtime data
+backend/uploads/
+**/.rate-limiter-state.json
 backend/storage/logs/*
 !backend/storage/logs/.gitkeep
 backend/storage/uploads/*
@@ -42,6 +54,14 @@ storage/uploads/
 backend/storage/backups/
 public-update.zip
 morgen-hosting.zip
+
+# Packaged releases
 *.zip
 *.apk
+
+# PDK managed runs and local authorization
+/.pdk-artifacts/
+/.pdk/local.json
+
+# Android app bundles
 *.aab

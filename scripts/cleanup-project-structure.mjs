@@ -573,9 +573,16 @@ async function updateReferencesAndIgnores() {
     return next;
   });
 
-  await replaceText("docs/README.md", [
+  await replaceText("docs/infrastructure/SETUP.md", [
     ["pm2 start ecosystem.config.cjs", "pm2 start config/ecosystem.config.cjs"],
     ["ExecStart=/usr/bin/node server.js", "ExecStart=/usr/bin/node src/server.js"],
+  ]);
+
+  await replaceText("infra/nginx/morgen.conf", [
+    ["/var/www/morgen/backend/uploads/", "/var/www/morgen/backend/storage/uploads/"],
+  ]);
+  await replaceText("operations/nginx/morgen.conf", [
+    ["/var/www/morgen/backend/uploads/", "/var/www/morgen/backend/storage/uploads/"],
   ]);
 
   await transformText("scripts/generate-project-tree.mjs", (original) => original

@@ -3,7 +3,7 @@ import { ShoppingBag, Plus, Lock, Pencil, Trash2, ExternalLink, Star, Bell, Tag,
 import { collection, deleteDoc, doc, setDoc, onSnapshot } from "firebase/firestore";
 import { CATEGORIES } from "../../config/constants.js";
 import { PRODUCTS_SEED } from "../../config/seedData.js";
-import { ProductQRModal } from "../catalog/Catalog.jsx";
+import { ProductQRModal } from "../catalog/ProductQRModal.jsx";
 import { addNotification, db } from "../../services/firebase.js";
 import { assertAdminAccess, auth } from "../../services/firebaseAuth.js";
 import { adminDateLabel, formatIDR, generateQRUrl, resolveProductImage } from "../../utils/general.js";

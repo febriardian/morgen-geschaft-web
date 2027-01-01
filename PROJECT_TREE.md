@@ -2,9 +2,9 @@
 
 Dokumen ini dibuat otomatis untuk membantu memantau perubahan struktur project.
 
-- Terakhir diperbarui: `2026-08-29T12:42:04.418Z`
-- Jumlah file yang dipantau: **350**
-- Jumlah folder yang ditampilkan: **57**
+- Terakhir diperbarui: `2027-01-01T04:03:51.444Z`
+- Jumlah file yang dipantau: **450**
+- Jumlah folder yang ditampilkan: **63**
 - Folder runtime, dependency, build, backup, log, upload, cache, serta file rahasia `.env` tidak ditampilkan.
 - Folder `frontend/photos` diringkas pada tree, tetapi seluruh file gambarnya tetap dipantau oleh snapshot.
 
@@ -21,6 +21,28 @@ Morgen Geschaft Project/
 │   │   └── ci.yml
 │   ├── dependabot.yml
 │   └── PULL_REQUEST_TEMPLATE.md
+├── .pdk/
+│   ├── runtime/
+│   │   ├── artifacts.mjs
+│   │   └── fs-safe.mjs
+│   ├── standards/
+│   │   ├── ai-efficiency.md
+│   │   ├── architecture.md
+│   │   ├── artifacts.md
+│   │   ├── code-quality.md
+│   │   ├── database.md
+│   │   ├── deployment.md
+│   │   ├── documentation.md
+│   │   ├── git.md
+│   │   ├── index.md
+│   │   ├── performance.md
+│   │   ├── security.md
+│   │   └── testing.md
+│   ├── artifacts.json
+│   ├── artifacts.mjs
+│   ├── project.json
+│   ├── rules.md
+│   └── stack.md
 ├── assets/
 │   └── logo.webp
 ├── backend/
@@ -93,6 +115,7 @@ Morgen Geschaft Project/
 │   │   │   ├── security.js
 │   │   │   └── webhookIp.js
 │   │   └── server.js
+│   ├── storage/
 │   ├── tests/
 │   │   ├── checkout.test.js
 │   │   ├── cloudinary.test.js
@@ -114,8 +137,18 @@ Morgen Geschaft Project/
 │   └── package.json
 ├── docs/
 │   ├── frontend/
+│   │   └── SEO.md
 │   ├── infrastructure/
-│   └── README.md
+│   │   ├── LOCAL_SETUP.md
+│   │   ├── RUMAHWEB_DEPLOY.md
+│   │   └── SETUP.md
+│   ├── CODE_STRUCTURE_AUDIT.md
+│   ├── EMAIL.md
+│   ├── GESA.md
+│   ├── README.md
+│   ├── ROADMAP.md
+│   ├── SEBELUM_DEPLOY.md
+│   └── SESUDAH_DEPLOY.md
 ├── firebase/
 │   ├── firestore.indexes.json
 │   └── firestore.rules
@@ -222,7 +255,8 @@ Morgen Geschaft Project/
 │   │   │   │   ├── NotificationPanel.jsx
 │   │   │   │   ├── StandaloneStoreFooter.jsx
 │   │   │   │   ├── StoreFooter.jsx
-│   │   │   │   └── StoreHeader.jsx
+│   │   │   │   ├── StoreHeader.jsx
+│   │   │   │   └── StoreNavigation.test.jsx
 │   │   │   └── shared/
 │   │   │       ├── ErrorBoundaries.jsx
 │   │   │       ├── LanguageSwitcher.jsx
@@ -241,6 +275,7 @@ Morgen Geschaft Project/
 │   │   │   │   ├── AdminOrdersTab.jsx
 │   │   │   │   ├── AdminPanel.jsx
 │   │   │   │   ├── AdminPushTab.jsx
+│   │   │   │   ├── AdminReturnsTab.css
 │   │   │   │   ├── AdminReturnsTab.jsx
 │   │   │   │   ├── AdminReviewsTab.jsx
 │   │   │   │   ├── adminShared.jsx
@@ -249,17 +284,57 @@ Morgen Geschaft Project/
 │   │   │   │   ├── AdminStockNotifyTab.jsx
 │   │   │   │   └── adminUtils.js
 │   │   │   ├── auth/
+│   │   │   │   ├── CustomerAccountModal.css
 │   │   │   │   ├── CustomerAccountModal.jsx
+│   │   │   │   ├── CustomerAccountModal.test.jsx
 │   │   │   │   └── LoginModal.jsx
 │   │   │   ├── blog/
+│   │   │   │   ├── ArticleList.css
+│   │   │   │   ├── ArticleListCard.jsx
 │   │   │   │   ├── Blog.jsx
-│   │   │   │   └── BlogEditorialCard.jsx
+│   │   │   │   ├── BlogEditorialCard.jsx
+│   │   │   │   └── BlogEditorialCard.test.jsx
 │   │   │   ├── cart/
 │   │   │   │   └── Cart.jsx
 │   │   │   ├── catalog/
-│   │   │   │   └── Catalog.jsx
+│   │   │   │   ├── BackInStockNotify.jsx
+│   │   │   │   ├── Catalog.css
+│   │   │   │   ├── Catalog.jsx
+│   │   │   │   ├── Catalog.test.jsx
+│   │   │   │   ├── CatalogFilters.jsx
+│   │   │   │   ├── ProductCard.jsx
+│   │   │   │   ├── ProductDetailPage.css
+│   │   │   │   ├── ProductDetailPage.jsx
+│   │   │   │   ├── ProductDetailPage.test.jsx
+│   │   │   │   ├── productDetails.js
+│   │   │   │   ├── ProductQRModal.jsx
+│   │   │   │   ├── ProductReviews.css
+│   │   │   │   ├── ProductReviews.jsx
+│   │   │   │   ├── ProductReviews.test.jsx
+│   │   │   │   ├── SearchDropdown.jsx
+│   │   │   │   ├── useCatalogProducts.js
+│   │   │   │   └── useCatalogProducts.test.js
 │   │   │   ├── checkout/
-│   │   │   │   └── CheckoutModal.jsx
+│   │   │   │   ├── CheckoutChannelStep.jsx
+│   │   │   │   ├── CheckoutContactFields.jsx
+│   │   │   │   ├── CheckoutDiscounts.jsx
+│   │   │   │   ├── CheckoutEntryState.jsx
+│   │   │   │   ├── CheckoutModal.css
+│   │   │   │   ├── CheckoutModal.jsx
+│   │   │   │   ├── CheckoutModal.test.jsx
+│   │   │   │   ├── CheckoutPaymentReceipt.jsx
+│   │   │   │   ├── CheckoutPaymentStatus.jsx
+│   │   │   │   ├── CheckoutRewards.jsx
+│   │   │   │   ├── CheckoutShippingOptions.jsx
+│   │   │   │   ├── CheckoutShippingStep.jsx
+│   │   │   │   ├── CheckoutSummaryStep.jsx
+│   │   │   │   ├── checkoutTransaction.js
+│   │   │   │   ├── useCheckoutCustomer.js
+│   │   │   │   ├── useCheckoutCustomer.test.js
+│   │   │   │   ├── useCheckoutDiscounts.js
+│   │   │   │   ├── useCheckoutPayment.js
+│   │   │   │   ├── useCheckoutShipping.js
+│   │   │   │   └── useCheckoutShipping.test.js
 │   │   │   ├── flashSale/
 │   │   │   │   ├── FlashSale.css
 │   │   │   │   ├── FlashSaleBanner.jsx
@@ -267,17 +342,27 @@ Morgen Geschaft Project/
 │   │   │   │   ├── flashSaleUtils.js
 │   │   │   │   └── flashSaleUtils.test.js
 │   │   │   ├── home/
+│   │   │   │   ├── FaqPageView.css
+│   │   │   │   ├── FaqPageView.jsx
+│   │   │   │   ├── FaqSection.test.jsx
 │   │   │   │   ├── HeroSection.restore.test.jsx
 │   │   │   │   ├── HomeContent.jsx
-│   │   │   │   └── HomeSections.jsx
+│   │   │   │   ├── HomeSections.jsx
+│   │   │   │   ├── MarketplaceBanner.css
+│   │   │   │   ├── MarketplaceBanner.jsx
+│   │   │   │   └── MarketplaceBanner.test.jsx
 │   │   │   ├── orders/
+│   │   │   │   ├── ReturnRequestPanel.css
 │   │   │   │   ├── ReturnRequestPanel.jsx
 │   │   │   │   ├── ReturnRequestPanel.test.jsx
 │   │   │   │   ├── returnUtils.js
 │   │   │   │   ├── returnUtils.test.js
 │   │   │   │   └── TrackOrderSection.jsx
 │   │   │   ├── reviews/
-│   │   │   │   └── Reviews.jsx
+│   │   │   │   ├── ReviewForm.jsx
+│   │   │   │   ├── Reviews.css
+│   │   │   │   ├── Reviews.jsx
+│   │   │   │   └── Reviews.test.jsx
 │   │   │   └── skinQuiz/
 │   │   │       ├── SkinQuizBanner.jsx
 │   │   │       ├── skinQuizData.js
@@ -298,13 +383,24 @@ Morgen Geschaft Project/
 │   │   │   ├── usePageMeta.js
 │   │   │   ├── usePageRouteTransition.js
 │   │   │   ├── usePaymentCountdown.js
+│   │   │   ├── useStorefrontDialogs.jsx
+│   │   │   ├── useStorefrontDialogs.test.jsx
 │   │   │   ├── useStorefrontEffects.js
 │   │   │   └── useStorefrontNavigation.js
 │   │   ├── i18n/
+│   │   │   ├── translations/
+│   │   │   │   ├── ui.en.js
+│   │   │   │   └── uiExtra.en.js
 │   │   │   ├── locale.js
 │   │   │   ├── locale.test.js
-│   │   │   └── LocaleContext.jsx
+│   │   │   ├── localeContent.js
+│   │   │   ├── LocaleContext.jsx
+│   │   │   ├── localeRecords.js
+│   │   │   ├── localeRouting.js
+│   │   │   └── localeUiText.js
 │   │   ├── pages/
+│   │   │   ├── InstallPage.css
+│   │   │   ├── InstallPage.test.jsx
 │   │   │   └── StaticPages.jsx
 │   │   ├── services/
 │   │   │   ├── analytics.js
@@ -351,6 +447,8 @@ Morgen Geschaft Project/
 │   └── vitest.config.js
 ├── infra/
 │   ├── nginx/
+│   │   ├── morgen.conf
+│   │   └── nginx.local.conf
 │   └── scripts/
 │       ├── firestore-backup.ps1
 │       ├── firestore-backup.sh
@@ -362,8 +460,12 @@ Morgen Geschaft Project/
 │       ├── run-firestore-backup-hidden.vbs
 │       ├── run-firestore-backup.ps1
 │       ├── run-health-monitor-hidden.vbs
+│       ├── start-nginx-local.ps1
+│       ├── stop-nginx-local.ps1
 │       └── sync-backup-to-external.ps1
 ├── scripts/
+│   ├── tests/
+│   │   └── pdk-artifacts.test.mjs
 │   ├── audit-sensitive-files.mjs
 │   ├── cleanup-project-structure.mjs
 │   ├── create-public-update.ps1
@@ -376,16 +478,20 @@ Morgen Geschaft Project/
 │   ├── restart-pm2-backend.ps1
 │   ├── scan-production-log.mjs
 │   ├── synthetic-storefront.mjs
+│   ├── test.mjs
 │   ├── verify-local-api.mjs
 │   ├── verify-production.mjs
 │   └── verify-public-content-routes.mjs
+├── .editorconfig
 ├── .firebaserc
+├── .git
 ├── .gitattributes
 ├── .gitignore
 ├── .nvmrc
 ├── .prettierignore
 ├── .prettierrc.json
 ├── .project-tree.json
+├── AGENTS.md
 ├── CHANGELOG.md
 ├── CODE_OF_CONDUCT.md
 ├── eslint.config.mjs

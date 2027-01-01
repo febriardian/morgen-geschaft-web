@@ -1,7 +1,7 @@
 import { useRef, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ShoppingBag, Heart, Bell, LogOut, UserRound } from "lucide-react";
-import { SearchDropdown } from "../../features/catalog/Catalog.jsx";
+import { SearchDropdown } from "../../features/catalog/SearchDropdown.jsx";
 import { DesktopNav } from "./DesktopNav.jsx";
 import { NotificationPanel } from "./NotificationPanel.jsx";
 import { LanguageSwitcher } from "../shared/LanguageSwitcher.jsx";

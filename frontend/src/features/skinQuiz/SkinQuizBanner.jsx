@@ -13,14 +13,11 @@ export function SkinQuizBanner({ onStart }) {
             <Sparkles size={23} />
           </div>
           <div>
-            <span>{t("PILIH DENGAN LEBIH MUDAH", "CHOOSE WITH MORE CONFIDENCE")}</span>
-            <h2 id="skin-quiz-home-title">
-              {t("Kenali kecenderungan tipe kulitmu", "Explore your likely skin type")}
-            </h2>
+            <h2 id="skin-quiz-home-title">{t("Kuis tipe kulit", "Skin type quiz")}</h2>
             <p>
               {t(
-                "Jawab 5 pertanyaan singkat untuk mendapatkan hingga 3 rekomendasi dari produk yang sedang tersedia.",
-                "Answer 5 short questions to get up to 3 recommendations from products currently available."
+                "Jawab 5 pertanyaan untuk melihat perkiraan tipe kulit dan hingga 3 rekomendasi produk.",
+                "Answer 5 questions for an estimate of your skin type and up to 3 product suggestions."
               )}
             </p>
           </div>

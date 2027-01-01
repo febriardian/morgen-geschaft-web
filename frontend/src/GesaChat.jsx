@@ -28,8 +28,8 @@ function TypingDots() {
 export default function GesaChat({ compact = false, locale = "id" }) {
   const isEnglish = locale === "en";
   const greeting = isEnglish
-    ? "Hello! I’m GESA, Morgen Geschäft virtual assistant. How can I help you today?"
-    : "Halo! Saya GESA, asisten virtual Morgen Geschäft. Ada yang bisa saya bantu hari ini?";
+    ? "I'm GESA, Morgen Geschäft's virtual assistant. Ask me about products or orders."
+    : "Saya GESA, asisten virtual Morgen Geschäft. Tanyakan soal produk atau pesanan di sini.";
   const [open, setOpen] = useState(false);
   const [triggerHovered, setTriggerHovered] = useState(false);
   const [input, setInput] = useState("");
@@ -84,15 +84,15 @@ export default function GesaChat({ compact = false, locale = "id" }) {
       const isConfigurationError = err.status === 503 || /belum dikonfigurasi|not configured|api key/i.test(err.message || "");
       let errorText;
       if (isEnglish) {
-        if (isTimeout) errorText = "GESA is taking longer than usual. Try again or contact Customer Service on WhatsApp 🙏";
-        else if (isRateLimit) errorText = "GESA is busy right now. Wait a moment and try again, or contact Customer Service on WhatsApp 🙏";
-        else if (isConfigurationError) errorText = "GESA is temporarily unavailable because the assistant server is not ready. Please contact Customer Service on WhatsApp 🙏";
-        else errorText = "GESA could not reach the server. Make sure the Morgen backend is running, then try again or contact Customer Service on WhatsApp 🙏";
+        if (isTimeout) errorText = "GESA has not responded. Try again or contact us on WhatsApp.";
+        else if (isRateLimit) errorText = "Too many messages. Wait a moment or contact us on WhatsApp.";
+        else if (isConfigurationError) errorText = "Chat is unavailable. Contact us on WhatsApp.";
+        else errorText = "Could not connect to chat. Try again or contact us on WhatsApp.";
       } else {
-        if (isTimeout) errorText = "GESA butuh waktu lebih lama dari biasanya. Coba lagi atau langsung chat CS via WhatsApp 🙏";
-        else if (isRateLimit) errorText = "GESA sedang ramai. Tunggu sebentar lalu coba lagi, atau hubungi CS via WhatsApp 🙏";
-        else if (isConfigurationError) errorText = "GESA sementara belum tersedia karena server asisten belum siap. Hubungi CS via WhatsApp untuk bantuan 🙏";
-        else errorText = "GESA belum dapat terhubung ke server. Pastikan backend Morgen sedang berjalan, lalu coba lagi atau hubungi CS via WhatsApp 🙏";
+        if (isTimeout) errorText = "GESA belum merespons. Coba lagi atau hubungi kami lewat WhatsApp.";
+        else if (isRateLimit) errorText = "Pesan terlalu banyak. Tunggu sebentar atau hubungi kami lewat WhatsApp.";
+        else if (isConfigurationError) errorText = "Chat sedang tidak tersedia. Hubungi kami lewat WhatsApp.";
+        else errorText = "Chat tidak terhubung. Coba lagi atau hubungi kami lewat WhatsApp.";
       }
       console.error("GESA error:", err.message || err.name);
       setMessages((prev) => [...prev, { role: "model", text: errorText, _retry: userMsg.trim(), _isError: true, ts: Date.now() }]);

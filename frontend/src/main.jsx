@@ -16,6 +16,7 @@ import {
   routePath,
 } from "./i18n/locale.js";
 import { scheduleErrorMonitoring } from "./services/errorMonitoring.js";
+import { StorefrontDialogProvider, useStorefrontDialogs } from "./hooks/useStorefrontDialogs.jsx";
 
 const BlogListPage = React.lazy(() =>
   import("./features/blog/Blog.jsx").then((module) => ({ default: module.BlogListPage }))
@@ -85,13 +86,21 @@ function LegacyRedirect({ routeKey }) {
 }
 
 function LocalizedRoutes() {
+  const location = useLocation();
+  const { backgroundLocation } = useStorefrontDialogs();
   return (
     <Suspense fallback={<RouteFallback />}>
-      <Routes>
+      <Routes location={backgroundLocation || location}>
         <Route path="/" element={<RootRedirect />} />
 
         <Route path="/id" element={<App />} />
         <Route path="/en" element={<App />} />
+        <Route path="/id/akun" element={<App />} />
+        <Route path="/en/account" element={<App />} />
+        <Route path="/id/checkout" element={<App />} />
+        <Route path="/en/checkout" element={<App />} />
+        <Route path="/id/admin" element={<App />} />
+        <Route path="/en/admin" element={<App />} />
         <Route path="/id/produk/:id" element={<App />} />
         <Route path="/en/product/:id" element={<App />} />
 
@@ -126,6 +135,10 @@ function LocalizedRoutes() {
         <Route path="/katalog" element={<LegacyRedirect routeKey="catalog" />} />
         <Route path="/katalog/:category" element={<LegacyRedirect routeKey="catalog" />} />
         <Route path="/ulasan" element={<LegacyRedirect routeKey="reviews" />} />
+        <Route path="/akun" element={<LegacyRedirect routeKey="account" />} />
+        <Route path="/account" element={<LegacyRedirect routeKey="account" />} />
+        <Route path="/checkout" element={<LegacyRedirect routeKey="checkout" />} />
+        <Route path="/admin" element={<LegacyRedirect routeKey="admin" />} />
         <Route path="/faq" element={<LegacyRedirect routeKey="faq" />} />
         <Route path="/kuis-tipe-kulit" element={<LegacyRedirect routeKey="skinQuiz" />} />
         <Route path="/blog" element={<LegacyRedirect routeKey="blog" />} />
@@ -163,7 +176,9 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     <BrowserRouter>
       <LocaleProvider>
         <ErrorBoundary>
-          <LocalizedRoutes />
+          <StorefrontDialogProvider>
+            <LocalizedRoutes />
+          </StorefrontDialogProvider>
         </ErrorBoundary>
       </LocaleProvider>
     </BrowserRouter>
