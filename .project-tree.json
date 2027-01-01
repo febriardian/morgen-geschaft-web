@@ -1040,12 +1040,12 @@
     "sha256": "018e59a8bac55502fa03ac0a9876c0fd1c6bc0b8d5d9e8f80617c945ff8d1ff1"
   },
   "frontend/src/features/auth/LoginModal.jsx": {
-    "size": 19651,
-    "sha256": "34e09f0e314dde5c9fe0361689997d36bea90bc01a9f98f4eace9c53c765b604"
+    "size": 19951,
+    "sha256": "21213ea773b2979921d494d9bd0b82d03d7fb6edd22d91b1d1770f250dc837a1"
   },
   "frontend/src/features/auth/LoginModal.test.jsx": {
-    "size": 3568,
-    "sha256": "7af339c33a001b3ece6ccf37ea890cdf7983db3004695b9aea730e21a9ae90c2"
+    "size": 4447,
+    "sha256": "274f3b136551a932b88cffe43094c46640053a2535175fe92bbc863a50d387c2"
   },
   "frontend/src/features/blog/ArticleList.css": {
     "size": 3931,
@@ -1264,8 +1264,8 @@
     "sha256": "7f0a8a639497160dca8371b34baabeabca9f7035d3f90473073425598d964b22"
   },
   "frontend/src/features/home/HomeSections.jsx": {
-    "size": 25346,
-    "sha256": "6c8325f87923fb1888266451eff6a54749eaf1484b5995743e9a5c0664045979"
+    "size": 25418,
+    "sha256": "1098d660ab4c8bc9b2d8509f40d01cef10b630a2303d84e61ac3f1ad22d4b0ea"
   },
   "frontend/src/features/home/MarketplaceBanner.css": {
     "size": 2710,
@@ -1572,16 +1572,16 @@
     "sha256": "381b3a7b9d9f7430a284e767da47b6d606f6814225eff269f2ead5b98bdaa352"
   },
   "frontend/src/App.jsx": {
-    "size": 35199,
-    "sha256": "e2075bcf9129c1067ed6734320c2b3e2d2c056047cd858e63c50d3c5b82bbbf0"
+    "size": 35158,
+    "sha256": "94a1682e90c308472b24537c4f42c3dc9046162eba0c047b8631d91e02edfea4"
   },
   "frontend/src/GesaChat.jsx": {
     "size": 16502,
     "sha256": "a19d11fd226d4cffe21eca4af6c64be92fb7fef96d33cb58703e09eb0fca92c1"
   },
   "frontend/src/index.css": {
-    "size": 11523,
-    "sha256": "4e100bceeba416e5a297e62eb642208dc547b588afb2e9fe888f77c53e7b9a38"
+    "size": 12087,
+    "sha256": "b0076855539ab9c7efed479eb39ff7c603e2f7bfe77c192cd68f637dc9278665"
   },
   "frontend/src/main.jsx": {
     "size": 7473,

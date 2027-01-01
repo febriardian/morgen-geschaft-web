@@ -3,19 +3,37 @@
 @import "tailwindcss/utilities";
 
 .faq-help-row {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
   margin-top: 28px;
-  padding-top: 22px;
-  border-top: 1px solid #e3dcc9;
+  padding: 22px 24px;
+  border: 1px solid rgba(245, 154, 26, .52);
+  border-radius: 16px;
+  background: linear-gradient(118deg, #fff8ed 0%, #f6f1e7 72%, rgba(245, 154, 26, .16) 100%);
+  box-shadow: 0 16px 38px rgba(22, 43, 69, .08);
+}
+
+.faq-help-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, #162b45 58%, #f59a1a 58%);
 }
 
 .faq-help-row p {
-  margin: 0;
+  margin: 0 0 3px;
   color: #162b45;
   font: 400 18px/1.4 "Fraunces", serif;
+}
+
+.faq-help-row span {
+  color: #6b6558;
+  font: 400 12px/1.55 "Work Sans", sans-serif;
 }
 
 .faq-help-button {
@@ -24,18 +42,23 @@
   justify-content: center;
   gap: 9px;
   min-height: 44px;
-  padding: 10px 15px;
-  border: 1px solid #c9c2ad;
-  border-radius: 8px;
-  background: #fffdf8;
-  color: #162b45;
-  font: 500 13px "Work Sans", sans-serif;
+  padding: 11px 18px;
+  border: 1px solid #f59a1a;
+  border-radius: 10px;
+  background: #162b45;
+  color: #fff8ed;
+  font: 600 13px "Work Sans", sans-serif;
+  flex-shrink: 0;
+  box-shadow: 0 8px 18px rgba(22, 43, 69, .16);
   cursor: pointer;
 }
 
 .faq-help-button:hover {
-  border-color: #162b45;
-  background: #eee8dc;
+  background: #173b5e;
+}
+
+.faq-help-button svg {
+  color: #f59a1a;
 }
 
 @media (max-width: 540px) {

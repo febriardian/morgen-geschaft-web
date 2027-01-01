@@ -141,7 +141,7 @@ export default function App() {
   const routeParams = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { activeDialog, backgroundLocation, openDialog, closeDialog, enterAdmin } = useStorefrontDialogs();
+  const { activeDialog, backgroundLocation, openDialog, closeDialog } = useStorefrontDialogs();
   const view = activeDialog === "admin" && user ? "admin" : "store";
   const showLogin = activeDialog === "admin" && !user;
   const showCustomerAccount = activeDialog === "account";
@@ -688,7 +688,7 @@ export default function App() {
             />
           )}
           {showLogin && (
-            <LoginModal open={showLogin} onClose={closeDialog} onAuthenticated={enterAdmin} />
+            <LoginModal open={showLogin} onClose={closeDialog} />
           )}
           {showCustomerAccount && (
             <CustomerAccountModal

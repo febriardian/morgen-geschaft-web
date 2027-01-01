@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   Check,
@@ -10,6 +11,8 @@ import {
 } from "lucide-react";
 import { FlowPage } from "../../components/layout/FlowPage.jsx";
 import { useModalAccessibility } from "../../hooks/useModalAccessibility.js";
+import { useLocale } from "../../i18n/LocaleContext.jsx";
+import { routePath } from "../../i18n/locale.js";
 
 const EMPTY_AUTH_STATE = {
   resolver: null,
@@ -19,7 +22,9 @@ const EMPTY_AUTH_STATE = {
 
 const loadAdminAuth = () => import("../../services/firebaseAuth.js");
 
-function LoginModal({ open, onClose, onAuthenticated = onClose, loadAuth = loadAdminAuth }) {
+function LoginModal({ open, onClose, onAuthenticated, loadAuth = loadAdminAuth }) {
+  const navigate = useNavigate();
+  const { locale } = useLocale();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [totpCode, setTotpCode] = useState("");
@@ -105,7 +110,8 @@ function LoginModal({ open, onClose, onAuthenticated = onClose, loadAuth = loadA
     if (!requiresMfa || status.hasSecondFactor) {
       setPassword("");
       clearTransientState();
-      onAuthenticated();
+      navigate(routePath(locale || "id", "admin"), { replace: true, state: null });
+      onAuthenticated?.();
       return;
     }
 
