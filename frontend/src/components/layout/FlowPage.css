@@ -107,12 +107,6 @@
     serif;
   margin: 0 0 12px;
 }
-.flow-page .mg-admin-auth-heading > span:empty {
-  display: none;
-}
-.flow-page .mg-admin-auth-heading > span {
-  margin: 0;
-}
 .flow-page .mg-admin-fields label {
   font-weight: 500;
   font-size: 12px;
@@ -124,6 +118,9 @@
 }
 .flow-page .mg-admin-feedback:empty {
   display: none;
+}
+.admin-login-page .mg-admin-challenge {
+  margin-bottom: 16px;
 }
 .flow-page .mg-admin-primary {
   min-height: 50px;

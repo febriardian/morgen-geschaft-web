@@ -186,11 +186,6 @@ function AdminReturnsTab() {
   return (
     <div className="admin-returns-root">
       <div className="admin-returns-head">
-        <div>
-          <p>KOMPLAIN PELANGGAN</p>
-          <h2>Komplain & Retur</h2>
-          <span>Pemeriksaan bukti, persetujuan retur, refund, dan penggantian barang.</span>
-        </div>
         <button type="button" className="admin-returns-refresh" onClick={loadRequests}>
           <RefreshCw size={13} /> Perbarui
         </button>

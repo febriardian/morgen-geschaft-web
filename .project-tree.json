@@ -908,8 +908,8 @@
     "sha256": "fd241ec64d9d3665dcc46cdcd03fd1f2f23a012f87290739b4d64f80e4648760"
   },
   "frontend/src/components/layout/FlowPage.css": {
-    "size": 3271,
-    "sha256": "c37d36d7584f24f8435a2dc4f850d22be143e3c619af92e115e81903ed2a285c"
+    "size": 3210,
+    "sha256": "132ca680bf1d80f249d1cc1036c18dccfb1ed1752c006371f0b93d9dc48bcac2"
   },
   "frontend/src/components/layout/FlowPage.jsx": {
     "size": 1283,
@@ -972,60 +972,60 @@
     "sha256": "57bf8f54f7389c808d2063ae1fee50675e03cf6a0242d4443e37f8afec748292"
   },
   "frontend/src/features/admin/AdminBlogTab.jsx": {
-    "size": 16414,
-    "sha256": "6498ac7f0390f98cdfff4e5ce21c3678389565f3e1469dc6e644ac8bf6f8c066"
+    "size": 16282,
+    "sha256": "bda676235c72501e6631bbd4bea4aba24fb72afb713c9b1cba704e3521a67563"
   },
   "frontend/src/features/admin/AdminDashboardTab.jsx": {
-    "size": 18185,
-    "sha256": "76509d0971e29066e0a761b50e30aae98d9b23c9bca76ea2d54b037ea7bd35c4"
+    "size": 17559,
+    "sha256": "dcfbf6c8b2d382838b47b8f2bf65693b4c24bacf51e20a520d049f006391ad97"
   },
   "frontend/src/features/admin/AdminFlashSalesTab.jsx": {
-    "size": 15380,
-    "sha256": "7c90d45dd53a0bef25088d72d3201f4d65d1dd420656c1485d805c4da5873960"
+    "size": 14912,
+    "sha256": "1ac6ca50318b9ce63e124799b2061a935d737d603a8f70c6028d25b41c559cf0"
   },
   "frontend/src/features/admin/AdminOrdersTab.jsx": {
     "size": 17632,
     "sha256": "542bcddbfdfd659ac3d131504269fd8c415510f9e6658318feead74c547e0a4e"
   },
   "frontend/src/features/admin/AdminPanel.jsx": {
-    "size": 44201,
-    "sha256": "3ccddc434755572281c80adb81fad4eb621581b3b6c64ee4c2ed2c519faf037c"
+    "size": 43915,
+    "sha256": "ad3b505f0f8da5a12f793c1cb31302211148765136b75d4ed1ea563406e91bc0"
   },
   "frontend/src/features/admin/AdminPushTab.jsx": {
-    "size": 6876,
-    "sha256": "80d44334a0b060dcb0680ba56025c8e4d482abd1a65ea3e1c4f42a02c90ee828"
+    "size": 6583,
+    "sha256": "67016b95dd4082cc77e50943552dcd71d1ef7ab57bda921603eea3c3074457f1"
   },
   "frontend/src/features/admin/AdminReturnsTab.css": {
-    "size": 8140,
-    "sha256": "4587abb9648debed479c0124f7c86fdd0139cca3b24fe80cdaf7d93d549bf642"
+    "size": 7628,
+    "sha256": "ab505ccbb381e7d1f24210dcd4628f3c2c014f776dd9b99a8b343dcbd36ed6e4"
   },
   "frontend/src/features/admin/AdminReturnsTab.jsx": {
-    "size": 33768,
-    "sha256": "bc7d77867671e6b7c7fcc57b4278544a9f6db5c4b9f4e7c9d627560e263c2cb6"
+    "size": 33574,
+    "sha256": "b4f47f99b5485518a4324046d0a47e7928520d74d61bea2727f1c8328bd9c247"
   },
   "frontend/src/features/admin/AdminReviewsTab.jsx": {
     "size": 5993,
     "sha256": "828a2e1434407433d4fc1063b5a5ba59d07d984871ac38091db8718212d648ec"
   },
   "frontend/src/features/admin/adminShared.jsx": {
-    "size": 10268,
-    "sha256": "f76f2869e1737ac0d7983913eeba4ff534275852d13193105e691ea4e777db81"
+    "size": 9902,
+    "sha256": "60280c58cdfa5cd5090d865c42af0ffdbfad18b30791995b6005cc1d965f6616"
   },
   "frontend/src/features/admin/adminShared.test.jsx": {
     "size": 1708,
     "sha256": "65318d73f8471917510ff32baca9ac79088cbde65b83e068c7e2aafe61a57546"
   },
   "frontend/src/features/admin/AdminShippingTab.jsx": {
-    "size": 4001,
-    "sha256": "ba586664c5dc1d15e106600b4dd6c04608d126072915abd5491ad31178d1dbe8"
+    "size": 3769,
+    "sha256": "f32fd8cee0b0b6ae5bc4436b29cfade7f173974bb80a76b0c1a63d2195915bb5"
   },
   "frontend/src/features/admin/AdminStockNotifyTab.jsx": {
-    "size": 3401,
-    "sha256": "3d26a6041912d4c4942b0f54537681f466c7144bdee5af6e331379c6dc1ddbf5"
+    "size": 3332,
+    "sha256": "e73d4bde336d61d0bdd566ef5eb070b4da606e8850fd7d5f4b8119dbda914e71"
   },
   "frontend/src/features/admin/adminUtils.js": {
-    "size": 3728,
-    "sha256": "00ab921f124d7e185de33ac125d868970f1d02f387c6c0dd0c94a14c80f88608"
+    "size": 3605,
+    "sha256": "6614f7cd129ce9eebd00f85a0b8b7cb488213f0aa7c1588038c44186364e0882"
   },
   "frontend/src/features/auth/CustomerAccountModal.css": {
     "size": 7574,
@@ -1040,8 +1040,8 @@
     "sha256": "018e59a8bac55502fa03ac0a9876c0fd1c6bc0b8d5d9e8f80617c945ff8d1ff1"
   },
   "frontend/src/features/auth/LoginModal.jsx": {
-    "size": 21775,
-    "sha256": "53aab10a8d99f411ac45a7af8a3523a2a71b7305fa318c8bba2b1b607968264c"
+    "size": 19622,
+    "sha256": "e24cbdedf5618de57f776ff249216cd3bc4857b2c86de09c49ac25c14ee24f7a"
   },
   "frontend/src/features/auth/LoginModal.test.jsx": {
     "size": 3568,

@@ -54,9 +54,8 @@ export function AdminShippingTab() {
 
   return (
     <div style={{ maxWidth: "600px" }}>
-      <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "10px", color: "#4C6354", letterSpacing: "0.06em", marginBottom: "12px" }}>ORIGIN PENGIRIMAN AKTIF</p>
       <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "13px", color: "#6B6558", marginBottom: "16px" }}>
-        Pilih kota origin saat ini. Buyer di kota yang sama akan mendapat gratis ongkir.
+        Kota asal pengiriman
       </p>
       <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "20px" }}>
         {Object.entries(origins).map(([key, val]) => (
@@ -81,7 +80,7 @@ export function AdminShippingTab() {
           Kurir: <strong>{settings.couriers || "jne,sicepat,anteraja"}</strong>
         </p>
         <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "12px", color: "#6B6558", marginTop: "4px" }}>
-          Free ongkir: <strong>{Object.entries(settings.freeShippingPrefixes || {}).map(([k, v]) => `${k} (${v.length} area)`).join(", ") || "-"}</strong>
+          Gratis ongkir: <strong>{Object.entries(settings.freeShippingPrefixes || {}).map(([k, v]) => `${k} (${v.length} area)`).join(", ") || "-"}</strong>
         </p>
         {origins[activeCity] && (
           <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "12px", color: "#6B6558", marginTop: "4px" }}>

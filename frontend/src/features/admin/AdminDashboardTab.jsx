@@ -192,11 +192,9 @@ export function AdminDashboardTab({ products, onNavigate }) {
   const healthEntries = Object.entries(systemHealth?.checks || {}).filter(([key]) => healthLabels[key]);
   const healthyStatuses = new Set(["ok", "ready", "configured", "sent"]);
 
-  const periodLabel = period === "today"
-    ? "Hari ini"
-    : period === "custom" && customFrom && customTo
-    ? `${adminDashboardDateLabel(range.start)} sampai ${adminDashboardDateLabel(range.end)}`
-    : `${period} hari terakhir`;
+  const customPeriodLabel = period === "custom" && customFrom && customTo
+    ? `${adminDashboardDateLabel(range.start)} – ${adminDashboardDateLabel(range.end)}`
+    : null;
 
   const cards = [
     {
@@ -218,17 +216,13 @@ export function AdminDashboardTab({ products, onNavigate }) {
     {
       label: "Menunggu pembayaran",
       value: pendingOrders.length,
-      hint: pendingOrders.length ? "Perlu dipantau" : "Tidak ada yang tertunda",
-      trend: pendingOrders.length ? "attention" : "neutral",
       icon: <Clock3 size={17} />,
       tab: "pesanan",
       preset: "pending",
     },
     {
-      label: "Perlu diproses atau dikirim",
+      label: "Perlu diproses / dikirim",
       value: readyToShip.length,
-      hint: readyToShip.length ? "Butuh tindakan operasional" : "Semua pesanan tertangani",
-      trend: readyToShip.length ? "attention" : "neutral",
       icon: <Truck size={17} />,
       tab: "pesanan",
       preset: "ready",
@@ -247,15 +241,15 @@ export function AdminDashboardTab({ products, onNavigate }) {
     <div className="admin-dashboard-v2">
       <div className="admin-dashboard-toolbar">
         <div>
-          <p>RINGKASAN KINERJA</p>
-          <h2>Data toko yang perlu diperhatikan</h2>
-          <span>{periodLabel}</span>
+          <h2>Ringkasan</h2>
+          {customPeriodLabel && <span>{customPeriodLabel}</span>}
         </div>
         <div className="admin-period-controls">
           {[{ key: "today", label: "Hari ini" }, { key: "7", label: "7 hari" }, { key: "30", label: "30 hari" }, { key: "90", label: "90 hari" }].map((item) => (
             <button
               key={item.key}
               className={period === item.key ? "active" : ""}
+              aria-pressed={period === item.key}
               onClick={() => { setPeriod(item.key); setShowCustomRange(false); }}
             >
               {item.label}
@@ -289,20 +283,20 @@ export function AdminDashboardTab({ products, onNavigate }) {
             <span className="admin-kpi-icon">{card.icon}</span>
             <span className="admin-dashboard-label">{card.label}</span>
             <strong>{card.value}</strong>
-            <small className={`admin-kpi-trend ${card.trend}`}>{card.hint}</small>
+            {card.hint && <small className={`admin-kpi-trend ${card.trend}`}>{card.hint}</small>}
           </button>
         ))}
       </div>
 
       <div className="admin-operational-strip">
         <button onClick={() => onNavigate("produk")}>
-          <span>Stok menipis</span><b>{lowStock.length}</b><small>Stok 3 atau kurang</small>
+          <span>Stok ≤ 3</span><b>{lowStock.length}</b>
         </button>
         <button onClick={() => onNavigate("ulasan")}>
-          <span>Ulasan menunggu</span><b>{pendingReviews.length}</b><small>{reviews.length} ulasan tersimpan</small>
+          <span>Ulasan menunggu</span><b>{pendingReviews.length}</b>
         </button>
         <button onClick={() => onNavigate("stok-notify")}>
-          <span>Permintaan stok</span><b>{pendingStockRequests.length}</b><small>Belum menerima notifikasi</small>
+          <span>Permintaan stok tertunda</span><b>{pendingStockRequests.length}</b>
         </button>
       </div>
 
@@ -316,7 +310,7 @@ export function AdminDashboardTab({ products, onNavigate }) {
 
         <section className="admin-panel-card admin-latest-orders-card">
           <div className="admin-panel-card-head">
-            <div><p>PESANAN TERBARU</p><h3>Aktivitas terbaru</h3></div>
+            <h3>Pesanan terbaru</h3>
             <button onClick={() => onNavigate("pesanan")}>Lihat semua</button>
           </div>
           {currentOrders.slice(0, 5).length === 0 ? (
@@ -337,11 +331,11 @@ export function AdminDashboardTab({ products, onNavigate }) {
 
         <section className="admin-panel-card admin-low-stock-card">
           <div className="admin-panel-card-head">
-            <div><p>STOK MENIPIS</p><h3>Perlu perhatian</h3></div>
+            <h3>Stok menipis</h3>
             <button onClick={() => onNavigate("produk")}>Kelola</button>
           </div>
           {lowStock.length === 0 ? (
-            <p className="admin-compact-empty">Semua stok masih aman.</p>
+            <p className="admin-compact-empty">Tidak ada stok ≤ 3.</p>
           ) : lowStock.slice(0, 5).map((product) => (
             <button key={product.id} className="admin-compact-row" onClick={() => onNavigate("produk")}>
               <span>
@@ -356,7 +350,7 @@ export function AdminDashboardTab({ products, onNavigate }) {
 
         <section className="admin-panel-card admin-system-health-card" style={{ padding: "18px" }}>
           <div className="admin-panel-card-head">
-            <div><p>KESEHATAN SISTEM</p><h3>Layanan production</h3></div>
+            <h3>Status layanan</h3>
             <button onClick={loadSystemHealth} disabled={systemHealthLoading} style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
               <RefreshCw size={13} className={systemHealthLoading ? "is-spinning" : ""} />
               {systemHealthLoading ? "Memeriksa" : "Perbarui"}
@@ -367,9 +361,11 @@ export function AdminDashboardTab({ products, onNavigate }) {
             <p style={{ margin: "0 0 10px", color: "#B8674C", fontSize: "10px", lineHeight: 1.5 }}>{systemHealthError}</p>
           )}
 
-          {healthEntries.length === 0 ? (
-            <p className="admin-compact-empty">{systemHealthLoading ? "Memeriksa layanan..." : "Data health belum tersedia."}</p>
-          ) : (
+          {healthEntries.length === 0 && !systemHealthError && !systemHealthLoading && (
+            <p className="admin-compact-empty">Status belum tersedia.</p>
+          )}
+
+          {healthEntries.length > 0 && (
             <div style={{ display: "grid", gap: "8px" }}>
               {healthEntries.map(([key, status]) => {
                 const isHealthy = healthyStatuses.has(String(status));
@@ -397,9 +393,9 @@ export function AdminDashboardTab({ products, onNavigate }) {
 
         <section className="admin-panel-card" style={{ padding: "18px" }}>
           <div className="admin-panel-card-head">
-            <div><p>FEATURE FLAGS</p><h3>Rollback fitur tanpa deploy</h3></div>
+            <h3>Pengaturan fitur</h3>
           </div>
-          <p style={{ color: "#6B6558", fontSize: 10, lineHeight: 1.55, marginBottom: 12 }}>Matikan fitur baru secara terpisah jika terjadi masalah. Perubahan berlaku paling lambat sekitar 30 detik.</p>
+          <p style={{ color: "#6B6558", fontSize: 10, lineHeight: 1.55, marginBottom: 12 }}>Perubahan berlaku dalam ±30 detik.</p>
           <div style={{ display: "grid", gap: 8 }}>
             {Object.entries({ customerAccounts: "Akun pelanggan", loyalty: "Loyalty", referral: "Referral", heroExperiment: "A/B hero", returns: "Retur", flashSale: "Flash sale" }).map(([key, label]) => (
               <button key={key} type="button" disabled={!featureFlags || Boolean(featureFlagSaving)} onClick={() => toggleFeatureFlag(key)} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 11px", border: "1px solid #E8E1D5", borderRadius: 9, background: "#FFFDF8", cursor: "pointer" }}>

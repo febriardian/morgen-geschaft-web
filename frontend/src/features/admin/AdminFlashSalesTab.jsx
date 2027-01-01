@@ -219,26 +219,19 @@ export function AdminFlashSalesTab({ products = [] }) {
             <Zap size={16} /> STATUS SAAT INI
           </span>
           <strong>{activeSale ? activeSale.titleId : "Tidak ada flash sale aktif"}</strong>
-          <small>
-            {activeSale
-              ? `${activeSale.discountPercent}% · selesai ${dateLabel(activeSale.endAt)}`
-              : "Harga katalog normal sedang berlaku."}
-          </small>
+          {activeSale && <small>{activeSale.discountPercent}% · selesai {dateLabel(activeSale.endAt)}</small>}
         </article>
         <article>
           <span>
             <CalendarClock size={16} /> JADWAL BERIKUTNYA
           </span>
           <strong>{upcomingCount}</strong>
-          <small>{upcomingCount ? "flash sale terjadwal" : "Belum ada jadwal mendatang"}</small>
         </article>
       </div>
 
       <div className="admin-flash-sale-toolbar">
         <div>
-          <p>FLASH SALE TERJADWAL</p>
-          <h2>Atur harga khusus berdasarkan waktu server</h2>
-          <span>Satu jadwal aktif pada satu waktu agar harga checkout selalu jelas.</span>
+          <h2>Jadwal flash sale</h2>
         </div>
         <div>
           <button type="button" className="secondary" onClick={loadSales} disabled={loading}>
@@ -328,7 +321,6 @@ export function AdminFlashSalesTab({ products = [] }) {
           >
             <div className="admin-flash-sale-modal-head">
               <div>
-                <p>JADWAL FLASH SALE</p>
                 <h2 id="admin-flash-sale-editor-title">
                   {editor.id ? "Edit jadwal" : "Buat jadwal baru"}
                 </h2>
@@ -426,8 +418,7 @@ export function AdminFlashSalesTab({ products = [] }) {
             </section>
 
             <p className="admin-flash-sale-note">
-              Waktu mengikuti zona pada perangkat admin lalu disimpan sebagai waktu server. Jadwal
-              yang bertabrakan akan ditolak otomatis.
+              Gunakan waktu setempat. Jadwal tidak boleh tumpang tindih.
             </p>
 
             <div className="admin-flash-sale-modal-actions">

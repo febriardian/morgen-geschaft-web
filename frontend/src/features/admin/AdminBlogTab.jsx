@@ -196,7 +196,6 @@ export function AdminBlogTab() {
           <div className="admin-blog-editor-modal" onClick={(event) => event.stopPropagation()}>
             <div className="admin-modal-title-row">
               <div>
-                <p>EDITOR ARTIKEL</p>
                 <h3>{editing.id && posts.find((post) => post.id === editing.id) ? "Edit artikel" : "Artikel baru"}</h3>
               </div>
               <button onClick={() => setEditing(null)} aria-label="Tutup">×</button>
@@ -236,7 +235,7 @@ export function AdminBlogTab() {
               <input value={editing.excerptEn || ""} onChange={(event) => setEditing({ ...editing, excerptEn: event.target.value })} placeholder="Short English summary" />
               <textarea value={editing.contentEn || ""} onChange={(event) => setEditing({ ...editing, contentEn: event.target.value })} placeholder="English article content. The same formatting rules apply." rows={9} />
               <input value={editing.readTimeEn || ""} onChange={(event) => setEditing({ ...editing, readTimeEn: event.target.value })} placeholder="3 min read" />
-              <small style={{ display: "block", color: "#8B8578", lineHeight: 1.5 }}>Jika kolom English kosong, halaman EN sementara memakai konten Indonesia sebagai fallback.</small>
+              <small style={{ display: "block", color: "#8B8578", lineHeight: 1.5 }}>Kolom EN kosong memakai versi Indonesia.</small>
             </div>
 
             <div className="admin-blog-editor-grid three">
@@ -269,7 +268,7 @@ export function AdminBlogTab() {
         <div className="admin-modal-backdrop admin-preview-backdrop" onClick={() => setPreviewPost(null)}>
           <article className="admin-blog-preview" onClick={(event) => event.stopPropagation()}>
             <div className="admin-modal-title-row">
-              <div><p>PREVIEW ARTIKEL</p><h3>Tampilan sebelum diterbitkan</h3></div>
+              <h3>Pratinjau artikel</h3>
               <button onClick={() => setPreviewPost(null)} aria-label="Tutup preview">×</button>
             </div>
             <p className="admin-blog-preview-meta">{getBlogCategoryMeta(previewPost).cardLabel} · {previewPost.date || "Tanpa tanggal"} · {previewPost.readTime || "3 menit"}</p>

@@ -32,7 +32,7 @@ export function AdminStockNotifyTab() {
   return (
     <div style={{ maxWidth: "600px" }}>
       <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "13px", color: "#6B6558", marginBottom: "16px" }}>
-        Daftar pelanggan yang minta notifikasi saat produk tersedia kembali. Email otomatis terkirim saat stok diupdate dari 0.
+        Email dikirim otomatis saat stok tersedia kembali.
       </p>
       {snLoading ? (
         <p style={{ fontSize: "13px", color: "#A39E8E" }}>Memuat...</p>

@@ -4,29 +4,7 @@
 }
 .admin-returns-head {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 14px;
-}
-.admin-returns-head p {
-  margin: 0 0 5px;
-  color: #f59a1a;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 9px;
-  letter-spacing: 0.1em;
-}
-.admin-returns-head h2 {
-  margin: 0;
-  color: #162b45;
-  font-family: "Fraunces", serif;
-  font-size: 25px;
-  font-weight: 500;
-}
-.admin-returns-head span {
-  display: block;
-  margin-top: 5px;
-  color: #8f897e;
-  font-size: 10px;
+  justify-content: flex-end;
 }
 .admin-returns-refresh {
   min-height: 36px;
@@ -381,10 +359,6 @@
   }
 }
 @media (max-width: 720px) {
-  .admin-returns-head {
-    align-items: flex-start;
-    flex-direction: column;
-  }
   .admin-return-toolbar,
   .admin-return-control-grid,
   .admin-return-operational-grid {

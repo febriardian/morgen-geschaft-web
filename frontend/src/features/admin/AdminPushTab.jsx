@@ -67,9 +67,8 @@ export function AdminPushTab() {
         <div className="flex items-center justify-between">
           <div>
             <p style={{ fontSize: "13px", color: "#162B45", fontWeight: 600 }}>
-              {subsLoading ? "..." : `${subscribers.length} subscriber`}
+              {subsLoading ? "Memuat penerima…" : `${subscribers.length} penerima notifikasi`}
             </p>
-            <p style={{ fontSize: "11px", color: "#A39E8E" }}>Pengguna yang mengaktifkan notifikasi push</p>
           </div>
           {subscribers.length > 0 && (
             <button onClick={() => setShowSubs(!showSubs)} style={{ background: "none", border: "1px solid #E3DCC9", padding: "4px 10px", cursor: "pointer", fontFamily: "'Work Sans', sans-serif", fontSize: "11px", color: "#6B6558" }}>
@@ -88,9 +87,6 @@ export function AdminPushTab() {
         )}
       </div>
 
-      <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "13px", color: "#6B6558", marginBottom: "16px" }}>
-        Kirim push notification ke semua subscriber yang sudah mengizinkan notifikasi.
-      </p>
       <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "10px", color: "#F59A1A", letterSpacing: ".08em", marginBottom: "8px" }}>VERSI INDONESIA</p>
       <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Judul notifikasi" style={{ fontFamily: "'Work Sans', sans-serif", border: "1px solid #E3DCC9", background: "#fff" }} className="w-full px-3 py-2 text-sm mb-2 outline-none" />
       <textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder="Isi pesan..." rows={3} style={{ fontFamily: "'Work Sans', sans-serif", border: "1px solid #E3DCC9", background: "#fff", resize: "vertical" }} className="w-full px-3 py-2 text-sm mb-2 outline-none" />
@@ -101,7 +97,7 @@ export function AdminPushTab() {
       <textarea value={bodyEn} onChange={(e) => setBodyEn(e.target.value)} placeholder="Notification message (optional)..." rows={3} style={{ fontFamily: "'Work Sans', sans-serif", border: "1px solid #E3DCC9", background: "#fff", resize: "vertical" }} className="w-full px-3 py-2 text-sm mb-2 outline-none" />
       <input value={urlEn} onChange={(e) => setUrlEn(e.target.value)} placeholder="English URL (example: /en/catalog)" style={{ fontFamily: "'Work Sans', sans-serif", border: "1px solid #E3DCC9", background: "#fff" }} className="w-full px-3 py-2 text-sm mb-3 outline-none" />
       <button onClick={broadcast} disabled={sending} style={{ background: sending ? "#C9C2AD" : "#1F2E22", color: "#F6F1E7", fontFamily: "'Work Sans', sans-serif", fontWeight: 600, padding: "10px 20px", border: "none", cursor: sending ? "not-allowed" : "pointer" }}>
-        {sending ? "Mengirim..." : "Kirim Broadcast"}
+        {sending ? "Mengirim..." : "Kirim ke semua penerima"}
       </button>
       {result && <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "12px", color: result.includes("Gagal") || result.includes("wajib") ? "#C97B5E" : "#4C6354", marginTop: "10px" }}>{result}</p>}
     </div>

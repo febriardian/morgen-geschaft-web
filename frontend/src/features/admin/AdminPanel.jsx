@@ -343,7 +343,6 @@ export function AdminPanel({ products, coupons: initialCoupons = [] }) {
         <main className="admin-workspace">
           <header className="admin-workspace-head">
             <div>
-              <p>ADMINISTRASI TOKO</p>
               <h1>{activeLabel}</h1>
             </div>
             <div className="admin-header-actions">
@@ -464,12 +463,11 @@ export function AdminPanel({ products, coupons: initialCoupons = [] }) {
               <div className="admin-settings-grid">
                 <article>
                   <h3>Backup data</h3>
-                  <p>Unduh salinan produk dan kupon sebelum melakukan perubahan besar.</p>
-                  <button className="secondary" onClick={downloadBackup}>Unduh backup JSON</button>
+                  <button className="secondary" onClick={downloadBackup}>Unduh produk dan kupon (JSON)</button>
                 </article>
                 <article className="danger-zone">
                   <h3>Reset produk</h3>
-                  <p>Memulihkan produk bawaan. Produk tambahan akan diarsipkan dan tidak dihapus permanen.</p>
+                  <p>Produk bawaan dipulihkan, produk tambahan diarsipkan.</p>
                   <label>Ketik <b>RESET</b> untuk mengaktifkan tombol.</label>
                   <input value={resetConfirm} onChange={(event) => setResetConfirm(event.target.value)} placeholder="RESET" />
                   <button className="danger" disabled={resetConfirm !== "RESET" || resetting} onClick={resetData}>{resetting ? "Memproses..." : "Reset produk"}</button>
@@ -491,7 +489,6 @@ export function AdminPanel({ products, coupons: initialCoupons = [] }) {
             <h3 id="admin-site-qr-title" style={{ fontFamily: "'Fraunces', serif", fontSize: "20px", color: "#162B45", marginBottom: "4px" }}>Morgen Geschäft</h3>
             <p style={{ fontSize: "11px", color: "#A39E8E", marginBottom: "16px" }}>{siteUrl}</p>
             <img src={generateQRUrl(siteUrl, 300)} alt="QR Code Website" loading="lazy" style={{ width: "200px", height: "200px", margin: "0 auto 16px", border: "1px solid #E3DCC9" }} />
-            <p style={{ fontSize: "12px", color: "#6B6558", marginBottom: "16px" }}>Scan untuk mengunjungi website Morgen Geschäft</p>
             <div style={{ display: "flex", gap: "8px", justifyContent: "center" }}>
               <button onClick={async () => {
                 try {

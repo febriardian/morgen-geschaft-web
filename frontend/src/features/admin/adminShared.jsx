@@ -58,10 +58,7 @@ export function AdminSalesChart({ series }) {
   return (
     <section className="admin-insight-card admin-sales-chart-card">
       <div className="admin-insight-head">
-        <div>
-          <p>TREN PENJUALAN</p>
-          <h3>Pergerakan omzet</h3>
-        </div>
+        <h3>Tren penjualan</h3>
         <div className="admin-chart-summary">
           <strong>{formatIDR(totalRevenue)}</strong>
           <small>{totalOrders} pesanan dibayar</small>
@@ -102,8 +99,7 @@ export function AdminSalesChart({ series }) {
         </svg>
         {!hasData && (
           <div className="admin-chart-empty">
-            <b>Belum ada transaksi pada periode ini</b>
-            <span>Grafik akan terisi setelah pembayaran berhasil.</span>
+            <b>Belum ada pembayaran pada periode ini</b>
           </div>
         )}
       </div>
@@ -126,10 +122,7 @@ export function AdminStatusBars({ orders }) {
   return (
     <section className="admin-insight-card admin-status-card">
       <div className="admin-insight-head">
-        <div>
-          <p>STATUS PESANAN</p>
-          <h3>Alur operasional</h3>
-        </div>
+        <h3>Status pesanan</h3>
         <span className="admin-total-pill">{total} pesanan</span>
       </div>
       <div className="admin-status-bars">
@@ -140,7 +133,6 @@ export function AdminStatusBars({ orders }) {
           </div>
         ))}
       </div>
-      {total === 0 && <p className="admin-compact-empty">Belum ada pesanan pada periode ini.</p>}
     </section>
   );
 }
@@ -151,10 +143,7 @@ export function AdminTopProducts({ rows, onNavigate }) {
   return (
     <section className="admin-insight-card admin-top-products-card">
       <div className="admin-insight-head">
-        <div>
-          <p>PRODUK TERLARIS</p>
-          <h3>Pilihan pelanggan</h3>
-        </div>
+        <h3>Produk terlaris</h3>
         <button onClick={() => onNavigate("produk")}>Kelola produk</button>
       </div>
       {rows.length === 0 ? (
