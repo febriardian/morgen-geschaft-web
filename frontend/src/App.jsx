@@ -21,7 +21,7 @@ import { CheckoutEntryState } from "./features/checkout/CheckoutEntryState.jsx";
 import { usePageRouteTransition } from "./hooks/usePageRouteTransition.js";
 import { useStorefrontDialogs } from "./hooks/useStorefrontDialogs.jsx";
 import { useProducts, useCoupons, useBlogPosts } from "./hooks/useFirestoreData.js";
-import { useAuth } from "./hooks/useAuth.js";
+import { useAuthSession } from "./features/auth/AuthSessionProvider.jsx";
 import { useNotifications } from "./hooks/useNotifications.js";
 import { useCart } from "./hooks/useCart.js";
 import { useFlashSale } from "./hooks/useFlashSale.js";
@@ -50,9 +50,6 @@ import {
 import { useLocale } from "./i18n/LocaleContext.jsx";
 import { internalSectionId, localizeRecord, parseLocalizedPath } from "./i18n/locale.js";
 
-const AdminPanel = React.lazy(() =>
-  import("./features/admin/AdminPanel.jsx").then((module) => ({ default: module.AdminPanel }))
-);
 const SkinQuizPage = React.lazy(() => import("./features/skinQuiz/SkinQuizPage.jsx"));
 const GesaChat = React.lazy(() => import("./GesaChat.jsx"));
 const LoginModal = React.lazy(() =>
@@ -77,7 +74,7 @@ export default function App() {
   // --- Extracted hooks ---
   const { products: rawProducts, productsLoading } = useProducts();
   const rawCoupons = useCoupons();
-  const { user, customer } = useAuth();
+  const { user, customer } = useAuthSession();
   const featureFlags = useFeatureFlags();
   const rawBlogPosts = useBlogPosts(user);
   const {
@@ -486,32 +483,7 @@ export default function App() {
           pushState={pushState}
         />
 
-        {isFlowPage ? null : view === "admin" && user ? (
-          <React.Suspense
-            fallback={
-              <div
-                style={{
-                  minHeight: "60vh",
-                  display: "grid",
-                  placeItems: "center",
-                  background: "#F6F1E7",
-                }}
-              >
-                <p
-                  style={{
-                    fontFamily: "'Work Sans', sans-serif",
-                    color: "#6B6558",
-                    fontSize: "13px",
-                  }}
-                >
-                  {t("Memuat dashboard admin...", "Loading admin dashboard...")}
-                </p>
-              </div>
-            }
-          >
-            <AdminPanel products={rawProducts} coupons={rawCoupons} />
-          </React.Suspense>
-        ) : isProductPage ? (
+        {isFlowPage ? null : isProductPage ? (
           selected ? (
             <ProductDetailPage
               product={selected}

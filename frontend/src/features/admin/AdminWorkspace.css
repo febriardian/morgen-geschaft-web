@@ -1,0 +1,84 @@
+.admin-workspace-page {
+  min-height: 100dvh;
+  background: #f6f1e7;
+  color: #162b45;
+  font-family: "Work Sans", sans-serif;
+  border-top: 3px solid #f59a1a;
+}
+
+.admin-shell-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 76px;
+  padding: 14px max(24px, calc((100vw - 1232px) / 2));
+  border-bottom: 1px solid #e3dcc9;
+}
+
+.admin-shell-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 500 23px/1.2 "Fraunces", serif;
+}
+
+.admin-shell-brand img {
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.admin-shell-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.admin-shell-actions > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 9px 14px;
+  border: 1px solid #c9c2ad;
+  border-radius: 8px;
+  background: #fffdf8;
+  color: #162b45;
+  font: 500 12px "Work Sans", sans-serif;
+  cursor: pointer;
+}
+
+.admin-shell-actions > button:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+
+.admin-shell-actions > button:hover {
+  border-color: #162b45;
+}
+
+.admin-signout-error {
+  max-width: 1280px;
+  margin: 16px auto 0;
+  padding: 0 24px;
+  color: #9b372c;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .admin-shell-header {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 20px;
+  }
+
+  .admin-shell-brand {
+    font-size: 20px;
+  }
+
+  .admin-shell-actions {
+    margin-left: auto;
+    gap: 10px;
+  }
+}

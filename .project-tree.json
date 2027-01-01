@@ -1027,6 +1027,22 @@
     "size": 3605,
     "sha256": "6614f7cd129ce9eebd00f85a0b8b7cb488213f0aa7c1588038c44186364e0882"
   },
+  "frontend/src/features/admin/AdminWorkspace.css": {
+    "size": 1469,
+    "sha256": "503074264b4a4cb41ddc1f72f628b1a4766b8f7101c20a88c1072f6da853b46e"
+  },
+  "frontend/src/features/admin/AdminWorkspace.jsx": {
+    "size": 1801,
+    "sha256": "a3c123ca431c4fdcd75c18b7925fb363913e24849f76642f33b67c29c4ed8f3f"
+  },
+  "frontend/src/features/auth/AuthSessionProvider.jsx": {
+    "size": 1384,
+    "sha256": "0b683707330c9010579e509cff4ee20c0d9a667001ee1432f95285a458a74413"
+  },
+  "frontend/src/features/auth/AuthSessionProvider.test.jsx": {
+    "size": 6374,
+    "sha256": "dcd4fdc00dec73912d05fca0a63df410533af9cb6c9d91134e3959e2d5aa7517"
+  },
   "frontend/src/features/auth/CustomerAccountModal.css": {
     "size": 7574,
     "sha256": "9a86efb40e3c012f06950c328bae7ae8826b2741b08a33dbd98b72aa8209e503"
@@ -1348,8 +1364,8 @@
     "sha256": "e8be936c6dbffe625efd6247a027697017583d2f1f68bbdff9ad436cac4221a1"
   },
   "frontend/src/hooks/useAuth.js": {
-    "size": 3722,
-    "sha256": "98439efc41364d038db0d2704eb472928414836b2edf7bc5d3e8aefcc4597712"
+    "size": 2996,
+    "sha256": "38afa60494c6a0f879acd608d1e0c802210212d80f16ed4a797c47bfbbc9328c"
   },
   "frontend/src/hooks/useCart.js": {
     "size": 6814,
@@ -1572,20 +1588,20 @@
     "sha256": "381b3a7b9d9f7430a284e767da47b6d606f6814225eff269f2ead5b98bdaa352"
   },
   "frontend/src/App.jsx": {
-    "size": 35158,
-    "sha256": "94a1682e90c308472b24537c4f42c3dc9046162eba0c047b8631d91e02edfea4"
+    "size": 34241,
+    "sha256": "21c4594aa6d1bb2cdc1beef88b817f639c961277ed5ee4b9e36169e72cf9a9df"
   },
   "frontend/src/GesaChat.jsx": {
     "size": 16502,
     "sha256": "a19d11fd226d4cffe21eca4af6c64be92fb7fef96d33cb58703e09eb0fca92c1"
   },
   "frontend/src/index.css": {
-    "size": 12087,
-    "sha256": "b0076855539ab9c7efed479eb39ff7c603e2f7bfe77c192cd68f637dc9278665"
+    "size": 12259,
+    "sha256": "33dc3a224f9ff047030ee47371e8b216ec39a6c9790c8e40bd38fdef5c835485"
   },
   "frontend/src/main.jsx": {
-    "size": 7473,
-    "sha256": "b36872a31292544effa52de8d18bdd0e69f57dcaed4e03de337befa4feebc762"
+    "size": 7623,
+    "sha256": "39e7ffe9cd76fbeaf847c958d4eec95214e1ae061189ac9bf602e71caf3ea3e8"
   },
   "frontend/.env.example": {
     "size": 1395,
@@ -1596,8 +1612,8 @@
     "sha256": "eae09f78431c2efe0ee4cdbef41e718f49998c8dd3f6806d8119a6ac1bc4bb47"
   },
   "frontend/index.html": {
-    "size": 12968,
-    "sha256": "87f992da9f44461cc7dd96670f616006384906fa7ccd4ba48139bef92b79673b"
+    "size": 6074,
+    "sha256": "8677172a9584f229a2774fcb0c438776add803d0117dfb86059d859ebf63c6dc"
   },
   "frontend/package-lock.json": {
     "size": 225522,

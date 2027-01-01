@@ -10,26 +10,22 @@ export function useAuth() {
 
   useEffect(() => {
     let active = true;
-    let started = false;
     let unsubAuth = () => {};
-    let timeoutId = null;
-    let idleId = null;
+    let authRevision = 0;
 
     const startAuthMonitor = async () => {
-      if (started) return;
-      started = true;
       try {
         const { subscribeToAdminAuth } = await import("../services/firebaseAuth.js");
 
         if (!active) return;
 
         unsubAuth = subscribeToAdminAuth(async (fbUser) => {
+          const revision = ++authRevision;
+          if (!active) return;
           if (!fbUser) {
-            if (active) {
-              setUser(null);
-              setCustomer(null);
-              setAuthChecked(true);
-            }
+            setUser(null);
+            setCustomer(null);
+            setAuthChecked(true);
             return;
           }
 
@@ -47,22 +43,25 @@ export function useAuth() {
             // dashboard ketika sesi browser dipulihkan.
             const allowed = isAdmin && hasVerifiedEmail && (!requiresAdminMfa || hasSecondFactor);
             const isCustomer = claims.customer === true && !isAdmin;
-            if (active) {
+            if (active && revision === authRevision) {
               setUser(allowed ? (fbUser.email || "Admin") : null);
               setCustomer(isCustomer
                 ? { uid: fbUser.uid, email: fbUser.email || "" }
                 : null);
             }
-            if (isCustomer) {
+            if (active && revision === authRevision && isCustomer) {
               void import("../services/customerAuth.js")
                 .then(({ loadCustomerAccount }) => loadCustomerAccount())
                 .catch(() => {});
             }
           } catch (err) {
             console.error("Gagal memverifikasi role admin:", err);
-            if (active) setUser(null);
+            if (active && revision === authRevision) {
+              setUser(null);
+              setCustomer(null);
+            }
           } finally {
-            if (active) setAuthChecked(true);
+            if (active && revision === authRevision) setAuthChecked(true);
           }
         });
       } catch (err) {
@@ -71,24 +70,10 @@ export function useAuth() {
       }
     };
 
-    // Account intent starts Firebase immediately. Otherwise restore an existing
-    // session as soon as the browser is idle, without blocking first paint.
-    window.addEventListener("mg:admin-auth-request", startAuthMonitor);
-    window.addEventListener("mg:customer-auth-request", startAuthMonitor);
-    if (typeof window.requestIdleCallback === "function") {
-      idleId = window.requestIdleCallback(startAuthMonitor, { timeout: 2500 });
-    } else {
-      timeoutId = window.setTimeout(startAuthMonitor, 1200);
-    }
+    void startAuthMonitor();
 
     return () => {
       active = false;
-      if (timeoutId !== null) window.clearTimeout(timeoutId);
-      if (idleId !== null && typeof window.cancelIdleCallback === "function") {
-        window.cancelIdleCallback(idleId);
-      }
-      window.removeEventListener("mg:admin-auth-request", startAuthMonitor);
-      window.removeEventListener("mg:customer-auth-request", startAuthMonitor);
       unsubAuth();
     };
   }, []);

@@ -2,6 +2,15 @@
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
 
+.auth-session-loading {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  background: #f6f1e7;
+  color: #6b6558;
+  font: 400 13px "Work Sans", sans-serif;
+}
+
 .faq-help-row {
   position: relative;
   overflow: hidden;
