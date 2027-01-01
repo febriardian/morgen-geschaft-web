@@ -63,10 +63,12 @@ export function AdminShippingTab() {
             key={key}
             onClick={() => switchCity(key)}
             disabled={saving}
+            aria-pressed={activeCity === key}
             style={{
               fontFamily: "'Work Sans', sans-serif", fontSize: "13px", fontWeight: 600,
               padding: "10px 20px", cursor: saving ? "not-allowed" : "pointer",
-              border: activeCity === key ? "2px solid #1F2E22" : "1px solid #E3DCC9",
+              minHeight: "44px", borderRadius: "12px",
+              border: activeCity === key ? "1px solid #173B5E" : "1px solid #E3DCC9",
               background: activeCity === key ? "var(--admin-action, #173B5E)" : "#fff",
               color: activeCity === key ? "#F6F1E7" : "#162B45",
             }}
@@ -75,7 +77,7 @@ export function AdminShippingTab() {
           </button>
         ))}
       </div>
-      <div style={{ background: "#F6F1E7", padding: "14px 16px" }}>
+      <div style={{ background: "#F6F1E7", padding: "14px 16px", border: "1px solid #E3DCC9", borderRadius: "14px" }}>
         <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "12px", color: "#6B6558" }}>
           Kurir: <strong>{settings.couriers || "jne,sicepat,anteraja"}</strong>
         </p>

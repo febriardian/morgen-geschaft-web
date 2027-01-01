@@ -1072,8 +1072,8 @@
     "sha256": "65318d73f8471917510ff32baca9ac79088cbde65b83e068c7e2aafe61a57546"
   },
   "frontend/src/features/admin/AdminShippingTab.jsx": {
-    "size": 3790,
-    "sha256": "2af749df877c896a0444438049dc8932d34405108b3bb8356d552a91271a61e2"
+    "size": 3942,
+    "sha256": "b8dbc8205aec3aebcb41de50dc8896247f694dda3e3d13e23b0b58225076259b"
   },
   "frontend/src/features/admin/AdminStockNotifyTab.jsx": {
     "size": 3332,
