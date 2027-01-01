@@ -136,22 +136,19 @@ export function AdminBlogTab() {
 
   return (
     <div>
-      <div className="admin-section-actions">
-        <button onClick={() => setEditing({ ...blank })} className="primary"><Plus size={14} /> Artikel Baru</button>
-      </div>
-
-      <div className="admin-data-toolbar">
-        <input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Cari judul, ringkasan, atau tag..." />
-        <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}>
+      <div className="admin-data-toolbar admin-article-toolbar">
+        <input aria-label="Cari artikel" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Cari artikel..." />
+        <select aria-label="Kategori artikel" value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}>
           <option value="all">Semua kategori</option>
           {BLOG_CATEGORY_OPTIONS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
         </select>
-        <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+        <select aria-label="Status artikel" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
           <option value="all">Semua status</option>
           <option value="draft">Draft</option>
           <option value="published">Terbit</option>
           <option value="scheduled">Terjadwal</option>
         </select>
+        <button onClick={() => setEditing({ ...blank })} className="admin-form-primary"><Plus size={14} aria-hidden="true" />Tambah artikel</button>
       </div>
 
       <div className="admin-list-card">

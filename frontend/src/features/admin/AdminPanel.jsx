@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { ShoppingBag, Plus, Lock, Pencil, Trash2, ExternalLink, Star, Bell, Tag, Megaphone, Package, FileText, RotateCcw, Zap } from "lucide-react";
+import { ShoppingBag, Plus, Lock, Pencil, Trash2, ExternalLink, Star, Bell, Tag, Megaphone, Package, FileText, RotateCcw, Zap, UsersRound } from "lucide-react";
 import { collection, deleteDoc, doc, setDoc, onSnapshot } from "firebase/firestore";
 import { CATEGORIES } from "../../config/constants.js";
 import { PRODUCTS_SEED } from "../../config/seedData.js";
@@ -20,6 +20,7 @@ import { AdminShippingTab } from "./AdminShippingTab.jsx";
 import { AdminBlogTab } from "./AdminBlogTab.jsx";
 import { AdminReturnsTab } from "./AdminReturnsTab.jsx";
 import { AdminFlashSalesTab } from "./AdminFlashSalesTab.jsx";
+import { AdminAccessTab } from "./AdminAccessTab.jsx";
 
 
 export function AdminPanel({ products, coupons: initialCoupons = [] }) {
@@ -317,6 +318,7 @@ export function AdminPanel({ products, coupons: initialCoupons = [] }) {
     { key: "ulasan", label: "Ulasan", icon: <Star size={16} /> },
     { key: "notifikasi", label: "Notifikasi", icon: <Megaphone size={16} /> },
     { key: "stok-notify", label: "Permintaan Stok", icon: <Bell size={16} /> },
+    { key: "akses", label: "Akses admin", icon: <UsersRound size={16} /> },
     { key: "pengaturan", label: "Pengaturan", icon: <Lock size={16} /> },
   ];
 
@@ -370,6 +372,7 @@ export function AdminPanel({ products, coupons: initialCoupons = [] }) {
             {adminTab === "ulasan" && <AdminReviewsTab />}
             {adminTab === "notifikasi" && <AdminPushTab />}
             {adminTab === "stok-notify" && <AdminStockNotifyTab />}
+            {adminTab === "akses" && <AdminAccessTab />}
 
             {adminTab === "promo" && (adminCoupons.length === 0 ? (
               <div className="admin-promo-empty" role="status">

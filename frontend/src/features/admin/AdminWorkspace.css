@@ -105,6 +105,29 @@
 }
 .admin-promo-empty p { margin: 0; color: #162b45; font-size: 15px; }
 
+.admin-workspace-page .admin-data-toolbar.admin-article-toolbar {
+  grid-template-columns: minmax(160px, 1fr) minmax(140px, .65fr) minmax(130px, .6fr) auto;
+  align-items: stretch;
+}
+.admin-workspace-page .admin-article-toolbar > input:first-child { grid-column: auto; }
+.admin-workspace-page .admin-article-toolbar > :is(input, select, button) { min-height: 44px; }
+.admin-article-toolbar > button { white-space: nowrap; }
+.admin-low-stock-card .admin-compact-row > span:first-child { flex: 1; min-width: 0; }
+.admin-low-stock-card .admin-compact-row > .admin-stock-pill {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-direction: row;
+  white-space: nowrap;
+  align-items: center;
+}
+
+@media (max-width: 1150px) {
+  .admin-workspace-page .admin-data-toolbar.admin-article-toolbar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (max-width: 540px) {
+  .admin-workspace-page .admin-data-toolbar.admin-article-toolbar { grid-template-columns: minmax(0, 1fr); }
+}
+
 .admin-signout-error {
   max-width: 1280px;
   margin: 16px auto 0;

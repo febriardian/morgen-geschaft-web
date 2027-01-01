@@ -2,8 +2,8 @@
 
 Dokumen ini dibuat otomatis untuk membantu memantau perubahan struktur project.
 
-- Terakhir diperbarui: `2027-01-01T11:41:37.576Z`
-- Jumlah file yang dipantau: **464**
+- Terakhir diperbarui: `2027-01-01T12:09:35.122Z`
+- Jumlah file yang dipantau: **470**
 - Jumlah folder yang ditampilkan: **63**
 - Folder runtime, dependency, build, backup, log, upload, cache, serta file rahasia `.env` tidak ditampilkan.
 - Folder `frontend/photos` diringkas pada tree, tetapi seluruh file gambarnya tetap dipantau oleh snapshot.
@@ -64,6 +64,7 @@ Morgen Geschaft Project/
 │   │   │   └── sslRedirect.js
 │   │   ├── routes/
 │   │   │   ├── admin.js
+│   │   │   ├── adminAccess.js
 │   │   │   ├── analytics.js
 │   │   │   ├── biteshipWebhook.js
 │   │   │   ├── chat.js
@@ -85,6 +86,7 @@ Morgen Geschaft Project/
 │   │   │   │   ├── invoiceEmail.js
 │   │   │   │   └── invoicePdf.js
 │   │   │   ├── abandonedCart.js
+│   │   │   ├── adminAccess.js
 │   │   │   ├── biteshipWebhook.js
 │   │   │   ├── biteshipWebhookUtils.js
 │   │   │   ├── email.js
@@ -117,6 +119,7 @@ Morgen Geschaft Project/
 │   │   └── server.js
 │   ├── storage/
 │   ├── tests/
+│   │   ├── adminAccess.test.js
 │   │   ├── checkout.test.js
 │   │   ├── cloudinary.test.js
 │   │   ├── contentSecurityPolicy.test.js
@@ -271,6 +274,9 @@ Morgen Geschaft Project/
 │   │   │   └── seedData.js
 │   │   ├── features/
 │   │   │   ├── admin/
+│   │   │   │   ├── AdminAccessTab.css
+│   │   │   │   ├── AdminAccessTab.jsx
+│   │   │   │   ├── AdminAccessTab.test.jsx
 │   │   │   │   ├── AdminArticleEditor.jsx
 │   │   │   │   ├── AdminBlogTab.jsx
 │   │   │   │   ├── AdminCouponEditor.jsx

@@ -45,6 +45,7 @@ import flashSaleRoutes from "./routes/flashSales.js";
 import customerAuthRoutes from "./routes/customerAuth.js";
 import customerAccountRoutes from "./routes/customerAccount.js";
 import featureFlagRoutes from "./routes/featureFlags.js";
+import adminAccessRoutes from "./routes/adminAccess.js";
 
 await initSentry();
 
@@ -240,6 +241,7 @@ app.use(returnRoutes);
 app.use(flashSaleRoutes);
 app.use(productRoutes);
 app.use(publicContentRoutes);
+app.use(adminAccessRoutes);
 app.use(promotionRoutes);
 app.use(chatRoutes);
 app.use(shippingRoutes);

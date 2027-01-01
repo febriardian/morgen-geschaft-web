@@ -151,6 +151,10 @@
     "size": 15641,
     "sha256": "dbcbd4c854d18f509e32add949bc130bf4ba7fb2f84c7bb7fde5132598f1f7ba"
   },
+  "backend/src/routes/adminAccess.js": {
+    "size": 3113,
+    "sha256": "d7d1c7ee328fb96a4aadb62300a15400ef37d213b53d8512ddc78312045b4af4"
+  },
   "backend/src/routes/analytics.js": {
     "size": 2577,
     "sha256": "2ef817777d7630342f9c67968936bfc1c21d415df6f15502f6f17c043b710ced"
@@ -227,6 +231,10 @@
     "size": 5431,
     "sha256": "31b3cbe15aaaaf16939554a5cfcfb9e719f04d6c2445a8df5fe50b0eb6d5ecfb"
   },
+  "backend/src/services/adminAccess.js": {
+    "size": 3719,
+    "sha256": "2148fb04cb4f5afef1be5fb6099875f7a3b1731db879d2f23ed16a53c8d8dead"
+  },
   "backend/src/services/biteshipWebhook.js": {
     "size": 10055,
     "sha256": "33add154977ce19941261f5718673b12bf3bed6d12508ff1e9c4ab5e1cb9747d"
@@ -236,8 +244,8 @@
     "sha256": "a9e567d451a17dc22583f0b6017947eba158616ef73d5bac7f9caae1ea1d3c9e"
   },
   "backend/src/services/email.js": {
-    "size": 14580,
-    "sha256": "d6ce4ac5f5816fb7721d565a9e8ef6758bbeea3177f53e056c328cebc8e2f3f7"
+    "size": 15798,
+    "sha256": "5a795f7fdb692635903a9a8db67412c0604c4f678d489372b4954233be463e0f"
   },
   "backend/src/services/featureFlags.js": {
     "size": 1310,
@@ -340,8 +348,12 @@
     "sha256": "d938a5d4e514ad24bb240c035b0b391a3da4722e1c0f48ff8d59f76aa8b492d4"
   },
   "backend/src/server.js": {
-    "size": 20476,
-    "sha256": "437b2213f9ebc21046e317d770350b25786c932e20eeb1dca787a8e1f81725de"
+    "size": 20561,
+    "sha256": "88efe88ce40551bcc6f97138381026f4a2c99ad588f207112cdf78c6f5bb8f5f"
+  },
+  "backend/tests/adminAccess.test.js": {
+    "size": 9335,
+    "sha256": "20fabd9fe9fcfcbf4dad2a75fde40d6b84ced6b23e913177ac7a8277051c3815"
   },
   "backend/tests/checkout.test.js": {
     "size": 5358,
@@ -428,8 +440,8 @@
     "sha256": "f46d9ad0c1c79dfe225c0a259bf42923ef2e5ca81b4a249792a34e4bbadd6b6c"
   },
   "docs/infrastructure/SETUP.md": {
-    "size": 3662,
-    "sha256": "c9b5eab5f0484cae7ac83b1eca150e43575550ecda61f6697f14f4c55b4e6ba3"
+    "size": 5486,
+    "sha256": "c4e8da0abb4c44125710e46cf9ca1c2dc8e653c3f1d54f3d82b09fdacb1aa52a"
   },
   "docs/CODE_STRUCTURE_AUDIT.md": {
     "size": 13880,
@@ -971,13 +983,25 @@
     "size": 12249,
     "sha256": "57bf8f54f7389c808d2063ae1fee50675e03cf6a0242d4443e37f8afec748292"
   },
+  "frontend/src/features/admin/AdminAccessTab.css": {
+    "size": 1496,
+    "sha256": "58c43da5e20caaf82e018b2150825b5c5c86c6d3f079ef3cee9638e95454dab7"
+  },
+  "frontend/src/features/admin/AdminAccessTab.jsx": {
+    "size": 4722,
+    "sha256": "1322c495a0a81d3d4afb3e9433fe9950193548975f742805670a1e9fcd73d15a"
+  },
+  "frontend/src/features/admin/AdminAccessTab.test.jsx": {
+    "size": 4871,
+    "sha256": "2af23d141406b7448178660944e58b285bb23988ba36f8503dde5e386a0d5756"
+  },
   "frontend/src/features/admin/AdminArticleEditor.jsx": {
     "size": 6314,
     "sha256": "c8fd620a8a332d59809c0433b28b7b2f338a4bfc7e02ffbe8859b528bc05fa64"
   },
   "frontend/src/features/admin/AdminBlogTab.jsx": {
-    "size": 10110,
-    "sha256": "a93889e79e13a38fe0c142aa727e89a45d1af8ff843256effb2e21214f30200b"
+    "size": 10168,
+    "sha256": "aef57169fc48dc8173bc33076099c3c8d0a4d3a2631874f9d1c3c25654c1ac11"
   },
   "frontend/src/features/admin/AdminCouponEditor.jsx": {
     "size": 3017,
@@ -1008,8 +1032,8 @@
     "sha256": "542bcddbfdfd659ac3d131504269fd8c415510f9e6658318feead74c547e0a4e"
   },
   "frontend/src/features/admin/AdminPanel.jsx": {
-    "size": 26701,
-    "sha256": "2076aa1ae09b95c7d5367d6fe2ea454401eabde14a3a80e71574d23db278b30d"
+    "size": 26901,
+    "sha256": "60cdd523e1b03649f4135b5bddbc9cc92c94344fe8d215fba5766e1e072a3883"
   },
   "frontend/src/features/admin/AdminProductEditor.jsx": {
     "size": 5827,
@@ -1056,8 +1080,8 @@
     "sha256": "6614f7cd129ce9eebd00f85a0b8b7cb488213f0aa7c1588038c44186364e0882"
   },
   "frontend/src/features/admin/AdminWorkspace.css": {
-    "size": 2804,
-    "sha256": "bc1e13725a4cfa92ef9b18b17ab8299f0ab70cde83ac720649b27a2604224f00"
+    "size": 3787,
+    "sha256": "3dca454e47ffc9ca986b2f87ba644f1720c8e907fecb31e7219b6955c3992a7e"
   },
   "frontend/src/features/admin/AdminWorkspace.jsx": {
     "size": 1844,

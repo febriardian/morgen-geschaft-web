@@ -86,7 +86,37 @@ GET https://morgengeschaft.com/api/admin/health
 Health admin memeriksa Firestore, Midtrans, Biteship, Gemini, SMTP, Redis,
 Sentry, dan Cloudinary.
 
-### Firestore
+### Akses admin
+
+Admin yang sudah masuk dengan email terverifikasi dan Authenticator dapat membuka
+**Akses admin → Tambah akses**, lalu memasukkan email anggota tim. Undangan dikirim
+melalui SMTP yang sudah dikonfigurasi. Akun Firebase baru dibuat tanpa kata sandi;
+penerima menentukan kata sandinya lewat tautan Firebase di email, lalu mengikuti
+verifikasi email dan pendaftaran Authenticator pada halaman `/id/admin`.
+
+Endpoint `GET /api/admin/access` dan `POST /api/admin/access` memeriksa token Firebase
+dengan pemeriksaan pencabutan, custom claim admin terkini, status akun, email
+terverifikasi, serta MFA. Daftar memakai registry `admins` dan memverifikasi claim
+setiap akun; dokumen Firestore saja tidak memberi izin. Claim lain pada akun tetap
+dipertahankan. Tautan aktivasi tidak dikirim kembali ke browser atau log.
+
+`PUBLIC_SITE_URL` menentukan tujuan masuk pada undangan. Domain tersebut harus
+diizinkan pada Firebase Authentication. SMTP, pembuatan tautan, atau penulisan
+registry yang gagal tidak memberikan claim admin. Undangan yang gagal dapat
+dicoba kembali. Setelah berhasil, akun ditampilkan pada daftar tanpa membuka sesi
+orang lain atau membagikan kata sandi.
+
+Admin yang ditambahkan mendapat akses panel yang sama. Untuk pencabutan akses,
+gunakan perintah existing `npm run admin:revoke -- email@domain.com` pada server;
+perintah ini menghapus claim dan mencabut refresh token. Admin lama yang diberi
+claim langsung melalui Firebase dapat didaftarkan melalui `npm run admin:grant`.
+Menu ini hanya membaca daftar dan menambahkan akses; membuka menu tidak mengirim
+undangan atau mengubah akun.
+
+Referensi API: [Firebase email action links](https://firebase.google.com/docs/auth/admin/email-action-links)
+dan [Firebase user management](https://firebase.google.com/docs/auth/admin/manage-users).
+
+### Rules Firestore
 
 Rules dan indexes dikelola dari source folder `firebase`:
 
