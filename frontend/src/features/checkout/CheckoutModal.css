@@ -7,8 +7,59 @@
 .checkout-page .checkout-page-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(300px, 0.72fr);
-  gap: clamp(28px, 5vw, 72px);
+  gap: clamp(24px, 3vw, 40px);
   align-items: start;
+}
+.checkout-page-heading {
+  margin-bottom: 24px;
+}
+.checkout-page-heading h1 {
+  margin: 0;
+  font:
+    500 clamp(28px, 3vw, 38px)/1.2 "Fraunces",
+    serif;
+}
+.checkout-page-heading h1:focus {
+  outline: none;
+}
+.checkout-discount-card {
+  margin-top: 12px;
+}
+.checkout-page .checkout-discount-card {
+  margin-top: 0;
+}
+.checkout-coupon-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.checkout-coupon-row input {
+  width: 100%;
+}
+.checkout-channel-choice {
+  min-height: 70px;
+}
+.checkout-channel-icon {
+  flex: 0 0 28px;
+  display: grid;
+  place-items: center;
+}
+.checkout-channel-cancel {
+  min-height: 44px;
+  min-width: 112px;
+  margin-top: 16px;
+  padding: 8px 20px;
+  border: 1px solid #a99d88;
+  background: #fffdf8;
+  color: #162b45;
+  font:
+    600 13px "Work Sans",
+    sans-serif;
+  cursor: pointer;
+}
+.checkout-channel-cancel:hover {
+  border-color: #162b45;
+  background: #eee8dc;
 }
 .checkout-page .checkout-shell,
 .checkout-page .checkout-shell.is-shipping {
@@ -29,13 +80,6 @@
 }
 .checkout-page .checkout-shipping-form {
   max-height: none;
-}
-.checkout-page .checkout-shipping-header {
-  padding: 0 0 28px;
-  border: 0;
-}
-.checkout-page .checkout-shipping-header h1 {
-  margin: 0;
 }
 .checkout-page .checkout-step-indicator {
   font-size: 12px;
@@ -184,15 +228,6 @@
   background: #fffdf8;
   border: 1px solid #e3dcc9;
   border-radius: 18px !important;
-}
-.checkout-payment-step {
-  margin: -12px 0 28px;
-  color: #726b5e;
-  font-size: 12px;
-}
-.checkout-payment-step span {
-  padding: 0 12px;
-  color: #b2a895;
 }
 .checkout-destination {
   background: #fffdf8;

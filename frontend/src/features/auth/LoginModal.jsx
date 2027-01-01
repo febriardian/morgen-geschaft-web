@@ -279,21 +279,17 @@ function LoginModal({ open, onClose, onAuthenticated = onClose, loadAuth = loadA
   };
 
   return (
-    <FlowPage label="Admin" onBack={requestClose} backDisabled={loading} className="flow-auth admin-login-page">
+    <FlowPage
+      onBack={requestClose}
+      backDisabled={loading}
+      className={`admin-login-page${stage === "enrollment" ? " is-enrollment" : ""}`}
+    >
       <div
         ref={dialogRef}
         tabIndex={-1}
         role="region"
         aria-labelledby="admin-login-title"
-        className={`mg-admin-auth-card ${stage === "enrollment" ? "is-enrollment" : ""}`}
-        style={{
-          background: "#F8F4EC",
-          width: stage === "enrollment" ? "min(640px, 94vw)" : "min(430px, 94vw)",
-          padding: "clamp(22px, 4vw, 32px)",
-          border: "1px solid rgba(227, 220, 201, .9)",
-          borderRadius: 24,
-          boxShadow: "0 28px 90px rgba(7, 24, 42, .28)",
-        }}
+        className="mg-admin-auth-card"
       >
         {canGoBack && (
           <button
@@ -308,6 +304,7 @@ function LoginModal({ open, onClose, onAuthenticated = onClose, loadAuth = loadA
         )}
 
         <div className="mg-admin-auth-heading">
+          <img className="mg-admin-auth-logo" src="/photos/logo 512.webp" alt="" width="54" height="54" />
           <h1 id="admin-login-title">{title}</h1>
           <span>
             {stage === "email-verification" && "Buka tautan verifikasi di email."}
@@ -474,16 +471,11 @@ function LoginModal({ open, onClose, onAuthenticated = onClose, loadAuth = loadA
             Masuk ulang untuk menguji MFA
           </button>
         )}
-
-        <button type="button" onClick={requestClose} disabled={loading} className="mg-admin-cancel">
-          {stage === "enrolled" ? "Selesai" : "Batal"}
-        </button>
       </div>
 
       <style>{`
         .mg-admin-back{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:#5f6f7e;font-size:12px;font-weight:700;padding:0 0 12px;cursor:pointer}
-        .mg-admin-auth-heading{text-align:center;margin-bottom:22px}.mg-admin-auth-logo{width:64px;height:64px;display:block;object-fit:contain;margin:0 auto 12px;border-radius:17px}
-        .mg-admin-auth-heading p{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.15em;color:#c16f50;margin:0 0 7px}.mg-admin-auth-heading h2{font-family:'Fraunces',serif;font-size:clamp(23px,4vw,27px);line-height:1.15;color:#162b45;margin:0 0 8px}.mg-admin-auth-heading>span{display:block;color:#6b6558;font-size:12px;line-height:1.55;max-width:420px;margin:auto}
+        .mg-admin-auth-heading>span{display:block;color:#6b6558;font-size:12px;line-height:1.55;max-width:420px;margin:auto}
         .mg-admin-fields,.mg-admin-enrollment-copy,.mg-admin-challenge{display:flex;flex-direction:column}.mg-admin-fields label,.mg-admin-enrollment-copy label,.mg-admin-challenge label{font-size:11px;font-weight:800;color:#30465c;margin:0 0 6px}.mg-admin-fields input{margin-bottom:13px}.mg-admin-fields input:focus,.mg-admin-enrollment-copy input:focus,.mg-admin-challenge input:focus{border-color:#c97b5e!important;box-shadow:0 0 0 3px rgba(201,123,94,.13)}
         .mg-admin-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px}.mg-admin-steps div{position:relative;display:flex;align-items:center;gap:7px;color:#918a7d;font-size:10px;font-weight:700}.mg-admin-steps div:not(:last-child):after{content:'';position:absolute;left:29px;right:-4px;top:12px;height:1px;background:#d9d1c2;z-index:0}.mg-admin-steps b{position:relative;z-index:1;flex:0 0 25px;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#e5ded1;color:#7d7568;font-size:11px}.mg-admin-steps .is-active{color:#243b52}.mg-admin-steps .is-active b{background:#c97b5e;color:white}.mg-admin-steps .is-active:not(:last-child):after{background:#c97b5e}
         .mg-admin-enrollment-grid{display:grid;grid-template-columns:236px minmax(0,1fr);gap:22px;align-items:center}.mg-admin-qr-panel{display:flex;flex-direction:column;align-items:center;gap:9px}.mg-admin-qr-panel img{display:block;width:216px;height:216px;padding:8px;background:#fff;border:1px solid #e3dcc9;border-radius:18px}.mg-admin-qr-loading{width:216px;height:216px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;gap:8px;color:#6b6558;font-size:11px}.mg-admin-auth-app-link{display:flex;align-items:center;justify-content:center;gap:5px;color:#365a78;font-size:10px;font-weight:700;text-decoration:none}.mg-admin-enrollment-copy h3{display:flex;align-items:center;gap:7px;color:#162b45;font-size:15px;margin:0 0 5px}.mg-admin-enrollment-copy p{color:#6b6558;font-size:11px;line-height:1.55;margin:0 0 10px}.mg-admin-secret{display:flex;align-items:center;gap:7px;padding:8px 8px 8px 10px;border:1px solid #e0d7c8;border-radius:11px;background:#fff;margin-bottom:14px}.mg-admin-secret code{flex:1;min-width:0;word-break:break-all;color:#162b45;font-size:11px;font-weight:700;letter-spacing:.05em}.mg-admin-secret button{flex:0 0 32px;width:32px;height:32px;border:0;border-radius:9px;display:grid;place-items:center;background:#eef1f3;color:#29455f;cursor:pointer}.mg-admin-enrollment-copy input{margin:0}
@@ -491,8 +483,8 @@ function LoginModal({ open, onClose, onAuthenticated = onClose, loadAuth = loadA
         .mg-admin-email-verification{display:flex;flex-direction:column;align-items:center;text-align:center;padding:15px 18px 8px}.mg-admin-email-icon{width:54px;height:54px;display:grid;place-items:center;margin-bottom:12px;border-radius:17px;color:#365a78;background:#e8eef2}.mg-admin-email-verification p{margin:0 0 5px;color:#6b6558;font-size:11px}.mg-admin-email-verification strong{max-width:100%;overflow-wrap:anywhere;color:#162b45;font-size:13px}.mg-admin-email-verification small{max-width:330px;margin-top:9px;color:#827b70;font-size:10px;line-height:1.55}.mg-admin-verification-actions{display:grid;gap:8px}.mg-admin-secondary{width:100%;min-height:43px;border:1px solid #cfc6b6;border-radius:12px;background:#fff;color:#30465c;font-size:12px;font-weight:800;cursor:pointer}.mg-admin-secondary:disabled{cursor:wait;opacity:.62}
         .mg-admin-success{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;color:#315b49;background:#edf4ef;border:1px solid #cfe0d5;border-radius:16px;padding:18px;margin-bottom:5px}.mg-admin-success p{font-size:12px;line-height:1.55;margin:0;max-width:310px}
         .mg-admin-feedback{min-height:28px;margin:8px 0}.mg-admin-feedback p{font-size:11px;line-height:1.5;margin:0;padding:8px 10px;border-radius:9px}.mg-admin-feedback .is-message{color:#315b49;background:#edf4ef}.mg-admin-feedback .is-error{color:#9b372c;background:#fbecea}
-        .mg-admin-primary{width:100%;min-height:45px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;background:#162b45;color:#f8f4ec;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(22,43,69,.15)}.mg-admin-primary:disabled{cursor:wait;opacity:.62}.mg-admin-cancel{width:100%;border:0;background:transparent;color:#6b6558;font-size:12px;padding:10px 8px 0;cursor:pointer}.mg-admin-spinner{animation:mgAdminSpin .8s linear infinite}@keyframes mgAdminSpin{to{transform:rotate(360deg)}}
-        @media(max-width:620px){.mg-admin-auth-backdrop{align-items:end!important;padding:8px!important}.mg-admin-auth-card{width:100%!important;max-height:94dvh;overflow-y:auto;border-radius:24px 24px 14px 14px!important;padding:21px!important}.mg-admin-enrollment-grid{grid-template-columns:1fr;gap:14px}.mg-admin-qr-panel img,.mg-admin-qr-loading{width:184px;height:184px}.mg-admin-steps span{display:none}.mg-admin-steps div{justify-content:center}.mg-admin-steps div:not(:last-child):after{left:calc(50% + 16px);right:calc(-50% + 16px)}.mg-admin-auth-heading{margin-bottom:17px}}
+        .mg-admin-primary{width:100%;min-height:45px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;background:#162b45;color:#f8f4ec;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(22,43,69,.15)}.mg-admin-primary:disabled{cursor:wait;opacity:.62}.mg-admin-spinner{animation:mgAdminSpin .8s linear infinite}@keyframes mgAdminSpin{to{transform:rotate(360deg)}}
+        @media(max-width:620px){.mg-admin-enrollment-grid{grid-template-columns:1fr;gap:14px}.mg-admin-qr-panel img,.mg-admin-qr-loading{width:184px;height:184px}.mg-admin-steps span{display:none}.mg-admin-steps div{justify-content:center}.mg-admin-steps div:not(:last-child):after{left:calc(50% + 16px);right:calc(-50% + 16px)}}
         @media(prefers-reduced-motion:reduce){.mg-admin-spinner{animation:none}}
       `}</style>
     </FlowPage>

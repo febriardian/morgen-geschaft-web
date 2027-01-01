@@ -18,7 +18,7 @@ export function FlowPage({ children, label, onBack, className = "", backDisabled
           <img src="/photos/logo 512.webp" alt="" width="38" height="38" />
           <span>Morgen Geschäft</span>
         </a>
-        <span className="flow-page-label">{label}</span>
+        {label && <span className="flow-page-label">{label}</span>}
         {changeLocale && <LanguageSwitcher />}
       </header>
       <div className="flow-page-return">

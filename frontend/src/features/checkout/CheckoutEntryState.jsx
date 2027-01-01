@@ -8,7 +8,7 @@ export function CheckoutEntryState({ loading, onClose, onBrowse, t, pageMode = f
   const Wrapper = pageMode ? FlowPage : "div";
   const Heading = pageMode ? "h1" : "h2";
   const wrapperProps = pageMode
-    ? { label: "Checkout", onBack: onClose, className: "checkout-page" }
+    ? { onBack: onClose, className: "checkout-page" }
     : { className: "checkout-backdrop flex items-center justify-center p-4" };
   return (
     <Wrapper {...wrapperProps}>
@@ -20,14 +20,16 @@ export function CheckoutEntryState({ loading, onClose, onBrowse, t, pageMode = f
         aria-labelledby="checkout-entry-title"
         tabIndex={-1}
       >
-        <button
-          type="button"
-          className="checkout-entry-close"
-          onClick={onClose}
-          aria-label={t("Tutup pemesanan", "Close checkout")}
-        >
-          <X size={20} />
-        </button>
+        {!pageMode && (
+          <button
+            type="button"
+            className="checkout-entry-close"
+            onClick={onClose}
+            aria-label={t("Tutup pemesanan", "Close checkout")}
+          >
+            <X size={20} />
+          </button>
+        )}
         <ShoppingBag size={30} strokeWidth={1.3} aria-hidden="true" />
         <Heading id="checkout-entry-title">
           {loading

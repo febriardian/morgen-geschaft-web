@@ -16,7 +16,6 @@ export function CheckoutChannelStep({
   handleClose,
   pageMode = false,
 }) {
-  const Heading = pageMode ? "h1" : "h2";
   const CARD_ICON = (
     <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
       <rect width="40" height="40" rx="8" fill="#1F2E22" />
@@ -37,7 +36,6 @@ export function CheckoutChannelStep({
       id: "shopee",
       icon: <ShopeeIcon size={28} />,
       label: "Shopee",
-      desc: "Belanja lewat Shopee",
       action: () => {
         if (
           window.confirm(
@@ -52,7 +50,6 @@ export function CheckoutChannelStep({
       id: "tiktok",
       icon: <TikTokIcon size={28} />,
       label: "TikTok Shop",
-      desc: "Belanja lewat TikTok Shop",
       action: () => {
         if (
           window.confirm(
@@ -67,7 +64,6 @@ export function CheckoutChannelStep({
       id: "telegram",
       icon: <TelegramIcon size={28} />,
       label: "Bot Telegram",
-      desc: "Pesan via bot Telegram kami",
       action: () => {
         const itemList = cart.map((c) => `${c.name} x${c.qty}`).join("\n");
         window.open(
@@ -79,17 +75,19 @@ export function CheckoutChannelStep({
   ];
   return (
     <>
-      <Heading
-        id="checkout-dialog-title"
-        style={{
-          fontFamily: "'Fraunces', serif",
-          fontSize: pageMode ? undefined : "19px",
-          color: "#162B45",
-          marginBottom: pageMode ? undefined : "4px",
-        }}
-      >
-        {locale === "en" ? "Where would you like to shop?" : "Pilih tempat belanja"}
-      </Heading>
+      {!pageMode && (
+        <h2
+          id="checkout-dialog-title"
+          style={{
+            fontFamily: "'Fraunces', serif",
+            fontSize: "19px",
+            color: "#162B45",
+            marginBottom: "4px",
+          }}
+        >
+          {locale === "en" ? "Where would you like to shop?" : "Pilih tempat belanja"}
+        </h2>
+      )}
 
       {/* Coupon input */}
       <CheckoutDiscounts
@@ -99,13 +97,15 @@ export function CheckoutChannelStep({
         featureFlags={featureFlags}
         locale={locale}
         total={total}
+        showTotal={!pageMode}
       />
 
       <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
         {CHANNELS.map((ch) => (
           <button
             key={ch.id}
-            className="checkout-choice"
+            type="button"
+            className="checkout-choice checkout-channel-choice"
             onClick={() => {
               setChannel(ch.id);
               ch.action();
@@ -132,7 +132,9 @@ export function CheckoutChannelStep({
               e.currentTarget.style.boxShadow = "none";
             }}
           >
-            <div style={{ flexShrink: 0 }}>{ch.icon}</div>
+            <div className="checkout-channel-icon" aria-hidden="true">
+              {ch.icon}
+            </div>
             <div style={{ flex: 1 }}>
               <p
                 style={{
@@ -144,35 +146,24 @@ export function CheckoutChannelStep({
               >
                 {ch.label}
               </p>
-              <p
-                style={{
-                  fontFamily: "'Work Sans', sans-serif",
-                  fontSize: "12px",
-                  color: "#6B6558",
-                }}
-              >
-                {ch.desc}
-              </p>
+              {ch.desc && (
+                <p
+                  style={{
+                    fontFamily: "'Work Sans', sans-serif",
+                    fontSize: "12px",
+                    color: "#6B6558",
+                  }}
+                >
+                  {ch.desc}
+                </p>
+              )}
             </div>
             <ChevronRight size={16} color="#A39E8E" />
           </button>
         ))}
       </div>
-      <button
-        onClick={handleClose}
-        style={{
-          fontFamily: "'Work Sans', sans-serif",
-          color: "#6B6558",
-          fontSize: "12px",
-          background: "none",
-          border: "none",
-          cursor: "pointer",
-          width: "100%",
-          textAlign: "center",
-          marginTop: "14px",
-        }}
-      >
-        Batal
+      <button type="button" onClick={handleClose} className="checkout-channel-cancel">
+        {locale === "en" ? "Cancel" : "Batal"}
       </button>
     </>
   );

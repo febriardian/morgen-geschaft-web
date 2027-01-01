@@ -4,7 +4,14 @@ import { useLocale } from "../../i18n/LocaleContext.jsx";
 import { CheckoutContactFields } from "./CheckoutContactFields.jsx";
 import { CheckoutShippingOptions } from "./CheckoutShippingOptions.jsx";
 
-export function CheckoutShippingStep({ contact, shipping, customer, setStep, onClose, pageMode = false }) {
+export function CheckoutShippingStep({
+  contact,
+  shipping,
+  customer,
+  setStep,
+  onClose,
+  pageMode = false,
+}) {
   const { locale } = useLocale();
   const text = (id, en) => (locale === "en" ? en : id);
   const firstFieldRef = useRef(null);
@@ -40,7 +47,6 @@ export function CheckoutShippingStep({ contact, shipping, customer, setStep, onC
     setAreaOpen(false);
     void selectArea(area);
   };
-  const Heading = pageMode ? "h1" : "h2";
 
   return (
     <form
@@ -51,24 +57,26 @@ export function CheckoutShippingStep({ contact, shipping, customer, setStep, onC
         if (canProceed) setStep(2);
       }}
     >
-      <header className="checkout-shipping-header">
-        <div>
-          <Heading id="checkout-dialog-title">{text("Data pengiriman", "Shipping details")}</Heading>
-          <p className="checkout-step-indicator">
-            <span aria-current="step">{text("Pengiriman", "Shipping")}</span>
-            <ChevronRight size={13} aria-hidden="true" />
-            <span>{text("Pembayaran", "Payment")}</span>
-          </p>
-        </div>
-        {!pageMode && <button
-          type="button"
-          onClick={onClose}
-          className="checkout-close"
-          aria-label={text("Tutup Pemesanan", "Close Checkout")}
-        >
-          <X size={18} />
-        </button>}
-      </header>
+      {!pageMode && (
+        <header className="checkout-shipping-header">
+          <div>
+            <h2 id="checkout-dialog-title">{text("Data pengiriman", "Shipping details")}</h2>
+            <p className="checkout-step-indicator">
+              <span aria-current="step">{text("Pengiriman", "Shipping")}</span>
+              <ChevronRight size={13} aria-hidden="true" />
+              <span>{text("Pembayaran", "Payment")}</span>
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="checkout-close"
+            aria-label={text("Tutup Pemesanan", "Close Checkout")}
+          >
+            <X size={18} />
+          </button>
+        </header>
+      )}
 
       <div className="checkout-shipping-body">
         <fieldset className="checkout-fieldset">

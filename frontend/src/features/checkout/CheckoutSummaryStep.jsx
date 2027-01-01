@@ -27,11 +27,6 @@ export function CheckoutSummaryStep({
     const text = (id, en) => (locale === "en" ? en : id);
     return (
       <div className="checkout-payment-form">
-        <h1 id="checkout-dialog-title">{text("Konfirmasi pesanan", "Review your order")}</h1>
-        <p className="checkout-payment-step">
-          {text("Pengiriman selesai", "Shipping complete")} <span> / </span>{" "}
-          {text("Pembayaran", "Payment")}
-        </p>
         <section className="checkout-destination">
           <div>
             <h2>{text("Dikirim ke", "Deliver to")}</h2>
