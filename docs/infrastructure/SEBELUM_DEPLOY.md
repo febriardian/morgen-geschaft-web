@@ -2,7 +2,7 @@
 
 Gunakan checklist ini sebelum setiap update production. Konfigurasi deployment
 lengkap ada di
-[`infrastructure/RUMAHWEB_DEPLOY.md`](./infrastructure/RUMAHWEB_DEPLOY.md).
+[`RUMAHWEB_DEPLOY.md`](RUMAHWEB_DEPLOY.md).
 
 ## 1. Tentukan ruang lingkup update
 
@@ -19,7 +19,7 @@ ikutkan `.env`, `node_modules`, `.git`, log, backup, atau service-account JSON.
 Jalankan dari folder utama:
 
 ```powershell
-npm install
+npm ci
 npm run lint
 npm run test:backend
 npm run test:frontend
@@ -30,8 +30,9 @@ Catatan:
 
 - Seluruh test harus lulus; jumlah test tidak ditulis permanen karena akan
   bertambah.
-- Jika runner frontend selesai menampilkan seluruh test lulus tetapi proses
-  tidak menutup, hentikan setelah hasil lengkap tercatat.
+- Tunggu runner selesai dengan exit code yang jelas. Jika proses menggantung,
+  periksa resource/timer atau child process; jangan menganggap suite lulus
+  hanya dari sebagian output. Ikuti [workflow pengembangan](../DEVELOPMENT.md).
 - Build production harus selesai sampai file `backend/public/index.html`
   tersedia.
 - `frontend/.env.local` harus berisi konfigurasi build yang benar dan tidak
@@ -124,4 +125,4 @@ Tunggu seluruh index yang dibutuhkan berstatus **Enabled**.
       tidak ikut terhapus.
 
 Setelah semua siap, deploy sesuai jenis update lalu ikuti
-[`SESUDAH_DEPLOY.md`](./SESUDAH_DEPLOY.md).
+[`SESUDAH_DEPLOY.md`](SESUDAH_DEPLOY.md).

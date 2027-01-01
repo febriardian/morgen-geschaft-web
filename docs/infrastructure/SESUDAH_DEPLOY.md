@@ -7,13 +7,17 @@ Kerjakan checklist ini setelah update production di
 
 | Jenis update                        | Run NPM Install | Restart App         |
 | ----------------------------------- | --------------- | ------------------- |
-| Frontend saja                       | Tidak           | Tidak               |
+| Frontend saja                       | Tidak           | Ya, satu kali       |
 | Backend tanpa perubahan dependency  | Tidak           | Ya, satu kali       |
 | Backend dengan perubahan dependency | Ya              | Ya, setelah install |
 | Firestore rules/indexes saja        | Tidak           | Tidak               |
 
 Pastikan backend diextract ke `/home/morq2932/morgen-app` dan frontend ke
 `/home/morq2932/morgen-app/public`.
+
+Pada deployment satu domain, backend membaca `public/index.html` saat startup.
+Setelah mengganti build frontend, restart Node.js App sekali agar template
+memakai nama aset dari build terbaru. Ini juga berlaku saat rollback frontend.
 
 ## 2. Jalankan smoke test otomatis
 
@@ -98,22 +102,22 @@ ongkir, pesanan, kupon, atau webhook.
 
 ## 7. Troubleshooting
 
-| Gejala                             | Kemungkinan                                        | Tindakan                                                             |
-| ---------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------- |
-| Frontend lama masih tampil         | Cache browser/service worker atau ZIP salah lokasi | Buka Incognito dan cek `morgen-app/public`                           |
-| API 500 setelah backend update     | File/dependency/env tidak lengkap                  | Periksa log, jalankan NPM Install bila package berubah, lalu restart |
-| Admin health 503                   | Salah satu dependency gagal                        | Baca status detail dan perbaiki layanan terkait                      |
-| Upload memakai `/uploads/...`      | Cloudinary gagal dan fallback lokal aktif          | Periksa ketiga ENV serta log Cloudinary                              |
-| Callback tidak memperbarui pesanan | URL/secret/webhook terhalang                       | Periksa dashboard provider dan aturan Cloudflare                     |
-| Email tidak masuk                  | SMTP atau DNS domain bermasalah                    | Periksa SMTP health dan SPF/DKIM/DMARC di Cloudflare                 |
-| Redirect berulang                  | Mode SSL/proxy tidak cocok                         | Gunakan Full (strict), `TRUST_PROXY=1`, `ENFORCE_HTTPS=true`         |
+| Gejala                             | Kemungkinan                                                     | Tindakan                                                             |
+| ---------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Frontend lama masih tampil         | Template HTML proses lama, cache browser, atau ZIP salah lokasi | Restart App sekali, buka Incognito, dan cek `morgen-app/public`      |
+| API 500 setelah backend update     | File/dependency/env tidak lengkap                               | Periksa log, jalankan NPM Install bila package berubah, lalu restart |
+| Admin health 503                   | Salah satu dependency gagal                                     | Baca status detail dan perbaiki layanan terkait                      |
+| Upload memakai `/uploads/...`      | Cloudinary gagal dan fallback lokal aktif                       | Periksa ketiga ENV serta log Cloudinary                              |
+| Callback tidak memperbarui pesanan | URL/secret/webhook terhalang                                    | Periksa dashboard provider dan aturan Cloudflare                     |
+| Email tidak masuk                  | SMTP atau DNS domain bermasalah                                 | Periksa SMTP health dan SPF/DKIM/DMARC di Cloudflare                 |
+| Redirect berulang                  | Mode SSL/proxy tidak cocok                                      | Gunakan Full (strict), `TRUST_PROXY=1`, `ENFORCE_HTTPS=true`         |
 
 ## 8. Rollback jika ada regresi
 
 1. Upload kembali file versi sebelumnya ke lokasi yang sama.
 2. Pulihkan `package.json` dan lockfile jika dependency ikut berubah.
 3. Jalankan **Run NPM Install** hanya bila package dipulihkan.
-4. Restart App jika backend berubah.
+4. Restart App jika backend atau build frontend dipulihkan.
 5. Jalankan `npm run verify:production` lagi.
 
 Jangan menghapus environment cPanel, `app_wrapper.cjs`, atau

@@ -7,6 +7,10 @@ aktif menggunakan satu domain:
 - Website `www`: `https://www.morgengeschaft.com`
 - API: `https://morgengeschaft.com/api`
 
+Konfigurasi di bawah adalah referensi yang tersimpan di repository. Periksa
+nilai dan status aktual di hosting saat deployment; audit dokumentasi lokal
+tidak memverifikasi dashboard provider atau kesehatan layanan production.
+
 ## Arsitektur aktif
 
 ```text
@@ -149,7 +153,9 @@ Upload `public-update.zip` ke:
 ```
 
 Extract dan pilih **Overwrite existing files**. Frontend-only tidak memerlukan
-**Run NPM Install** atau restart Node.js App.
+**Run NPM Install**, tetapi perlu **Restart App** sekali setelah upload selesai.
+Backend membaca `public/index.html` saat startup; tanpa restart, HTML lama
+dapat tetap menunjuk aset dari build sebelumnya.
 
 ### B. Backend tanpa perubahan dependency
 
@@ -226,7 +232,7 @@ baru dianggap teruji penuh setelah satu upload admin menghasilkan URL
 
 1. Simpan ZIP/file rilis sebelumnya sebelum overwrite.
 2. Upload kembali file versi sebelumnya ke lokasi yang sama.
-3. Jika backend berubah, klik **Restart App**.
+3. Jika backend atau build frontend dipulihkan, klik **Restart App**.
 4. Jika dependency ikut berubah, pulihkan juga kedua file package, klik
    **Run NPM Install**, lalu **Restart App**.
 5. Jalankan `npm run verify:production`.
@@ -238,7 +244,7 @@ Jangan menghapus environment cPanel, `app_wrapper.cjs`, atau
 
 | Gejala                                                      | Tindakan                                                                                |
 | ----------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Website/API tetap memakai kode lama                         | Pastikan file diextract ke `morgen-app`, lalu restart jika backend berubah              |
+| Website/API tetap memakai kode lama                         | Pastikan lokasi file benar, lalu restart setelah backend atau build frontend berubah    |
 | Frontend lama masih tampil                                  | Pastikan ZIP diextract di `morgen-app/public`, lalu hard refresh atau buka Incognito    |
 | `Run NPM Install` gagal                                     | Pastikan `package.json` dan lockfile ada di application root; periksa log instalasi     |
 | cPanel menampilkan pemeriksaan content type setelah install | Restart app lalu nilai hasil dari `/api/health`; root website memang mengembalikan HTML |

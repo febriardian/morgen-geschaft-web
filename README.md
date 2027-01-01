@@ -5,7 +5,7 @@
 
 **Storefront e-commerce bilingual dengan pembayaran, pengiriman, loyalty, referral, chatbot AI, retur, dan panel administrasi.**
 
-[Website](https://morgengeschaft.com/id) · [English](https://morgengeschaft.com/en) · [Dokumentasi lengkap](./docs/README.md) · [Changelog](./CHANGELOG.md) · [Lisensi MIT](./LICENSE)
+[Website](https://morgengeschaft.com/id) · [English](https://morgengeschaft.com/en) · [Dokumentasi](docs/README.md) · [Lisensi MIT](LICENSE)
 
 ![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=162B45)
 ![Vite 7](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)
@@ -20,316 +20,75 @@
 
 ## Tentang project
 
-Morgen Geschäft adalah aplikasi e-commerce full-stack untuk penjualan produk
-perawatan diri. Project ini menggabungkan website pelanggan, panel admin, API
-backend, database, pembayaran, pengiriman, akun pelanggan, konten, notifikasi,
-serta distribusi aplikasi Android melalui satu sistem.
+Morgen Geschäft adalah storefront e-commerce bilingual untuk produk perawatan
+diri. Repository ini berisi React SPA, Express API, integrasi layanan, dan panel
+admin dalam dua npm workspace: `frontend` dan `backend`.
 
-Project mendukung Bahasa Indonesia dan English, checkout dengan atau tanpa akun,
-pengelolaan toko melalui panel admin, serta integrasi layanan production seperti
-Midtrans, Biteship, Firebase, Gemini, SMTP, Upstash Redis, Cloudinary, dan
-Sentry.
-
-> Repository ini berisi source website dan backend. Source aplikasi Android
-> native/Expo tidak termasuk di dalam repository website ini.
-
-## Fitur utama
-
-### Pelanggan
-
-- Storefront dan rute bilingual Indonesia/English.
-- Katalog, kategori, pencarian, detail produk, galeri, dan rekomendasi.
-- Informasi produk seperti bahan aktif, BPOM, isi bersih, batch, kedaluwarsa,
-  dan peringatan jika datanya tersedia.
-- Keranjang, wishlist, dan produk terakhir dilihat.
-- Checkout tamu maupun pelanggan terdaftar.
-- Kupon, flash sale, loyalty points, dan referral.
-- Pembayaran melalui Midtrans.
-- Pencarian area, tarif, kurir, dan tracking melalui Biteship.
-- Login pelanggan tanpa password menggunakan OTP email.
-- Riwayat pesanan, alamat tersimpan, dan fitur beli lagi.
-- Lacak pesanan dan pembatalan sesuai status.
-- Komplain dan retur dengan foto bukti serta riwayat penyelesaian.
-- Ulasan produk, foto ulasan, dan tombol membantu.
-- Inbox notifikasi, browser push, dan notifikasi stok.
-- Artikel, FAQ, kebijakan privasi, dan syarat ketentuan.
-- Kuis tipe kulit non-diagnostik.
-- GESA, chatbot customer service berbasis Gemini.
-- Download APK Android dari website.
-
-### Admin
-
-- Dashboard KPI dengan periode cepat dan rentang tanggal khusus.
-- Pemantauan pesanan, stok menipis, dan kesehatan layanan.
-- Feature flags untuk menonaktifkan fitur tanpa deploy.
-- Pengelolaan produk bilingual, stok, harga, gambar, arsip, dan QR produk.
-- Pengelolaan pesanan, status, resi, invoice PDF, catatan, dan ekspor CSV.
-- Workflow komplain, retur, penggantian barang, dan refund.
-- Pengaturan origin dan informasi pengiriman.
-- Kupon dan flash sale terjadwal.
-- Artikel bilingual dengan draft, preview, jadwal, dan publikasi.
-- Moderasi ulasan.
-- Broadcast notifikasi ID/EN.
-- Pemantauan permintaan notifikasi stok.
-- Backup JSON serta reset produk bawaan.
-- Firebase custom claim dan MFA/TOTP admin.
-
-## Teknologi
-
-| Bagian            | Teknologi                                    |
-| ----------------- | -------------------------------------------- |
-| Frontend          | React 18, Vite 7, React Router, Tailwind CSS |
-| Backend           | Node.js 22+, Express 4                       |
-| Database          | Cloud Firestore                              |
-| Authentication    | Firebase Authentication                      |
-| Pembayaran        | Midtrans                                     |
-| Pengiriman        | Biteship                                     |
-| Chatbot AI        | Gemini                                       |
-| Rate limiting     | Upstash Redis REST                           |
-| Media             | Cloudinary dengan fallback local storage     |
-| Email dan invoice | SMTP, Nodemailer, PDFKit                     |
-| Push notification | Web Push dan VAPID                           |
-| Monitoring        | Sentry dan health endpoint                   |
-| Testing           | Node Test Runner, Vitest, Testing Library    |
-| CI                | GitHub Actions                               |
-
-## Arsitektur
-
-```mermaid
-flowchart TD
-    U["Browser atau APK"] --> F["React SPA"]
-    F --> A["Express API"]
-    A --> DB["Firebase Auth dan Firestore"]
-    A --> P["Midtrans dan Biteship"]
-    A --> S["Gemini, SMTP, Redis, Cloudinary, Sentry"]
-```
-
-Pada deployment satu domain, Express melayani endpoint /api sekaligus file
-frontend production. Pada development, frontend Vite dan backend Express dapat
-dijalankan terpisah.
-
-## Struktur repository
-
-```text
-.
-├── .github/                 # CI dan Dependabot
-├── backend/                 # Express API, services, routes, dan tests
-├── docs/
-│   └── README.md            # Dokumentasi teknis dan penggunaan lengkap
-├── firebase/                # Firestore rules dan indexes
-├── frontend/                # React SPA
-├── infra/                   # Script backup dan monitoring
-├── scripts/                 # Audit, build, verifikasi, dan deployment
-├── package.json             # Workspace dan perintah utama
-└── README.md                # Halaman depan repository
-```
-
-## Persyaratan
-
-- Node.js 22 LTS atau versi kompatibel.
-- npm.
-- Project Firebase dengan Authentication dan Firestore.
-- Browser modern.
-
-Integrasi seperti Midtrans, Biteship, Gemini, SMTP, Redis, Cloudinary, Web Push,
-dan Sentry membutuhkan akun serta konfigurasi masing-masing.
+Fitur utama mencakup katalog, keranjang, checkout Midtrans, pengiriman Biteship,
+akun OTP email, loyalty/referral, retur, ulasan, artikel, notifikasi, serta GESA.
+Panel admin menangani operasi toko dan undangan akses beberapa admin.
+Source Android berada di repository terpisah; website menyediakan tautan APK.
 
 ## Menjalankan secara lokal
 
-Clone repository dan instal dependency:
-
-```bash
-git clone <repository-url>
-cd <repository-folder>
-npm ci
-```
-
-Salin file environment:
-
-```bash
-cp frontend/.env.example frontend/.env.local
-cp backend/.env.example backend/.env
-```
-
-Pada PowerShell:
+Gunakan Node.js 22 atau lebih baru. Dari root repository:
 
 ```powershell
+npm ci
 Copy-Item frontend/.env.example frontend/.env.local
 Copy-Item backend/.env.example backend/.env
 ```
 
-Isi environment yang dibutuhkan, lalu jalankan frontend dan backend:
+Salin template hanya pada setup awal, lalu isi konfigurasi yang diperlukan.
+Jangan menimpa environment yang sudah diisi atau memasukkan secret ke Git.
 
-```bash
+```powershell
 npm run dev:full
 ```
 
-Atau jalankan terpisah:
+| Komponen        | Alamat                |
+| --------------- | --------------------- |
+| Frontend Vite   | http://127.0.0.1:5173 |
+| Backend Express | http://127.0.0.1:3002 |
 
-```bash
-npm run dev:frontend
-npm run dev:backend
-```
+Jika backend sudah dikelola PM2, jalankan frontend saja dengan
+`npm run dev:frontend`. Jangan jalankan backend kedua pada port yang sama.
+Detailnya ada di [setup lokal](docs/infrastructure/LOCAL_SETUP.md) dan
+[referensi environment](docs/PROJECT_GUIDE.md#8-konfigurasi-environment).
 
-Default development:
+## Perintah utama
 
-| Komponen    | Alamat                |
-| ----------- | --------------------- |
-| Frontend    | http://localhost:5173 |
-| Backend API | http://localhost:3002 |
+| Perintah                | Fungsi                                       |
+| ----------------------- | -------------------------------------------- |
+| `npm run lint`          | Pemeriksaan source                           |
+| `npm test`              | Tes backend lalu frontend melalui PDK        |
+| `npm run build`         | Build frontend ke `frontend/dist`            |
+| `npm run build:hosting` | Build dan salin frontend ke `backend/public` |
+| `npm run tree`          | Perbarui inventaris dan snapshot project     |
+| `npm run tree:check`    | Verifikasi inventaris dan snapshot           |
 
-## Environment
-
-Jangan commit file environment, service-account JSON, token, atau API key.
-
-Kelompok konfigurasi utama:
-
-- Firebase client config pada frontend/.env.local.
-- Firebase Admin service account pada backend.
-- Midtrans server/client key.
-- Biteship API key dan webhook secret.
-- Customer auth dan shipping quote secret.
-- Gemini API key.
-- SMTP.
-- Upstash Redis.
-- Cloudinary.
-- VAPID.
-- Sentry.
-
-Daftar seluruh variable dan penjelasannya tersedia pada
-[dokumentasi environment](./docs/README.md#8-konfigurasi-environment).
-
-## Firebase dan admin
-
-Deploy Firestore rules dan indexes:
-
-```bash
-npm run firebase:login
-npm run firebase:status
-npm run firebase:deploy
-```
-
-Berikan hak admin:
-
-```bash
-npm run admin:grant -- admin@example.com
-```
-
-Cabut hak admin:
-
-```bash
-npm run admin:revoke -- admin@example.com
-```
-
-Periksa kesiapan MFA:
-
-```bash
-npm run admin:mfa -- doctor admin@example.com
-```
-
-Jangan mewajibkan MFA sebelum minimal satu admin berhasil melakukan enrollment
-dan login dengan faktor kedua.
-
-## Testing
-
-Jalankan quality gate secara berurutan:
-
-```bash
-npm ci
-npm run lint
-npm run test:backend
-npm run test:frontend
-npm run build
-npm run privacy:audit
-```
-
-## Build
-
-Build frontend:
-
-```bash
-npm run build
-```
-
-Hasil build berada di frontend/dist.
-
-Build untuk deployment satu domain:
-
-```bash
-npm run build:hosting
-```
-
-Artifact build, node_modules, log, backup, ZIP deployment, dan file environment
-tidak boleh ikut commit.
-
-## Isi repository
-
-Repository mencakup:
-
-- README.md, LICENSE, dan folder docs;
-- folder assets untuk aset halaman repository;
-- folder frontend, kecuali node_modules, dist, dan file environment lokal;
-- folder backend, kecuali node_modules, public hasil build, storage runtime, dan
-  file environment;
-- folder firebase;
-- folder scripts;
-- folder infra yang berisi script backup dan monitoring;
-- folder .github;
-- package.json, package-lock.json, dan file konfigurasi project.
+Workflow pengujian dan retensi artefak dijelaskan di
+[DEVELOPMENT.md](docs/DEVELOPMENT.md). Panduan build, deployment, dan rollback
+tersedia di [runbook Rumahweb](docs/infrastructure/RUMAHWEB_DEPLOY.md).
 
 ## Dokumentasi
 
-Dokumentasi lengkap berada pada:
+Mulai dari [indeks dokumentasi](docs/README.md).
 
-**[docs/README.md](./docs/README.md)**
+| Panduan                                     | Isi                                                |
+| ------------------------------------------- | -------------------------------------------------- |
+| [Arsitektur](docs/ARCHITECTURE.md)          | Modul, akses data, integrasi, dan deployment       |
+| [Desain sistem](docs/SYSTEM_DESIGN.md)      | OTP, checkout, pembayaran, reward, dan akses admin |
+| [Desain UI](docs/frontend/DESIGN_SYSTEM.md) | Warna, tipografi, radius, form, dan interaksi      |
+| [Panduan teknis](docs/PROJECT_GUIDE.md)     | Fitur, environment, model data, dan API            |
+| [Pengembangan](docs/DEVELOPMENT.md)         | Setup, test, build, artefak, dan Git               |
+| [Struktur project](PROJECT_TREE.md)         | Inventaris yang dihasilkan dari workspace          |
 
-Dokumentasi tersebut mencakup fitur, penggunaan, arsitektur, konfigurasi,
-integrasi, model data, API, keamanan, deployment, APK, backup, monitoring,
-troubleshooting, dan kontribusi.
+## Pengembangan dan keamanan
 
-Dokumentasi menggunakan format Markdown dengan ekstensi .md. GitHub akan
-merendernya menjadi halaman yang dapat dibaca langsung di browser.
-
-## Keamanan
-
-Kebijakan pelaporan kerentanan tersedia pada [SECURITY.md](./SECURITY.md).
-Detail arsitektur dan kontrol keamanan tersedia pada
-[dokumentasi keamanan](./docs/README.md#15-keamanan).
-
-## Kontribusi
-
-Kontribusi dapat dilakukan melalui fork dan pull request:
-
-1. Buat branch yang fokus pada satu perubahan.
-2. Tambahkan atau perbarui test.
-3. Jalankan lint, test, build, dan privacy audit.
-4. Pastikan UI publik tetap tersedia dalam ID dan EN.
-5. Jangan mengirim secret, data pelanggan, atau artifact build.
-6. Jelaskan dampak perubahan dan cara mengujinya pada pull request.
-
-Panduan lengkap tersedia pada
-[bagian kontribusi](./docs/README.md#21-kontribusi).
-Setiap contributor mengikuti [Code of Conduct](./CODE_OF_CONDUCT.md).
+Panduan kerja tersedia di [DEVELOPMENT.md](docs/DEVELOPMENT.md).
+Pelaporan kerentanan mengikuti [SECURITY.md](SECURITY.md).
 
 ## Lisensi
 
-Project ini dirilis menggunakan **MIT License**. Source boleh digunakan,
-dipelajari, dimodifikasi, dan didistribusikan, termasuk untuk penggunaan
-komersial, dengan tetap menyertakan pemberitahuan hak cipta dan lisensi.
-
-Lihat [LICENSE](./LICENSE) untuk teks lisensi lengkap.
-
----
-
-<div align="center">
-  <sub>Morgen Geschäft · Dibangun untuk pengalaman belanja yang terintegrasi.</sub>
-</div>
-
-## Workflow pengembangan
-
-Tes sekali jalan memakai runtime PDK agar report, cache, dan log berada di `.pdk-artifacts/`.
-Gunakan `npm test`, `npm test -w frontend`, `npm test -w backend`, atau `npm run test:pdk`.
-Preview retensi dengan `npm run artifacts:plan`; proses dev/watch tetap memakai runner native.
-
-Panduan tambahan: [setup lokal](docs/infrastructure/LOCAL_SETUP.md),
-[deployment](docs/infrastructure/RUMAHWEB_DEPLOY.md), dan [rute storefront](docs/frontend/SEO.md).
+Project menggunakan [MIT License](LICENSE).
