@@ -7,8 +7,15 @@ import {
   loadCustomerAccount,
   preloadCustomerAuth,
   requestCustomerOtp,
+  saveCustomerAddresses,
   verifyCustomerOtp,
 } from "../../services/customerAuth.js";
+import { copyTextWithFallback } from "../../utils/general.js";
+
+vi.mock("../../utils/general.js", async (importOriginal) => ({
+  ...(await importOriginal()),
+  copyTextWithFallback: vi.fn(),
+}));
 
 vi.mock("../../services/customerAuth.js", () => ({
   loadCustomerAccount: vi.fn(),
@@ -40,6 +47,7 @@ beforeEach(() => {
   requestCustomerOtp.mockResolvedValue({ challengeId: "test-challenge" });
   verifyCustomerOtp.mockResolvedValue({ referralApplied: false });
   loadCustomerAccount.mockResolvedValue({ customer: { email: "shopper@example.test" } });
+  copyTextWithFallback.mockResolvedValue(true);
 });
 
 afterEach(() => {
@@ -174,4 +182,91 @@ it("loads a signed-in account as a page and switches to saved addresses", async 
   fireEvent.click(screen.getByRole("button", { name: "Alamat" }));
   expect(screen.getByRole("heading", { name: "Alamat tersimpan" })).toBeTruthy();
   expect(loadCustomerAccount).toHaveBeenCalled();
+});
+
+const signedInCustomer = { uid: "customer-test", email: "shopper@example.test" };
+const recentOrder = {
+  orderId: "ORDER-NEW",
+  createdAt: "2027-01-01T08:00:00Z",
+  status: "paid",
+  amount: 28000,
+  items: [{ id: "product-test", name: "Produk uji", qty: 1, price: 28000 }],
+};
+
+it("opens the full order history from the overview shortcut and allows reordering", async () => {
+  const previousOrder = {
+    ...recentOrder,
+    orderId: "ORDER-PREVIOUS",
+    createdAt: "2026-12-20T08:00:00Z",
+  };
+  loadCustomerAccount.mockResolvedValue({
+    customer: signedInCustomer,
+    orders: [recentOrder, previousOrder],
+  });
+  const onReorder = vi.fn();
+  const onClose = vi.fn();
+  show({ customer: signedInCustomer, onReorder, onClose });
+  const ordersShortcut = await screen.findByRole("button", { name: /^Pesanan saya/ });
+  expect(ordersShortcut.textContent).toContain("2 pesanan");
+  fireEvent.click(ordersShortcut);
+  expect(screen.getByText("ORDER-NEW")).toBeTruthy();
+  expect(screen.getByText("ORDER-PREVIOUS")).toBeTruthy();
+  fireEvent.click(screen.getAllByRole("button", { name: "Beli lagi" })[0]);
+  expect(onReorder).toHaveBeenCalledWith(recentOrder.items);
+  expect(onClose).toHaveBeenCalledOnce();
+});
+
+it("adds an address from the overview and validates before saving", async () => {
+  loadCustomerAccount.mockResolvedValue({ customer: { ...signedInCustomer, addresses: [] } });
+  saveCustomerAddresses.mockImplementation(async (addresses) => addresses);
+  show({ customer: signedInCustomer });
+  fireEvent.click(await screen.findByRole("button", { name: /^Alamat tersimpan/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Tambah alamat" }));
+  expect(screen.getByRole("heading", { name: "Alamat baru" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Simpan alamat" }));
+  expect(saveCustomerAddresses).not.toHaveBeenCalled();
+  expect(screen.getByRole("alert").textContent).toContain("Lengkapi nama penerima");
+  fireEvent.change(screen.getByLabelText("Label alamat"), { target: { value: "Rumah" } });
+  fireEvent.change(screen.getByLabelText("Nama penerima"), { target: { value: "Pelanggan Uji" } });
+  fireEvent.change(screen.getByLabelText("Nomor WhatsApp"), { target: { value: "081234567890" } });
+  fireEvent.change(screen.getByLabelText("Alamat lengkap"), {
+    target: { value: "Jalan Contoh Nomor 10" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Simpan alamat" }));
+  expect(await screen.findByText("Alamat berhasil disimpan.")).toBeTruthy();
+  expect(saveCustomerAddresses).toHaveBeenCalledWith([
+    expect.objectContaining({
+      label: "Rumah",
+      recipient: "Pelanggan Uji",
+      phone: "081234567890",
+      address: "Jalan Contoh Nomor 10",
+    }),
+  ]);
+  expect(screen.queryByRole("heading", { name: "Alamat baru" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Ubah alamat" })).toBeTruthy();
+});
+
+it("copies the account referral code and its invitation link", async () => {
+  loadCustomerAccount.mockResolvedValue({
+    customer: { ...signedInCustomer, referralCode: "MG4EF1CF80", points: 20 },
+  });
+  show({ customer: signedInCustomer });
+  await screen.findByRole("button", { name: /^Pesanan saya/ });
+  fireEvent.click(screen.getByRole("button", { name: "Reward" }));
+  fireEvent.click(screen.getByRole("button", { name: "Salin kode referral" }));
+  await screen.findByText("Tersalin");
+  expect(copyTextWithFallback).toHaveBeenCalledWith("MG4EF1CF80");
+  fireEvent.click(screen.getByRole("button", { name: "Salin tautan" }));
+  await waitFor(() =>
+    expect(copyTextWithFallback).toHaveBeenCalledWith(`${window.location.origin}/id?ref=MG4EF1CF80`)
+  );
+});
+
+it("keeps rewards unavailable when both reward features are disabled", async () => {
+  loadCustomerAccount.mockResolvedValue({ customer: signedInCustomer });
+  show({ customer: signedInCustomer, featureFlags: { loyalty: false, referral: false } });
+  await screen.findByRole("button", { name: /^Pesanan saya/ });
+  expect(screen.queryByRole("button", { name: "Reward" })).toBeNull();
+  expect(screen.queryByText("Saldo referral")).toBeNull();
+  expect(screen.getByRole("button", { name: /^Alamat tersimpan/ })).toBeTruthy();
 });

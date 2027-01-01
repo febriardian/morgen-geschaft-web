@@ -18,6 +18,8 @@ export default defineConfig({
         }
       : {}),
     environment: "jsdom",
+    // Limit jsdom workers to avoid memory and I/O contention on local machines.
+    maxWorkers: 2,
     globals: true,
     include: ["src/**/*.{test,spec}.{js,jsx}"],
     css: false,

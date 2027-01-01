@@ -1,27 +1,29 @@
-import { useState, useMemo, useEffect } from "react";
-import { ShoppingBag, Plus, Lock, Pencil, Trash2, ExternalLink, Star, Bell, Tag, Megaphone, Package, FileText, RotateCcw, Zap, UsersRound } from "lucide-react";
-import { collection, deleteDoc, doc, setDoc, onSnapshot } from "firebase/firestore";
-import { CATEGORIES } from "../../config/constants.js";
-import { PRODUCTS_SEED } from "../../config/seedData.js";
-import { AdminQRDialog } from "./AdminQRDialog.jsx";
-import { useLocale } from "../../i18n/LocaleContext.jsx";
-import { addNotification, db } from "../../services/firebase.js";
-import { assertAdminAccess, auth } from "../../services/firebaseAuth.js";
-import { adminDateLabel, formatIDR, toSlug, resolveProductImage } from "../../utils/general.js";
-import { AdminPagination } from "./adminShared.jsx";
-import { AdminProductEditor } from "./AdminProductEditor.jsx";
-import { AdminCouponEditor } from "./AdminCouponEditor.jsx";
-import { AdminDashboardTab } from "./AdminDashboardTab.jsx";
-import { AdminOrdersTab } from "./AdminOrdersTab.jsx";
-import { AdminReviewsTab } from "./AdminReviewsTab.jsx";
-import { AdminPushTab } from "./AdminPushTab.jsx";
-import { AdminStockNotifyTab } from "./AdminStockNotifyTab.jsx";
-import { AdminShippingTab } from "./AdminShippingTab.jsx";
-import { AdminBlogTab } from "./AdminBlogTab.jsx";
-import { AdminReturnsTab } from "./AdminReturnsTab.jsx";
-import { AdminFlashSalesTab } from "./AdminFlashSalesTab.jsx";
-import { AdminAccessTab } from "./AdminAccessTab.jsx";
+import { useAdminProductActions } from "./useAdminProductActions.js";
+import { useAdminCoupons } from "./useAdminCoupons.js";
+import { AdminPanelView } from "./AdminPanelView.jsx";
 
+import { useState, useMemo, useEffect } from "react";
+import {
+  ShoppingBag,
+  Lock,
+  ExternalLink,
+  Star,
+  Bell,
+  Tag,
+  Megaphone,
+  Package,
+  FileText,
+  RotateCcw,
+  Zap,
+  UsersRound,
+} from "lucide-react";
+import { collection, doc, setDoc, onSnapshot } from "firebase/firestore";
+
+import { PRODUCTS_SEED } from "../../config/seedData.js";
+
+import { useLocale } from "../../i18n/LocaleContext.jsx";
+import { db } from "../../services/firebase.js";
+import { assertAdminAccess } from "../../services/firebaseAuth.js";
 
 export function AdminPanel({ products, coupons: initialCoupons = [] }) {
   const { route } = useLocale();
@@ -44,10 +46,26 @@ export function AdminPanel({ products, coupons: initialCoupons = [] }) {
   const PRODUCT_ADMIN_PAGE_SIZE = 8;
   const siteUrl = window.location.origin;
   const blank = {
-    id: "", name: "", tag: "", blurb: "",
-    nameEn: "", tagEn: "", blurbEn: "", ingredientsEn: [],
-    price: 0, stock: 0, image: "", images: [], ingredients: [], category: "facewash",
-    bpomNumber: "", netContent: "", batchInfo: "", expiryInfo: "", warnings: "", warningsEn: "",
+    id: "",
+    name: "",
+    tag: "",
+    blurb: "",
+    nameEn: "",
+    tagEn: "",
+    blurbEn: "",
+    ingredientsEn: [],
+    price: 0,
+    stock: 0,
+    image: "",
+    images: [],
+    ingredients: [],
+    category: "facewash",
+    bpomNumber: "",
+    netContent: "",
+    batchInfo: "",
+    expiryInfo: "",
+    warnings: "",
+    warningsEn: "",
   };
   const notifyProductsUpdated = () => {
     window.dispatchEvent(
@@ -55,47 +73,77 @@ export function AdminPanel({ products, coupons: initialCoupons = [] }) {
     );
   };
 
-  useEffect(() => setAdminProducts((current) => current.length > 0 ? current : products), [products]);
-  useEffect(() => setAdminCoupons((current) => current.length > 0 ? current : initialCoupons), [initialCoupons]);
+  useEffect(
+    () => setAdminProducts((current) => (current.length > 0 ? current : products)),
+    [products]
+  );
+  useEffect(
+    () => setAdminCoupons((current) => (current.length > 0 ? current : initialCoupons)),
+    [initialCoupons]
+  );
   useEffect(() => {
-    const unsub = onSnapshot(collection(db, "coupons"), (snap) => {
-      const rows = snap.docs.map((item) => {
-        const data = item.data();
-        return { ...data, code: item.id, isPublic: data.isPublic !== false };
-      });
-      rows.sort((a, b) => String(a.code || "").localeCompare(String(b.code || "")));
-      setAdminCoupons(rows);
-    }, () => setAdminCoupons(initialCoupons));
+    const unsub = onSnapshot(
+      collection(db, "coupons"),
+      (snap) => {
+        const rows = snap.docs.map((item) => {
+          const data = item.data();
+          return { ...data, code: item.id, isPublic: data.isPublic !== false };
+        });
+        rows.sort((a, b) => String(a.code || "").localeCompare(String(b.code || "")));
+        setAdminCoupons(rows);
+      },
+      () => setAdminCoupons(initialCoupons)
+    );
     return () => unsub();
   }, [initialCoupons]);
   useEffect(() => {
     const seedOrder = PRODUCTS_SEED.map((product) => product.id);
-    const unsub = onSnapshot(collection(db, "products"), (snap) => {
-      const rows = snap.docs.map((item) => ({ ...item.data(), id: item.id }));
-      rows.sort((a, b) => {
-        const orderA = typeof a.order === "number" ? a.order : seedOrder.indexOf(a.id);
-        const orderB = typeof b.order === "number" ? b.order : seedOrder.indexOf(b.id);
-        if (orderA === -1 && orderB === -1) return String(a.name || "").localeCompare(String(b.name || ""));
-        if (orderA === -1) return 1;
-        if (orderB === -1) return -1;
-        return orderA - orderB;
-      });
-      setAdminProducts(rows);
-    }, () => setAdminProducts(products));
+    const unsub = onSnapshot(
+      collection(db, "products"),
+      (snap) => {
+        const rows = snap.docs.map((item) => ({ ...item.data(), id: item.id }));
+        rows.sort((a, b) => {
+          const orderA = typeof a.order === "number" ? a.order : seedOrder.indexOf(a.id);
+          const orderB = typeof b.order === "number" ? b.order : seedOrder.indexOf(b.id);
+          if (orderA === -1 && orderB === -1)
+            return String(a.name || "").localeCompare(String(b.name || ""));
+          if (orderA === -1) return 1;
+          if (orderB === -1) return -1;
+          return orderA - orderB;
+        });
+        setAdminProducts(rows);
+      },
+      () => setAdminProducts(products)
+    );
     return () => unsub();
   }, [products]);
 
-  const activeAdminProducts = useMemo(() => adminProducts.filter((product) => product.isArchived !== true), [adminProducts]);
-  const archivedAdminProducts = useMemo(() => adminProducts.filter((product) => product.isArchived === true), [adminProducts]);
+  const activeAdminProducts = useMemo(
+    () => adminProducts.filter((product) => product.isArchived !== true),
+    [adminProducts]
+  );
+  const archivedAdminProducts = useMemo(
+    () => adminProducts.filter((product) => product.isArchived === true),
+    [adminProducts]
+  );
   const filteredAdminProducts = useMemo(() => {
     const source = productView === "archived" ? archivedAdminProducts : activeAdminProducts;
     const queryText = productSearch.trim().toLowerCase();
     const filtered = source.filter((product) => {
-      const haystack = `${product.name || ""} ${product.tag || ""} ${product.id || ""}`.toLowerCase();
+      const haystack =
+        `${product.name || ""} ${product.tag || ""} ${product.id || ""}`.toLowerCase();
       const matchesSearch = !queryText || haystack.includes(queryText);
-      const matchesCategory = productCategoryFilter === "all" || product.category === productCategoryFilter;
+      const matchesCategory =
+        productCategoryFilter === "all" || product.category === productCategoryFilter;
       const stock = Number(product.stock || 0);
-      const matchesStock = productView === "archived" || productStockFilter === "all" || (productStockFilter === "out" ? stock <= 0 : productStockFilter === "low" ? stock > 0 && stock <= 3 : stock > 3);
+      const matchesStock =
+        productView === "archived" ||
+        productStockFilter === "all" ||
+        (productStockFilter === "out"
+          ? stock <= 0
+          : productStockFilter === "low"
+            ? stock > 0 && stock <= 3
+            : stock > 3);
       return matchesSearch && matchesCategory && matchesStock;
     });
     return [...filtered].sort((a, b) => {
@@ -106,123 +154,45 @@ export function AdminPanel({ products, coupons: initialCoupons = [] }) {
       if (productSort === "stock-high") return Number(b.stock || 0) - Number(a.stock || 0);
       return Number(a.order ?? 999999) - Number(b.order ?? 999999);
     });
-  }, [productView, archivedAdminProducts, activeAdminProducts, productSearch, productCategoryFilter, productStockFilter, productSort]);
+  }, [
+    productView,
+    archivedAdminProducts,
+    activeAdminProducts,
+    productSearch,
+    productCategoryFilter,
+    productStockFilter,
+    productSort,
+  ]);
 
-  const totalProductPages = Math.max(1, Math.ceil(filteredAdminProducts.length / PRODUCT_ADMIN_PAGE_SIZE));
-  const pagedAdminProducts = filteredAdminProducts.slice((productPage - 1) * PRODUCT_ADMIN_PAGE_SIZE, productPage * PRODUCT_ADMIN_PAGE_SIZE);
-  const canReorderProducts = productView === "active" && !productSearch.trim() && productCategoryFilter === "all" && productStockFilter === "all" && productSort === "default";
-  useEffect(() => { setProductPage(1); }, [productView, productSearch, productCategoryFilter, productStockFilter, productSort]);
-  useEffect(() => { if (productPage > totalProductPages) setProductPage(totalProductPages); }, [productPage, totalProductPages]);
+  const totalProductPages = Math.max(
+    1,
+    Math.ceil(filteredAdminProducts.length / PRODUCT_ADMIN_PAGE_SIZE)
+  );
+  const pagedAdminProducts = filteredAdminProducts.slice(
+    (productPage - 1) * PRODUCT_ADMIN_PAGE_SIZE,
+    productPage * PRODUCT_ADMIN_PAGE_SIZE
+  );
+  const canReorderProducts =
+    productView === "active" &&
+    !productSearch.trim() &&
+    productCategoryFilter === "all" &&
+    productStockFilter === "all" &&
+    productSort === "default";
+  useEffect(() => {
+    setProductPage(1);
+  }, [productView, productSearch, productCategoryFilter, productStockFilter, productSort]);
+  useEffect(() => {
+    if (productPage > totalProductPages) setProductPage(totalProductPages);
+  }, [productPage, totalProductPages]);
 
-  const save = async (product) => {
-    setSaving(true);
-    try {
-      await assertAdminAccess();
-      const payload = {
-        ...product,
-        name: String(product.name || "").trim(),
-        tag: String(product.tag || "").trim(),
-        blurb: String(product.blurb || "").trim(),
-        nameEn: String(product.nameEn || "").trim(),
-        tagEn: String(product.tagEn || "").trim(),
-        blurbEn: String(product.blurbEn || "").trim(),
-        ingredients: Array.isArray(product.ingredients) ? product.ingredients : [],
-        ingredientsEn: Array.isArray(product.ingredientsEn) ? product.ingredientsEn : [],
-        bpomNumber: String(product.bpomNumber || "").trim(),
-        netContent: String(product.netContent || "").trim(),
-        batchInfo: String(product.batchInfo || "").trim(),
-        expiryInfo: String(product.expiryInfo || "").trim(),
-        warnings: String(product.warnings || "").trim(),
-        warningsEn: String(product.warningsEn || "").trim(),
-        isArchived: false,
-      };
-      if (!payload.name) throw new Error("Nama produk wajib diisi.");
-      if (product.id && adminProducts.find((item) => item.id === product.id)) {
-        await setDoc(doc(db, "products", product.id), payload, { merge: true });
-      } else {
-        const newId = "p" + Date.now();
-        await setDoc(doc(db, "products", newId), { ...payload, id: newId });
-        addNotification(
-          "Produk baru: " + payload.name,
-          payload.blurb || "Lihat produk terbaru di Morgen Geschäft!",
-          "/id#katalog",
-          "produk",
-          {
-            titleEn: `New product: ${payload.nameEn || payload.name}`,
-            bodyEn: payload.blurbEn || "Discover the latest product at Morgen Geschäft!",
-            urlEn: "/en#catalog",
-          }
-        );
-      }
-      notifyProductsUpdated();
-      setEditing(null);
-    } catch (err) {
-      alert(err.message);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const archiveProduct = async (id) => {
-    const product = adminProducts.find((item) => item.id === id);
-    if (!product) return;
-    const confirmation = window.prompt(`Arsipkan produk "${product.name}"? Ketik nama produk persis untuk melanjutkan.`);
-    if (confirmation !== product.name) return;
-    try {
-      const firebaseUser = await assertAdminAccess();
-      await setDoc(doc(db, "products", id), {
-        isArchived: true,
-        archivedAt: new Date().toISOString(),
-        archivedBy: firebaseUser.email || "admin",
-      }, { merge: true });
-      notifyProductsUpdated();
-    } catch (err) {
-      alert(err.message);
-    }
-  };
-
-  const restoreProduct = async (product) => {
-    if (!window.confirm(`Pulihkan produk "${product.name}" ke katalog aktif?`)) return;
-    try {
-      const firebaseUser = await assertAdminAccess();
-      await setDoc(doc(db, "products", product.id), {
-        isArchived: false,
-        restoredAt: new Date().toISOString(),
-        restoredBy: firebaseUser.email || "admin",
-      }, { merge: true });
-      notifyProductsUpdated();
-    } catch (err) {
-      alert(err.message);
-    }
-  };
-
-  const permanentlyDeleteProduct = async (product) => {
-    const confirmation = window.prompt(`Hapus permanen produk "${product.name}"? Ketik HAPUS PERMANEN untuk melanjutkan.`);
-    if (confirmation !== "HAPUS PERMANEN") return;
-    try {
-      await assertAdminAccess();
-      await deleteDoc(doc(db, "products", product.id));
-      notifyProductsUpdated();
-    } catch (err) {
-      alert(err.message);
-    }
-  };
-
-  const reorderProduct = async (product, direction) => {
-    const ordered = [...activeAdminProducts].sort((a, b) => Number(a.order ?? 999999) - Number(b.order ?? 999999));
-    const index = ordered.findIndex((item) => item.id === product.id);
-    const newIndex = index + direction;
-    if (index < 0 || newIndex < 0 || newIndex >= ordered.length) return;
-    try {
-      await assertAdminAccess();
-      const target = ordered[newIndex];
-      await setDoc(doc(db, "products", product.id), { order: newIndex }, { merge: true });
-      await setDoc(doc(db, "products", target.id), { order: index }, { merge: true });
-      notifyProductsUpdated();
-    } catch (err) {
-      alert(err.message);
-    }
-  };
+  const { save, archiveProduct, restoreProduct, permanentlyDeleteProduct, reorderProduct } =
+    useAdminProductActions({
+      setSaving,
+      adminProducts,
+      notifyProductsUpdated,
+      setEditing,
+      activeAdminProducts,
+    });
 
   const downloadBackup = () => {
     const payload = {
@@ -244,16 +214,36 @@ export function AdminPanel({ products, coupons: initialCoupons = [] }) {
     setResetting(true);
     try {
       const firebaseUser = await assertAdminAccess();
-      await Promise.all(PRODUCTS_SEED.map((product) => setDoc(doc(db, "products", product.id), { ...product, isArchived: false }, { merge: true })));
-      const extras = adminProducts.filter((product) => !PRODUCTS_SEED.some((seed) => seed.id === product.id));
-      await Promise.all(extras.map((product) => setDoc(doc(db, "products", product.id), {
-        isArchived: true,
-        archivedAt: new Date().toISOString(),
-        archivedBy: firebaseUser.email || "admin",
-      }, { merge: true })));
+      await Promise.all(
+        PRODUCTS_SEED.map((product) =>
+          setDoc(
+            doc(db, "products", product.id),
+            { ...product, isArchived: false },
+            { merge: true }
+          )
+        )
+      );
+      const extras = adminProducts.filter(
+        (product) => !PRODUCTS_SEED.some((seed) => seed.id === product.id)
+      );
+      await Promise.all(
+        extras.map((product) =>
+          setDoc(
+            doc(db, "products", product.id),
+            {
+              isArchived: true,
+              archivedAt: new Date().toISOString(),
+              archivedBy: firebaseUser.email || "admin",
+            },
+            { merge: true }
+          )
+        )
+      );
       notifyProductsUpdated();
       setResetConfirm("");
-      alert("Produk awal berhasil dipulihkan. Produk tambahan dipindahkan ke arsip, bukan dihapus permanen.");
+      alert(
+        "Produk awal berhasil dipulihkan. Produk tambahan dipindahkan ke arsip, bukan dihapus permanen."
+      );
     } catch (err) {
       alert(err.message);
     } finally {
@@ -261,50 +251,8 @@ export function AdminPanel({ products, coupons: initialCoupons = [] }) {
     }
   };
 
-  const [editingCoupon, setEditingCoupon] = useState(null);
-  const [savingCoupon, setSavingCoupon] = useState(false);
-  const blankCoupon = { code: "", type: "percent", value: 0, desc: "", minOrder: 0, label: "", active: true, isPublic: true, singleUse: false };
-
-  const saveCoupon = async (coupon) => {
-    if (!coupon.code.trim()) return;
-    setSavingCoupon(true);
-    const code = coupon.code.trim().toUpperCase();
-    const isNew = !adminCoupons.find((item) => item.code === code);
-    try {
-      await assertAdminAccess();
-      await setDoc(doc(db, "coupons", code), {
-        ...coupon,
-        code,
-        active: coupon.active !== false,
-        isPublic: coupon.isPublic !== false,
-        singleUse: coupon.singleUse === true,
-      });
-      if (isNew) addNotification(
-        "Promo baru: " + code,
-        coupon.type === "percent" ? `Diskon ${coupon.value}% — ${coupon.desc || "Gunakan sekarang!"}` : `Potongan ${formatIDR(coupon.value)} — ${coupon.desc || "Gunakan sekarang!"}`,
-        "/#promo",
-        "promo"
-      );
-      window.dispatchEvent(new CustomEvent("mg:public-content-updated", { detail: { type: "promotions" } }));
-      setEditingCoupon(null);
-    } catch (err) {
-      alert(err.message);
-    } finally {
-      setSavingCoupon(false);
-    }
-  };
-
-  const deleteCoupon = async (code) => {
-    const confirmation = window.prompt(`Hapus kupon ${code}? Ketik kode kupon untuk melanjutkan.`);
-    if (confirmation !== code) return;
-    try {
-      await assertAdminAccess();
-      await deleteDoc(doc(db, "coupons", code));
-      window.dispatchEvent(new CustomEvent("mg:public-content-updated", { detail: { type: "promotions" } }));
-    } catch (err) {
-      alert(err.message);
-    }
-  };
+  const { editingCoupon, setEditingCoupon, savingCoupon, blankCoupon, saveCoupon, deleteCoupon } =
+    useAdminCoupons({ adminCoupons });
 
   const tabs = [
     { key: "dashboard", label: "Dashboard", icon: <Package size={16} /> },
@@ -330,172 +278,58 @@ export function AdminPanel({ products, coupons: initialCoupons = [] }) {
   };
 
   return (
-    <div className="admin-panel-root">
-      <div className="admin-panel-shell">
-        <aside className="admin-sidebar">
-          <div className="admin-sidebar-brand">
-            <img src="/photos/logo-512.webp" alt="Morgen Geschäft" />
-            <span><b>Panel Admin</b><small>{auth.currentUser?.email || "Admin"}</small></span>
-          </div>
-          <nav>
-            {tabs.map((tab) => (
-              <button key={tab.key} className={adminTab === tab.key ? "active" : ""} onClick={() => navigateAdmin(tab.key)}>
-                {tab.icon}<span>{tab.label}</span>
-              </button>
-            ))}
-          </nav>
-        </aside>
-
-        <main className="admin-workspace">
-          <header className="admin-workspace-head">
-            <div>
-              <h1>{activeLabel}</h1>
-            </div>
-            <div className="admin-header-actions">
-              {adminTab === "produk" && (
-                <>
-                  <button className="secondary" onClick={() => setShowSiteQR(true)}>QR Website</button>
-                  <button className="primary" onClick={() => setEditing(blank)}><Plus size={14} /> Produk</button>
-                </>
-              )}
-              {adminTab === "promo" && <button className="primary" onClick={() => setEditingCoupon(blankCoupon)}><Plus size={14} /> Kupon</button>}
-            </div>
-          </header>
-
-          <section className={`admin-content-card ${adminTab === "promo" && adminCoupons.length === 0 ? "admin-promo-content-empty" : ""}`}>
-            {adminTab === "dashboard" && <AdminDashboardTab products={activeAdminProducts} onNavigate={navigateAdmin} />}
-            {adminTab === "pesanan" && <AdminOrdersTab preset={adminOrderPreset} />}
-            {adminTab === "retur" && <AdminReturnsTab />}
-            {adminTab === "pengiriman" && <AdminShippingTab />}
-            {adminTab === "flash-sale" && <AdminFlashSalesTab products={activeAdminProducts} />}
-            {adminTab === "blog" && <AdminBlogTab />}
-            {adminTab === "ulasan" && <AdminReviewsTab />}
-            {adminTab === "notifikasi" && <AdminPushTab />}
-            {adminTab === "stok-notify" && <AdminStockNotifyTab />}
-            {adminTab === "akses" && <AdminAccessTab />}
-
-            {adminTab === "promo" && (adminCoupons.length === 0 ? (
-              <div className="admin-promo-empty" role="status">
-                <Tag size={27} strokeWidth={1.4} aria-hidden="true" />
-                <p>Belum ada kupon</p>
-                <button type="button" className="admin-form-secondary" onClick={() => setEditingCoupon(blankCoupon)}><Plus size={15} aria-hidden="true" />Tambah kupon</button>
-              </div>
-            ) : (
-              <div className="admin-list-card">
-                {adminCoupons.map((coupon) => (
-                  <div key={coupon.code} className="admin-generic-row">
-                    <span>
-                      <b>{coupon.code}</b>
-                      <small>{coupon.label} · {coupon.desc} · {coupon.type === "percent" ? `${coupon.value}%` : formatIDR(coupon.value)}</small>
-                      <small>{coupon.active === false ? "Nonaktif" : "Aktif"} · {coupon.isPublic !== false ? "Tampil di promo publik" : "Kode privat"}</small>
-                    </span>
-                    <span className="admin-row-buttons">
-                      <button onClick={() => setEditingCoupon(coupon)}><Pencil size={14} /></button>
-                      <button onClick={() => deleteCoupon(coupon.code)}><Trash2 size={14} color="#C97B5E" /></button>
-                    </span>
-                  </div>
-                ))}
-              </div>
-            ))}
-
-            {adminTab === "produk" && (
-              <div>
-                <div className="admin-product-view-tabs">
-                  <button className={productView === "active" ? "active" : ""} onClick={() => setProductView("active")}>Produk Aktif ({activeAdminProducts.length})</button>
-                  <button className={productView === "archived" ? "active" : ""} onClick={() => setProductView("archived")}>Diarsipkan ({archivedAdminProducts.length})</button>
-                </div>
-
-                <div className="admin-data-toolbar">
-                  <input value={productSearch} onChange={(event) => setProductSearch(event.target.value)} placeholder="Cari nama, ID, atau label produk..." />
-                  <select value={productCategoryFilter} onChange={(event) => setProductCategoryFilter(event.target.value)}>
-                    <option value="all">Semua kategori</option>
-                    {CATEGORIES.filter((category) => category.id !== "semua").map((category) => <option key={category.id} value={category.id}>{category.label}</option>)}
-                  </select>
-                  {productView === "active" && (
-                    <select value={productStockFilter} onChange={(event) => setProductStockFilter(event.target.value)}>
-                      <option value="all">Semua stok</option>
-                      <option value="out">Stok habis</option>
-                      <option value="low">Stok menipis (1–3)</option>
-                      <option value="safe">Stok aman (&gt;3)</option>
-                    </select>
-                  )}
-                  <select value={productSort} onChange={(event) => setProductSort(event.target.value)}>
-                    <option value="default">Urutan katalog</option>
-                    <option value="name">Nama A–Z</option>
-                    <option value="price-low">Harga termurah</option>
-                    <option value="price-high">Harga termahal</option>
-                    <option value="stock-low">Stok paling sedikit</option>
-                    <option value="stock-high">Stok paling banyak</option>
-                  </select>
-                </div>
-
-                <div className="admin-list-card">
-                  {pagedAdminProducts.length === 0 && <p className="admin-muted" style={{ padding: "18px" }}>{productView === "archived" ? "Belum ada produk diarsipkan." : "Tidak ada produk yang sesuai filter."}</p>}
-                  {pagedAdminProducts.map((product) => {
-                    const orderedIndex = activeAdminProducts.findIndex((item) => item.id === product.id);
-                    return (
-                      <div key={product.id} className={`admin-generic-row admin-product-row ${product.isArchived ? "archived" : ""}`}>
-                        <span className="admin-product-main">
-                          {canReorderProducts ? (
-                            <span className="admin-reorder-buttons">
-                              <button onClick={() => reorderProduct(product, -1)} disabled={orderedIndex <= 0}>▲</button>
-                              <button onClick={() => reorderProduct(product, 1)} disabled={orderedIndex < 0 || orderedIndex === activeAdminProducts.length - 1}>▼</button>
-                            </span>
-                          ) : <span className="admin-reorder-placeholder" />}
-                          {product.image && <img src={resolveProductImage(product)} alt={product.name} loading="lazy" />}
-                          <span>
-                            <b>{product.name}</b>
-                            <small>{formatIDR(Number(product.price || 0))} · stok {product.stock || 0} · {CATEGORIES.find((category) => category.id === product.category)?.label || "-"}</small>
-                            {product.isArchived && <small className="admin-archive-meta">Diarsipkan {adminDateLabel(product.archivedAt)} · {product.archivedBy || "admin"}</small>}
-                          </span>
-                        </span>
-                        <span className="admin-row-buttons">
-                          {product.isArchived ? (
-                            <>
-                              <button onClick={() => restoreProduct(product)} title="Pulihkan produk">Pulihkan</button>
-                              <button className="danger" onClick={() => permanentlyDeleteProduct(product)} title="Hapus permanen"><Trash2 size={14} color="#C97B5E" /></button>
-                            </>
-                          ) : (
-                            <>
-                              <button onClick={() => setQrProduct(product)} title="QR produk"><ExternalLink size={14} /></button>
-                              <button onClick={() => setEditing(product)} title="Edit produk"><Pencil size={14} /></button>
-                              <button onClick={() => archiveProduct(product.id)} title="Arsipkan produk"><Trash2 size={14} color="#C97B5E" /></button>
-                            </>
-                          )}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-                <AdminPagination page={productPage} totalPages={totalProductPages} onChange={setProductPage} totalItems={filteredAdminProducts.length} label="produk" />
-              </div>
-            )}
-
-            {adminTab === "pengaturan" && (
-              <div className="admin-settings-grid">
-                <article>
-                  <h3>Backup data</h3>
-                  <button className="secondary" onClick={downloadBackup}>Unduh produk dan kupon (JSON)</button>
-                </article>
-                <article className="danger-zone">
-                  <h3>Reset produk</h3>
-                  <p>Produk bawaan dipulihkan, produk tambahan diarsipkan.</p>
-                  <label>Ketik <b>RESET</b> untuk mengaktifkan tombol.</label>
-                  <input value={resetConfirm} onChange={(event) => setResetConfirm(event.target.value)} placeholder="RESET" />
-                  <button className="danger" disabled={resetConfirm !== "RESET" || resetting} onClick={resetData}>{resetting ? "Memproses..." : "Reset produk"}</button>
-                </article>
-              </div>
-            )}
-          </section>
-        </main>
-      </div>
-
-      {qrProduct && <AdminQRDialog title={qrProduct.name} url={`${siteUrl}${route("product", { id: `${toSlug(qrProduct.name)}-${qrProduct.id}` })}`} filename={`QR-${qrProduct.name.replace(/[^a-zA-Z0-9]/g, "-")}.png`} onClose={() => setQrProduct(null)} />}
-      {showSiteQR && <AdminQRDialog title="QR Website" url={siteUrl} filename="QR-Morgen-Geschaft-Website.png" onClose={() => setShowSiteQR(false)} />}
-
-      {editing && <AdminProductEditor product={editing} onChange={setEditing} saving={saving} onSave={save} onClose={() => setEditing(null)} />}
-      {editingCoupon && <AdminCouponEditor coupon={editingCoupon} onChange={setEditingCoupon} saving={savingCoupon} onSave={saveCoupon} onClose={() => setEditingCoupon(null)} />}
-    </div>
+    <AdminPanelView
+      tabs={tabs}
+      adminTab={adminTab}
+      navigateAdmin={navigateAdmin}
+      activeLabel={activeLabel}
+      setShowSiteQR={setShowSiteQR}
+      setEditing={setEditing}
+      blank={blank}
+      setEditingCoupon={setEditingCoupon}
+      blankCoupon={blankCoupon}
+      adminCoupons={adminCoupons}
+      activeAdminProducts={activeAdminProducts}
+      adminOrderPreset={adminOrderPreset}
+      deleteCoupon={deleteCoupon}
+      productView={productView}
+      setProductView={setProductView}
+      archivedAdminProducts={archivedAdminProducts}
+      productSearch={productSearch}
+      setProductSearch={setProductSearch}
+      productCategoryFilter={productCategoryFilter}
+      setProductCategoryFilter={setProductCategoryFilter}
+      productStockFilter={productStockFilter}
+      setProductStockFilter={setProductStockFilter}
+      productSort={productSort}
+      setProductSort={setProductSort}
+      pagedAdminProducts={pagedAdminProducts}
+      canReorderProducts={canReorderProducts}
+      reorderProduct={reorderProduct}
+      restoreProduct={restoreProduct}
+      permanentlyDeleteProduct={permanentlyDeleteProduct}
+      setQrProduct={setQrProduct}
+      archiveProduct={archiveProduct}
+      productPage={productPage}
+      totalProductPages={totalProductPages}
+      setProductPage={setProductPage}
+      filteredAdminProducts={filteredAdminProducts}
+      downloadBackup={downloadBackup}
+      resetConfirm={resetConfirm}
+      setResetConfirm={setResetConfirm}
+      resetting={resetting}
+      resetData={resetData}
+      qrProduct={qrProduct}
+      siteUrl={siteUrl}
+      route={route}
+      showSiteQR={showSiteQR}
+      editing={editing}
+      saving={saving}
+      save={save}
+      editingCoupon={editingCoupon}
+      savingCoupon={savingCoupon}
+      saveCoupon={saveCoupon}
+    />
   );
 }
 

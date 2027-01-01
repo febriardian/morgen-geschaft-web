@@ -1,0 +1,295 @@
+.customer-review-form {
+  width: min(560px, 100%);
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  background: #fffdf8;
+  color: #162b45;
+  border-radius: 22px;
+  box-shadow: 0 24px 80px #162b4526;
+  overflow: hidden;
+  font-family: "Work Sans", sans-serif;
+}
+.customer-review-form > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 23px 26px;
+  gap: 16px;
+  border-bottom: 1px solid #e8e0d2;
+  flex-shrink: 0;
+}
+.customer-review-form h2 {
+  font:
+    500 28px "Fraunces",
+    serif;
+  margin: 0;
+}
+.customer-review-close {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #f1ece2;
+  color: #6b6558;
+  cursor: pointer;
+}
+.customer-review-form-body {
+  padding: 24px 26px;
+  overflow-y: auto;
+  min-height: 0;
+}
+.customer-review-form label {
+  display: block;
+  font-size: 12px;
+  color: #6b6558;
+}
+.customer-review-form-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.customer-review-form label small {
+  font-size: 10px;
+  color: #8a8172;
+  font-weight: 400;
+}
+.customer-review-form input:not([type="file"]),
+.customer-review-form select,
+.customer-review-form textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #ded6c6;
+  background: white;
+  padding: 12px;
+  margin-top: 8px;
+  font:
+    14px "Work Sans",
+    sans-serif;
+  color: #162b45;
+  outline: none;
+}
+.customer-review-form input:focus,
+.customer-review-form select:focus,
+.customer-review-form textarea:focus {
+  border-color: #687f68;
+  box-shadow: 0 0 0 3px #687f6814;
+}
+.customer-review-form textarea {
+  resize: vertical;
+  min-height: 104px;
+}
+.customer-review-form-body > small {
+  display: block;
+  margin-top: 8px;
+  color: #8a8172;
+  font-size: 10px;
+}
+.customer-review-form-rating {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 22px 0;
+  color: #6b6558;
+  font-size: 12px;
+}
+.customer-review-form-rating small {
+  color: #8a8172;
+  font-size: 11px;
+}
+.customer-review-rating-input {
+  display: flex;
+  gap: 1px;
+}
+.customer-review-rating-input button {
+  min-width: 34px;
+  min-height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+}
+.customer-review-upload {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+.customer-review-upload .customer-review-upload-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed #bdb7a6;
+  border-radius: 9px;
+  color: #53684f;
+  cursor: pointer;
+  overflow: hidden;
+}
+.customer-review-upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.customer-review-upload > small {
+  font-size: 10px;
+  color: #8a8172;
+}
+.customer-review-upload > img {
+  width: 70px;
+  height: 70px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+.customer-review-upload > span {
+  max-width: 280px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.customer-review-upload > span button {
+  display: block;
+  background: none;
+  border: 0;
+  color: #a76049;
+  padding: 8px 0 0;
+  font-size: 11px;
+  cursor: pointer;
+}
+.customer-review-error {
+  margin-top: 18px;
+  font-size: 12px;
+  color: #a34f38;
+}
+.customer-review-form > footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 26px;
+  border-top: 1px solid #e8e0d2;
+  flex-shrink: 0;
+}
+.customer-review-form > footer small {
+  font-size: 10px;
+  color: #8a8172;
+  max-width: 180px;
+}
+@media (max-width: 900px) {
+  .customer-reviews-layout {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 24px;
+  }
+  .customer-reviews-summary {
+    padding: 20px;
+  }
+  .customer-reviews-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .customer-reviews-filters label:first-child {
+    grid-column: 1 / -1;
+  }
+  .customer-reviews-list {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .customer-reviews-shell {
+    padding: 28px 20px 38px;
+  }
+  .customer-reviews-heading {
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .customer-reviews.is-page .customer-reviews-heading {
+    padding-bottom: 24px;
+    margin-bottom: 24px;
+  }
+  .customer-reviews-heading h1 {
+    max-width: 240px;
+  }
+  .customer-reviews-layout {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+  .customer-reviews-summary {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 0 18px;
+    align-items: start;
+  }
+  .customer-reviews-score {
+    grid-column: 1;
+    margin-top: 5px;
+  }
+  .customer-reviews-score strong {
+    font-size: 52px;
+  }
+  .customer-reviews-summary > .customer-review-stars {
+    grid-column: 1;
+    margin-top: 7px;
+  }
+  .customer-reviews-summary > p {
+    grid-column: 1;
+    margin: 10px 0 0;
+  }
+  .customer-reviews-distribution {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    border-top: 0;
+    border-left: 1px solid #d8d0c0;
+    padding: 0 0 0 18px;
+    gap: 2px;
+  }
+  .customer-reviews-distribution button {
+    gap: 6px;
+    padding: 5px 0;
+  }
+  .customer-reviews-filters {
+    gap: 10px;
+  }
+  .customer-review-card {
+    padding: 20px;
+  }
+  .customer-review-card-heading {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .customer-review-card-rating {
+    justify-items: start;
+  }
+  .customer-review-primary {
+    font-size: 12px;
+    padding: 12px 15px;
+  }
+  .customer-review-backdrop {
+    align-items: end;
+    padding: 10px;
+  }
+  .customer-review-form {
+    max-height: 94dvh;
+    border-radius: 18px;
+  }
+  .customer-review-form > header,
+  .customer-review-form-body,
+  .customer-review-form > footer {
+    padding: 20px;
+  }
+  .customer-review-form-fields {
+    grid-template-columns: 1fr;
+  }
+  .customer-review-form input:not([type="file"]),
+  .customer-review-form select,
+  .customer-review-form textarea {
+    font-size: 16px;
+  }
+  .customer-review-form > footer {
+    gap: 12px;
+  }
+}
