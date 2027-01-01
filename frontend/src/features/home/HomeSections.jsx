@@ -188,33 +188,12 @@ function FaqSection({ pageMode = false, onViewAll }) {
           </div>
         )}
 
-        <div
-          className="faq-contact-card faq-contact-card-premium"
-          style={{
-            marginTop: "28px",
-            border: "1px solid rgba(245,154,26,.52)",
-            background: "linear-gradient(118deg, #FFF8ED 0%, #F6F1E7 72%, rgba(245,154,26,.16) 100%)",
-            borderRadius: "16px",
-            padding: "22px 24px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "18px",
-            flexWrap: "wrap",
-            boxShadow: "0 16px 38px rgba(22,43,69,.08)",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "14px", minWidth: "220px", flex: 1 }}>
-            <div className="faq-contact-icon" style={{ width: 46, height: 46, borderRadius: "50%", background: "#162B45", color: "#F59A1A", border: "2px solid #F59A1A", display: "grid", placeItems: "center", flexShrink: 0, boxShadow: "0 7px 18px rgba(22,43,69,.18)" }}>
-              <MessageCircle size={20} />
-            </div>
-            <div>
-              <p style={{ fontFamily: "'Fraunces', serif", fontSize: "18px", color: "#162B45", marginBottom: "3px" }}>Belum menemukan jawaban?</p>
-              <p style={{ fontFamily: "'Work Sans', sans-serif", fontSize: "12px", color: "#6B6558", lineHeight: 1.55 }}>Tanyakan ke GESA.</p>
-            </div>
-          </div>
-          <button type="button" onClick={openGesa} className="premium-primary-btn faq-contact-button" style={{ border: "1px solid #F59A1A", background: "#162B45", color: "#FFF8ED", borderRadius: "10px", padding: "11px 18px", fontFamily: "'Work Sans', sans-serif", fontSize: "12px", fontWeight: 650, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "7px", flexShrink: 0, boxShadow: "0 8px 18px rgba(22,43,69,.16)" }}>
-            <MessageCircle size={14} color="#F59A1A" /> Hubungi GESA
+        <div className="faq-help-row">
+          <p>{locale === "en" ? "Another question?" : "Ada pertanyaan lain?"}</p>
+          <button type="button" onClick={openGesa} className="faq-help-button">
+            <MessageCircle size={17} aria-hidden="true" />
+            {locale === "en" ? "Ask GESA" : "Tanya GESA"}
+            <ChevronRight size={16} aria-hidden="true" />
           </button>
         </div>
       </div>

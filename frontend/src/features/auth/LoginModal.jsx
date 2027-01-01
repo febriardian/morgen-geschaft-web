@@ -278,6 +278,7 @@ function LoginModal({ open, onClose, onAuthenticated = onClose, loadAuth = loadA
     <FlowPage
       onBack={requestClose}
       backDisabled={loading}
+      backPlacement="bottom"
       className={`admin-login-page${stage === "enrollment" ? " is-enrollment" : ""}`}
     >
       <div

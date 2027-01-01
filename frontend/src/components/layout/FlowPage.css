@@ -79,9 +79,16 @@
 }
 .admin-login-page .flow-page-content {
   max-width: calc(var(--admin-form-width) + 48px);
+  padding-top: clamp(24px, 5vh, 48px);
 }
-.admin-login-page .flow-page-content {
-  padding-top: 12px;
+.admin-login-page .flow-page-return {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+  padding: 0;
+}
+.admin-login-page .flow-page-return button {
+  min-height: 44px;
 }
 .admin-login-page .mg-admin-auth-card {
   width: 100%;

@@ -908,12 +908,12 @@
     "sha256": "fd241ec64d9d3665dcc46cdcd03fd1f2f23a012f87290739b4d64f80e4648760"
   },
   "frontend/src/components/layout/FlowPage.css": {
-    "size": 3210,
-    "sha256": "132ca680bf1d80f249d1cc1036c18dccfb1ed1752c006371f0b93d9dc48bcac2"
+    "size": 3372,
+    "sha256": "61289febddb13b09e5b3f8ef9ced3b197e0e23402994370fea0968a1cdf24d44"
   },
   "frontend/src/components/layout/FlowPage.jsx": {
-    "size": 1283,
-    "sha256": "fc85a4bcaf65a9aea53b8f0cc573f78bf187b129e76fd77e0c39185f7e4f9732"
+    "size": 1442,
+    "sha256": "e8fea3d375af389350e1b7a23fd0ca9d26e57e68093dd8925624d08fa687d885"
   },
   "frontend/src/components/layout/MobileDrawer.jsx": {
     "size": 15903,
@@ -1040,8 +1040,8 @@
     "sha256": "018e59a8bac55502fa03ac0a9876c0fd1c6bc0b8d5d9e8f80617c945ff8d1ff1"
   },
   "frontend/src/features/auth/LoginModal.jsx": {
-    "size": 19622,
-    "sha256": "e24cbdedf5618de57f776ff249216cd3bc4857b2c86de09c49ac25c14ee24f7a"
+    "size": 19651,
+    "sha256": "34e09f0e314dde5c9fe0361689997d36bea90bc01a9f98f4eace9c53c765b604"
   },
   "frontend/src/features/auth/LoginModal.test.jsx": {
     "size": 3568,
@@ -1264,8 +1264,8 @@
     "sha256": "7f0a8a639497160dca8371b34baabeabca9f7035d3f90473073425598d964b22"
   },
   "frontend/src/features/home/HomeSections.jsx": {
-    "size": 26854,
-    "sha256": "5f5a15991796fc68c5ebfc34729cf16419e26779e2bc6516330b359b51d2fe56"
+    "size": 25346,
+    "sha256": "6c8325f87923fb1888266451eff6a54749eaf1484b5995743e9a5c0664045979"
   },
   "frontend/src/features/home/MarketplaceBanner.css": {
     "size": 2710,
@@ -1580,8 +1580,8 @@
     "sha256": "a19d11fd226d4cffe21eca4af6c64be92fb7fef96d33cb58703e09eb0fca92c1"
   },
   "frontend/src/index.css": {
-    "size": 10960,
-    "sha256": "776a60c202cb7150e7f8efdc7a4188a49325a277575e609b68ea5f84a4d8b6c3"
+    "size": 11523,
+    "sha256": "4e100bceeba416e5a297e62eb642208dc547b588afb2e9fe888f77c53e7b9a38"
   },
   "frontend/src/main.jsx": {
     "size": 7473,
