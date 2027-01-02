@@ -6,6 +6,7 @@ import {
   SKIN_TYPE_CONTENT,
   quizText,
 } from "./skinQuizData.js";
+import { parseRoutineBudget, sanitizeRoutinePreferences } from "./skinRoutinePreferences.js";
 
 const TYPE_ORDER = ["combination", "oily", "dry", "normal"];
 const RECOMMENDABLE_CATEGORIES = new Set(["facewash", "serum", "sunscreen"]);
@@ -223,36 +224,36 @@ function scoreProduct(product, profile) {
 
 const REASON_TEXT = {
   acne: {
-    id: "Informasi produk paling selaras dengan prioritas minyak berlebih dan kulit rentan berjerawat.",
-    en: "The product information most closely matches the priority of excess oil and acne-prone skin.",
+    id: "Untuk prioritas minyak berlebih dan kulit rentan berjerawat.",
+    en: "For excess oil and acne-prone skin priorities.",
   },
   comedones: {
-    id: "Informasi produk paling selaras dengan kebutuhan membersihkan pori dan merawat komedo.",
-    en: "The product information most closely matches pore cleansing and comedone care.",
+    id: "Untuk prioritas pori dan komedo.",
+    en: "For pore cleansing and comedone care priorities.",
   },
   dullness: {
-    id: "Bahan aktif dan manfaat yang tercantum paling selaras dengan prioritas kulit tampak kusam.",
-    en: "The listed ingredients and benefits most closely match the priority of dull-looking skin.",
+    id: "Untuk prioritas kulit tampak kusam.",
+    en: "For dull-looking skin priorities.",
   },
   hydration: {
-    id: "Informasi produk menonjolkan bahan atau manfaat yang membantu menjaga kelembapan dan kenyamanan kulit.",
-    en: "The product information highlights ingredients or benefits that support hydration and skin comfort.",
+    id: "Mendukung prioritas kelembapan kulit.",
+    en: "Supports hydration and skin comfort priorities.",
   },
   protection: {
-    id: "Produk ini melengkapi langkah perlindungan harian dalam rutinitas dasar.",
-    en: "This product supports the daily protection step in a basic routine.",
+    id: "Melengkapi perlindungan harian.",
+    en: "Supports daily protection.",
   },
   sensitive: {
-    id: "Informasi produk lebih menonjolkan pendekatan yang lembut dan menjaga kenyamanan kulit.",
-    en: "The product information emphasizes a gentler approach focused on skin comfort.",
+    id: "Pilihan dengan informasi formula yang lebih lembut.",
+    en: "Product information indicates a gentler approach to skin comfort.",
   },
   type: {
-    id: "Karakter produk paling selaras dengan kecenderungan tipe kulit dari jawabanmu.",
-    en: "The product profile most closely matches the skin-type tendency shown by your answers.",
+    id: "Selaras dengan kecenderungan tipe kulitmu.",
+    en: "Matches the skin-type tendency from your answers.",
   },
   general: {
-    id: "Produk ini menjadi pilihan dasar yang relevan dari katalog yang sedang tersedia.",
-    en: "This is a relevant basic option from the products currently available in the catalog.",
+    id: "Pilihan dasar dari katalog yang tersedia.",
+    en: "A basic option from the available products.",
   },
 };
 
@@ -264,15 +265,18 @@ function recommendationReason(signals, profile, locale) {
   return quizText(REASON_TEXT.general, locale);
 }
 
-export function recommendAvailableProducts(products, profile, locale = "id", limit = 3) {
+export function rankAvailableProducts(products, profile, locale = "id") {
   if (!profile || !Array.isArray(products)) return [];
 
-  const scored = products
+  return products
     .filter(
       (product) =>
         product &&
         product.isArchived !== true &&
-        Number(product.stock || 0) > 0 &&
+        Number.isFinite(Number(product.stock)) &&
+        Number(product.stock) >= 1 &&
+        Number.isSafeInteger(Number(product.price)) &&
+        Number(product.price) > 0 &&
         RECOMMENDABLE_CATEGORIES.has(product.category)
     )
     .map((product, index) => {
@@ -288,6 +292,10 @@ export function recommendAvailableProducts(products, profile, locale = "id", lim
     })
     .filter((item) => item.score >= 3)
     .sort((a, b) => b.score - a.score || a.originalIndex - b.originalIndex);
+}
+
+export function recommendAvailableProducts(products, profile, locale = "id", limit = 3) {
+  const scored = rankAvailableProducts(products, profile, locale);
 
   const bestPerSlot = new Map();
   scored.forEach((item) => {
@@ -319,7 +327,7 @@ function browserStorage(storage) {
   return window.localStorage;
 }
 
-export function saveQuizResult(answers, consent, storage) {
+export function saveQuizResult(answers, consent, storage, preferences = {}) {
   const target = browserStorage(storage);
   if (!target) return false;
 
@@ -332,6 +340,7 @@ export function saveQuizResult(answers, consent, storage) {
 
   const safeAnswers = sanitizeQuizAnswers(answers);
   if (!isQuizComplete(safeAnswers)) return false;
+  if (!parseRoutineBudget(preferences?.budget).valid) return false;
 
   try {
     target.setItem(
@@ -340,6 +349,7 @@ export function saveQuizResult(answers, consent, storage) {
         version: SKIN_QUIZ_VERSION,
         consent: true,
         answers: safeAnswers,
+        preferences: sanitizeRoutinePreferences(preferences),
         savedAt: new Date().toISOString(),
       })
     );
@@ -358,12 +368,14 @@ export function readSavedQuizResult(storage) {
     if (
       saved?.version !== SKIN_QUIZ_VERSION ||
       saved?.consent !== true ||
+      !parseRoutineBudget(saved?.preferences?.budget).valid ||
       !isQuizComplete(saved.answers)
     ) {
       return null;
     }
     return {
       answers: sanitizeQuizAnswers(saved.answers),
+      preferences: sanitizeRoutinePreferences(saved.preferences),
       savedAt: String(saved.savedAt || ""),
     };
   } catch {

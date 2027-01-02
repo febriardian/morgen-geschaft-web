@@ -2,8 +2,8 @@
 
 Dokumen ini dibuat otomatis untuk membantu memantau perubahan struktur project.
 
-- Terakhir diperbarui: `2027-01-01T22:59:03.096Z`
-- Jumlah file yang dipantau: **544**
+- Terakhir diperbarui: `2027-01-02T01:34:45.188Z`
+- Jumlah file yang dipantau: **550**
 - Jumlah folder yang ditampilkan: **65**
 - Folder runtime, dependency, build, backup, log, upload, cache, serta file rahasia `.env` tidak ditampilkan.
 - Folder `frontend/photos` diringkas pada tree, tetapi seluruh file gambarnya tetap dipantau oleh snapshot.
@@ -461,9 +461,15 @@ Morgen Geschaft Project/
 │   │   │       ├── skinQuizEngine.test.js
 │   │   │       ├── SkinQuizPage.css
 │   │   │       ├── SkinQuizPage.jsx
+│   │   │       ├── SkinQuizPage.planner.css
 │   │   │       ├── SkinQuizPage.questions.css
 │   │   │       ├── SkinQuizPage.results.css
-│   │   │       └── SkinQuizPage.test.jsx
+│   │   │       ├── SkinQuizPage.test.jsx
+│   │   │       ├── SkinQuizPlanControls.jsx
+│   │   │       ├── SkinQuizResult.jsx
+│   │   │       ├── skinRoutinePlanner.js
+│   │   │       ├── skinRoutinePlanner.test.js
+│   │   │       └── skinRoutinePreferences.js
 │   │   ├── hooks/
 │   │   │   ├── useAuth.js
 │   │   │   ├── useCart.js
