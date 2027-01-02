@@ -1,19 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
-import {
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Clock3,
-  Info,
-  RotateCcw,
-  ShoppingBag,
-  Sparkles,
-  Trash2,
-} from "lucide-react";
-import { OptimizedImage } from "../../components/shared/Media.jsx";
+import { Check, ChevronLeft, ChevronRight, Clock3 } from "lucide-react";
 import { usePageMeta } from "../../hooks/usePageMeta.js";
 import { useLocale } from "../../i18n/LocaleContext.jsx";
-import { formatIDR, resolveProductImage } from "../../utils/general.js";
 import {
   buildQuizResult,
   clearSavedQuizResult,
@@ -23,21 +11,19 @@ import {
   saveQuizResult,
 } from "./skinQuizEngine.js";
 import { SKIN_QUIZ_QUESTIONS, quizText } from "./skinQuizData.js";
+import { parseRoutineBudget, sanitizeRoutinePreferences } from "./skinRoutinePreferences.js";
+import { buildRoutinePlan } from "./skinRoutinePlanner.js";
+import { SkinQuizResult } from "./SkinQuizResult.jsx";
 import "./SkinQuizPage.css";
-
-const CATEGORY_LABELS = {
-  facewash: { id: "Pembersih", en: "Cleanser" },
-  serum: { id: "Perawatan", en: "Treatment" },
-  sunscreen: { id: "Perlindungan", en: "Protection" },
-};
 
 function initialQuizState(session) {
   const sessionAnswers = sanitizeQuizAnswers(session?.answers);
-  if (isQuizComplete(sessionAnswers)) {
+  if (isQuizComplete(sessionAnswers) && parseRoutineBudget(session?.preferences?.budget).valid) {
     return {
       answers: sessionAnswers,
       consent: Boolean(session?.consent),
       hasSavedResult: Boolean(session?.hasSavedResult),
+      preferences: sanitizeRoutinePreferences(session?.preferences),
     };
   }
 
@@ -47,6 +33,7 @@ function initialQuizState(session) {
       answers: saved.answers,
       consent: true,
       hasSavedResult: true,
+      preferences: saved.preferences,
     };
   }
 
@@ -54,6 +41,7 @@ function initialQuizState(session) {
     answers: {},
     consent: false,
     hasSavedResult: false,
+    preferences: sanitizeRoutinePreferences(),
   };
 }
 
@@ -73,6 +61,15 @@ export default function SkinQuizPage({
   const [hasSavedResult, setHasSavedResult] = useState(initial.hasSavedResult);
   const [step, setStep] = useState(0);
   const [addedProductId, setAddedProductId] = useState("");
+  const [budgetInput, setBudgetInput] = useState(() =>
+    initial.preferences.budget === null ? "" : String(initial.preferences.budget)
+  );
+  const [ownedCategories, setOwnedCategories] = useState(initial.preferences.ownedCategories);
+  const preferences = useMemo(
+    () => sanitizeRoutinePreferences({ budget: budgetInput, ownedCategories }),
+    [budgetInput, ownedCategories]
+  );
+  const budgetValid = parseRoutineBudget(budgetInput).valid;
 
   const question = SKIN_QUIZ_QUESTIONS[step];
   const selectedAnswer = question ? answers[question.id] : "";
@@ -80,12 +77,27 @@ export default function SkinQuizPage({
     () => buildQuizResult(answers, products, locale),
     [answers, locale, products]
   );
+  const plan = useMemo(
+    () =>
+      buildRoutinePlan(products, result.profile, { budget: budgetInput, ownedCategories }, locale),
+    [products, result.profile, budgetInput, ownedCategories, locale]
+  );
+
+  useEffect(() => {
+    if (stage !== "result") return;
+    if (!budgetValid) {
+      clearSavedQuizResult();
+      setHasSavedResult(false);
+      return;
+    }
+    setHasSavedResult(saveQuizResult(answers, consent, undefined, preferences));
+  }, [stage, answers, consent, preferences, budgetValid]);
 
   usePageMeta(
     t("Kuis Tipe Kulit", "Skin Type Quiz"),
     t(
-      "Jawab lima pertanyaan nonmedis dan temukan hingga tiga produk Morgen Geschäft yang sedang tersedia.",
-      "Answer five non-medical questions and discover up to three currently available Morgen Geschäft products."
+      "Jawab lima pertanyaan nonmedis dan rencanakan produk tambahan sesuai budget dan stok.",
+      "Answer five non-medical questions and plan additional products within your budget and available stock."
     )
   );
 
@@ -128,8 +140,6 @@ export default function SkinQuizPage({
       return;
     }
 
-    const saved = saveQuizResult(answers, consent);
-    setHasSavedResult(saved);
     setStage("result");
     scrollContentTop();
   };
@@ -149,6 +159,8 @@ export default function SkinQuizPage({
     setAnswers({});
     setConsent(false);
     setHasSavedResult(false);
+    setBudgetInput("");
+    setOwnedCategories([]);
     setStep(0);
     setStage("intro");
     scrollContentTop();
@@ -165,11 +177,13 @@ export default function SkinQuizPage({
       answers,
       consent,
       hasSavedResult,
+      preferences,
     });
   };
 
   const addRecommendation = (product) => {
-    onAdd?.(product);
+    if (typeof onAdd !== "function") return;
+    onAdd(product);
     setAddedProductId(product.id);
   };
 
@@ -182,8 +196,8 @@ export default function SkinQuizPage({
             {stage === "intro" && (
               <p>
                 {t(
-                  "Jawab 5 Pertanyaan. Lihat Pilihan Produk.",
-                  "Answer 5 Questions. See Your Product Picks."
+                  "Jawab 5 Pertanyaan. Atur Budget Dan Pilihanmu.",
+                  "Answer 5 Questions. Set Your Budget And Picks."
                 )}
               </p>
             )}
@@ -241,8 +255,8 @@ export default function SkinQuizPage({
                 <span>
                   <strong>
                     {t(
-                      "Simpan Jawaban Dan Hasil Di Perangkat Ini",
-                      "Save Answers And Results On This Device"
+                      "Simpan Jawaban Dan Rencana Di Perangkat Ini",
+                      "Save Answers And Plan On This Device"
                     )}
                   </strong>
                   <small>
@@ -340,153 +354,23 @@ export default function SkinQuizPage({
         )}
 
         {stage === "result" && (
-          <section
-            className="skin-quiz-panel skin-quiz-result-card"
-            aria-labelledby="skin-quiz-result-title"
-          >
-            <div className="skin-quiz-result-summary">
-              <div>
-                <span className="skin-quiz-result-eyebrow">
-                  <Sparkles size={14} aria-hidden="true" />
-                  {t("HASIL KUIS", "QUIZ RESULT")}
-                </span>
-                <h2 id="skin-quiz-result-title">{quizText(result.profileContent.label, locale)}</h2>
-                <p>{quizText(result.profileContent.summary, locale)}</p>
-                <div className="skin-quiz-result-tags">
-                  <span>{quizText(result.concernContent.label, locale)}</span>
-                  {result.profile.sensitive && (
-                    <span>{t("Lebih mudah terasa tidak nyaman", "More prone to discomfort")}</span>
-                  )}
-                  <span>{t("Berdasarkan 5 jawaban", "Based on 5 answers")}</span>
-                </div>
-              </div>
-
-              <aside className="skin-quiz-result-note">
-                <Info size={21} aria-hidden="true" />
-                <strong>
-                  {t("Hasil ini bukan diagnosis.", "This result is not a diagnosis.")}
-                </strong>
-                <small>
-                  {t(
-                    "Selalu baca label dan petunjuk produk. Jika keluhan terasa berat, menetap, atau mengkhawatirkan, konsultasikan dengan dokter kulit.",
-                    "Always read product labels and directions. If a concern is severe, persistent, or worrying, consult a dermatologist."
-                  )}
-                </small>
-              </aside>
-            </div>
-
-            <div className="skin-quiz-recommendations">
-              <div className="skin-quiz-recommendations-head">
-                <div>
-                  <span className="skin-quiz-result-eyebrow">
-                    {t("PRODUK TERSEDIA", "AVAILABLE PRODUCTS")}
-                  </span>
-                  <h3>{t("Pilihan Produk", "Product Picks")}</h3>
-                </div>
-                <p>
-                  {t(
-                    "Hingga 3 Produk Sesuai Jawabanmu.",
-                    "Up To 3 Products Based On Your Answers."
-                  )}
-                </p>
-              </div>
-
-              {productsLoading ? (
-                <div className="skin-quiz-empty" role="status">
-                  <strong>
-                    {t("Memeriksa produk yang tersedia...", "Checking available products...")}
-                  </strong>
-                </div>
-              ) : result.recommendations.length > 0 ? (
-                <div className="skin-quiz-product-grid">
-                  {result.recommendations.map(({ product, reason }) => {
-                    const added = addedProductId === product.id;
-                    return (
-                      <article className="skin-quiz-product-card" key={product.id}>
-                        <div className="skin-quiz-product-image">
-                          <OptimizedImage
-                            src={resolveProductImage(product)}
-                            alt={product.name}
-                            sizes="(max-width: 680px) 112px, (max-width: 900px) 50vw, 33vw"
-                          />
-                          <span className="skin-quiz-product-step">
-                            {quizText(CATEGORY_LABELS[product.category], locale)}
-                          </span>
-                        </div>
-                        <div className="skin-quiz-product-copy">
-                          <h4>{product.name}</h4>
-                          <p className="skin-quiz-product-reason">{reason}</p>
-                          <div className="skin-quiz-product-meta">
-                            <strong>{formatIDR(product.price)}</strong>
-                            <small>{t(`Stok ${product.stock}`, `${product.stock} in stock`)}</small>
-                          </div>
-                          <div className="skin-quiz-product-actions">
-                            <button
-                              type="button"
-                              className="skin-quiz-product-detail"
-                              onClick={() => openRecommendation(product)}
-                            >
-                              {t("Lihat detail", "View details")}
-                            </button>
-                            <button
-                              type="button"
-                              className={`skin-quiz-product-add${added ? " is-added" : ""}`}
-                              onClick={() => addRecommendation(product)}
-                            >
-                              {added ? (
-                                <Check size={13} aria-hidden="true" />
-                              ) : (
-                                <ShoppingBag size={13} aria-hidden="true" />
-                              )}
-                              {added ? t("Ditambahkan", "Added") : t("Tambah", "Add")}
-                            </button>
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="skin-quiz-empty">
-                  <strong>
-                    {t(
-                      "Belum ada produk yang cukup sesuai dan tersedia.",
-                      "No sufficiently relevant product is currently available."
-                    )}
-                  </strong>
-                  <p>{t("Cek Pilihan Lain Di Katalog.", "Browse Other Options In The Catalog.")}</p>
-                  <button type="button" className="skin-quiz-primary" onClick={onBrowseCatalog}>
-                    {t("Lihat katalog", "Browse catalog")}
-                  </button>
-                </div>
-              )}
-            </div>
-
-            <div className="skin-quiz-bottom-actions">
-              {hasSavedResult && (
-                <p className="skin-quiz-saved-status">
-                  {t(
-                    "Jawaban dan hasil tersimpan di perangkat ini.",
-                    "Your answers and result are saved on this device."
-                  )}
-                </p>
-              )}
-              {hasSavedResult && (
-                <button type="button" className="skin-quiz-secondary" onClick={removeSavedResult}>
-                  <Trash2 size={14} aria-hidden="true" />
-                  {t("Hapus hasil tersimpan", "Delete saved result")}
-                </button>
-              )}
-              <button type="button" className="skin-quiz-secondary" onClick={restartQuiz}>
-                <RotateCcw size={14} aria-hidden="true" />
-                {t("Ulangi kuis", "Retake quiz")}
-              </button>
-              <button type="button" className="skin-quiz-primary" onClick={onBrowseCatalog}>
-                {t("Lihat semua produk", "View all products")}
-                <ChevronRight size={14} aria-hidden="true" />
-              </button>
-            </div>
-          </section>
+          <SkinQuizResult
+            result={result}
+            plan={plan}
+            budgetInput={budgetInput}
+            ownedCategories={ownedCategories}
+            onBudgetChange={setBudgetInput}
+            onOwnedChange={setOwnedCategories}
+            productsLoading={productsLoading}
+            addedProductId={addedProductId}
+            onOpen={openRecommendation}
+            onAdd={addRecommendation}
+            canAdd={typeof onAdd === "function"}
+            hasSavedResult={hasSavedResult}
+            onRemoveSaved={removeSavedResult}
+            onRestart={restartQuiz}
+            onBrowseCatalog={onBrowseCatalog}
+          />
         )}
       </div>
     </main>

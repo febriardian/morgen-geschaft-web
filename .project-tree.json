@@ -536,12 +536,12 @@
     "sha256": "2f384921d501c97f7459f76514beeb33d5061214fdda5212c4b0a89630ab949c"
   },
   "docs/SYSTEM_DESIGN.md": {
-    "size": 8950,
-    "sha256": "7b9ecfa30d73b6bca13c41a19f518f072b5c8fdc1bbc88aefb0985b15fc1f16e"
+    "size": 10699,
+    "sha256": "20c458d5f03861442c7fa5de334a17fded2fb7c85e4ed1d364ca1a85d8b59c17"
   },
   "docs/USAGE.md": {
-    "size": 9290,
-    "sha256": "b5e1fe7a6f1017c2a7d59ea17f842e1482c557025197d12143dc8b3795220327"
+    "size": 10569,
+    "sha256": "1a678fc7fe0926e6c9ceba1af05d9297c2cb6d44333d6b46dfda5b3ed91e3499"
   },
   "firebase/firestore.indexes.json": {
     "size": 2237,
@@ -1668,20 +1668,24 @@
     "sha256": "9f23938aba92cf07d69001f551325aaac31960a896a0130f999cdef3eb886f07"
   },
   "frontend/src/features/skinQuiz/skinQuizEngine.js": {
-    "size": 11926,
-    "sha256": "23c0b6f583c2bccd7255ec1f7a0421c9b31c1256c0dd4532a672e8563ce13d78"
+    "size": 11895,
+    "sha256": "d722e6ad0bd808a4b5ebeaaef8fb6fe0a8a17468b0b0d5eee1ee35aa4d37bac1"
   },
   "frontend/src/features/skinQuiz/skinQuizEngine.test.js": {
     "size": 5371,
     "sha256": "d75664feb53f62e94d52083839d57455bbd7fa657c8f3ab12bb53fe00b61b382"
   },
   "frontend/src/features/skinQuiz/SkinQuizPage.css": {
-    "size": 78,
-    "sha256": "1e3df9b0d4443c311a6ec3fad71e325babad10f9f058a984ce0523bfc2b7ca08"
+    "size": 116,
+    "sha256": "903ce8a68d1c951c3a34363610189c3bd20a768b91d18f1b6801306900810569"
   },
   "frontend/src/features/skinQuiz/SkinQuizPage.jsx": {
-    "size": 17845,
-    "sha256": "9b00d9aed198f60ae3c563b6064efbb53d89afad04ad938a67a4388561d2d5ce"
+    "size": 12450,
+    "sha256": "79f1e787b903d63a76e08eb91cb6b6ad1126cfedf024004346304c20d4201369"
+  },
+  "frontend/src/features/skinQuiz/SkinQuizPage.planner.css": {
+    "size": 7244,
+    "sha256": "a77a14605ddcd3fadcbe6850ee5268362f75bfb3c3d3ced1910e22d39391b6cc"
   },
   "frontend/src/features/skinQuiz/SkinQuizPage.questions.css": {
     "size": 7179,
@@ -1692,8 +1696,28 @@
     "sha256": "038543de49373dd6983d68c7635d6915670b306b0b7b049904519c6ebb998df0"
   },
   "frontend/src/features/skinQuiz/SkinQuizPage.test.jsx": {
-    "size": 4006,
-    "sha256": "e8be936c6dbffe625efd6247a027697017583d2f1f68bbdff9ad436cac4221a1"
+    "size": 11050,
+    "sha256": "4edf1e2a6807ce86628f774590b62ba82f1beaa0aea41ff9ed56cc55f65e38a1"
+  },
+  "frontend/src/features/skinQuiz/SkinQuizPlanControls.jsx": {
+    "size": 5095,
+    "sha256": "4b27b25d931cc15ba6adf318f81b666b3768cfab0b87f5a12050dd148dd65dc6"
+  },
+  "frontend/src/features/skinQuiz/SkinQuizResult.jsx": {
+    "size": 7645,
+    "sha256": "774796f27918f351a28cc97cfe1a5ffa80c2e685760b0f0a080022ef80648159"
+  },
+  "frontend/src/features/skinQuiz/skinRoutinePlanner.js": {
+    "size": 3160,
+    "sha256": "ddf277d9b88eb4fc534aaa3075ebf5fea6afd5b3f5d5bebf2088a46625ab103c"
+  },
+  "frontend/src/features/skinQuiz/skinRoutinePlanner.test.js": {
+    "size": 7245,
+    "sha256": "b79f833eaa7a5ac7b85a95918a087e3d56eacf515a8b4a1c66581655d1cf0172"
+  },
+  "frontend/src/features/skinQuiz/skinRoutinePreferences.js": {
+    "size": 1068,
+    "sha256": "9b06eee50fb7fe12368fb29ee274e4197a28b58f2c8791ecc13a24e755c9699f"
   },
   "frontend/src/hooks/useAuth.js": {
     "size": 2996,

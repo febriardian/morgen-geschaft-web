@@ -44,6 +44,37 @@ Sumber: [`customerAuth.js`](../backend/src/routes/customerAuth.js),
 [`customerAccount.js`](../backend/src/routes/customerAccount.js),
 [`useCheckoutCustomer.js`](../frontend/src/features/checkout/useCheckoutCustomer.js).
 
+## Rencana belanja dari kuis
+
+Lima jawaban menghasilkan profil dengan aturan kuis existing. Planner memakai
+skor tersebut untuk memilih maksimal satu pembersih, serum, dan sunscreen dari
+produk aktif dengan stok minimal satu serta harga rupiah bulat positif.
+Kategori yang sudah dimiliki dikeluarkan dari daftar pembelian tambahan.
+
+Budget membatasi jumlah harga katalog, bukan total keranjang yang sudah ada,
+ongkir, atau nilai setelah kupon. Input kosong berarti tanpa batas dan `0`
+tetap batas nol. Input invalid menutup rekomendasi sampai diperbaiki.
+
+Pemilihan deterministik mengutamakan jumlah kategori yang dilengkapi, lalu
+jumlah skor kuis, kemudian biaya terendah. Produk yang lebih mahal dengan skor
+sama/lebih rendah disisihkan sebelum kombinasi dibandingkan. Penghitungan ini
+menggunakan aturan lokal; tidak memanggil Gemini dan bukan model diagnosis.
+
+Perubahan budget, kategori, harga, atau stok menghitung ulang rencana. Status
+per kategori membedakan produk yang dimiliki, dipilih, di luar budget, dan
+belum ada pilihan yang relevan/tersedia. Skor tidak ditampilkan sebagai
+persentase kecocokan. Checkout tetap memvalidasi harga dan stok di server.
+
+Jawaban dan preferensi tersimpan di localStorage hanya dengan persetujuan.
+Format lama tanpa preferensi tetap dibaca sebagai tanpa batas budget. Detail
+produk menerima sesi kuis melalui navigation state agar kembali ke rencana
+yang sama tanpa harus menyimpan permanen. Harga dan produk pilihan tidak
+disimpan sebagai sumber kebenaran.
+
+Sumber: [`skinRoutinePlanner.js`](../frontend/src/features/skinQuiz/skinRoutinePlanner.js),
+[`skinQuizEngine.js`](../frontend/src/features/skinQuiz/skinQuizEngine.js), dan
+[`SkinQuizPage.jsx`](../frontend/src/features/skinQuiz/SkinQuizPage.jsx).
+
 ## Checkout dan pembayaran
 
 ```mermaid

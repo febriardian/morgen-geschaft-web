@@ -112,9 +112,28 @@ saat profil baru dibuat. Detail perhitungan dan reservasi ada di
 
 ### Kuis tipe kulit
 
-Kuis memberi rekomendasi produk, bukan diagnosis. Hasil maksimal tiga produk dan
-bergantung pada katalog yang tersedia. Jawaban tidak seharusnya disimpan tanpa
-persetujuan pengguna.
+Kuis memberi pilihan produk berdasarkan lima jawaban, bukan diagnosis.
+Setelah hasil muncul, isi **Budget tambahan** dan centang kategori yang sudah
+dimiliki: pembersih, serum, atau sunscreen. Produk milik pengguna boleh berasal
+dari merek apa pun; yang dicatat hanya kategorinya.
+
+- Budget menerima rupiah bulat, misalnya `150000` atau `150.000`, lalu dirapikan
+  saat kolom ditinggalkan. Kosong atau **Tanpa batas** berarti tanpa batas;
+  `0` berarti tidak ada anggaran tambahan.
+- Pilihan, total, dan sisa budget dihitung ulang saat budget/kategori berubah.
+- Hasil maksimal satu produk per kategori, hanya dari stok aktif dengan harga
+  valid. Sistem mengutamakan jumlah kategori yang dilengkapi, lalu skor kuis,
+  kemudian biaya lebih rendah. Alternatif untuk menjaga budget diberi penanda.
+- Kategori yang dimiliki tidak ditawarkan lagi. Kategori yang belum terjangkau
+  atau belum mempunyai pilihan tersedia tetap ditampilkan statusnya.
+- Total hanya untuk produk dalam rencana ini, di luar ongkir dan kupon. Harga,
+  stok, serta diskon transaksi tetap divalidasi backend saat checkout.
+- Jawaban, budget, dan kategori dapat disimpan di perangkat dengan persetujuan
+  pada awal kuis. Tidak dikirim ke akun/server. Hapus melalui **Hapus hasil
+  tersimpan** atau **Ulangi kuis**. Harga/stok selalu dibaca ulang dari katalog.
+
+Rencana ini membandingkan informasi katalog dan biaya, tidak menilai keamanan
+atau kecocokan produk yang sudah dimiliki pengguna.
 
 ## Panduan penggunaan admin
 
